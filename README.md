@@ -16,6 +16,10 @@ Built for HackTheFashion Global '26, track **Fashion for Everyone**.
 
 ![The rail in the practice closet](docs/screens/rail.jpg)
 
+**[Try it in your browser: advaycode.github.io/SameTag](https://advaycode.github.io/SameTag/)**. That is the
+practice closet, all of it in your own browser. Nothing you do there is sent anywhere, and it cannot reach
+Clothsy.
+
 > **Where this stands.** Everything here runs, and is tested, **in simulation**. The Clothsy side
 > is written against the published docs and tested with scripted answers, but **Clothsy has not made
 > a picture for it yet**. That takes a key and two consenting adults:
@@ -23,13 +27,14 @@ Built for HackTheFashion Global '26, track **Fashion for Everyone**.
 
 ## Try it in three minutes
 
-[Start it](#run-it) and open http://localhost:3000/practice. It is a closet of our own, with 3D renders
-in place of people. It needs no code, no photo and no key, every visitor gets a private copy, and every
-page of it says that it is practice. You can be everybody:
+Open [the practice closet](https://advaycode.github.io/SameTag/), or [start it here](#run-it) and open
+http://localhost:3000/practice. Its coats are our own, sewn in 3D, and the two people who wear them
+[do not exist](art/people/README.md): AI made them. It needs no code, no photo and no key, every visitor
+gets a private copy, and every page of it says that it is practice. You can be everybody:
 
 1. **The rail.** Push the coats along: finger, mouse, wheel or arrow keys. The coat you pushed is on the
-   dummy once it has passed. Tap the dummy and the tag is out of the way for four seconds.
-2. **See it on me.** Press it on any coat. Another dummy stands in for you and nothing is sent. The steps
+   volunteer once it has passed. Tap the volunteer and the tag is out of the way for four seconds.
+2. **See it on me.** Press it on any coat. Somebody AI-made stands in for you and nothing is sent. The steps
    and the queue are those of a real picture, the seconds are not. Then press "How was this picture made?"
    under its name, only "How?" on a phone: the tag turns over and lists the calls that a live picture takes.
 3. **The tag.** On number 27 press "Costs a smaller coat. Or nothing.", then "I have a small coat".
@@ -47,7 +52,11 @@ page of it says that it is practice. You can be everybody:
    80 and 60 nothing fits, and the page asks whether the closet should look for one.
 7. **A whole rail.** "Be the volunteer", at the top of the rail, leads to the same counter. "Dress all 7
    once more", under "Dress the rail", shows the queue at work. Then press "Check the pictures" and answer
-   "True" or "Not true" for each: until somebody has, the rail shows a bare dummy for that coat.
+   "True" or "Not true" for each: until somebody has, the rail shows the volunteer without that coat.
+
+| See it on me | For a child | True or not true |
+| --- | --- | --- |
+| ![Somebody AI-made in a charcoal coat, on a green wall](docs/screens/on-me.jpg) | ![Three children's coats that fit a sleeve of 58 cm, with mittens at the cuffs](docs/screens/for-a-child.jpg) | ![The volunteer in seven coats, each picture marked true](docs/screens/check.jpg) |
 
 ## Run it
 
@@ -73,6 +82,8 @@ Nothing is sent to Clothsy and no credit can be spent.
 | `npm run trials:summary` | Sums up your hand-kept log of live try-ons ([trials/](trials/README.md)). |
 | `npm run print:build` | Redraws the printable tag and the release form in `docs/print/`. |
 | `npm run practice:build` | Rebuilds the practice closet from `art/`. |
+| `npm run site:build`, then `npm run site:serve` | The copy without a server, as files in `site/out`, and a look at it. |
+| `npm run test:site` | Browser tests of that copy. |
 
 Browser tests need a Chromium: run `npx playwright install chromium` once, or use a browser that is
 already there with `$env:PW_CHANNEL = "msedge"`. The app has not been tried in Safari or Firefox yet, nor
@@ -157,13 +168,25 @@ disk. A serverless host, or two instances, will not work as it is.
 - Give judges the access code privately, in Devpost's testing notes. Everybody can use `/practice`
   and see the real rail without it. Keep it working through **29 January 2027**: judging ends that day.
 
-Nobody has deployed it yet.
+The version with a server has not been put online yet.
+
+### Without a server
+
+[advaycode.github.io/SameTag](https://advaycode.github.io/SameTag/) is made of files, and GitHub Pages serves
+them. A place like that can keep no secret, so the key must never go there: it would be everybody's. That is
+why the copy is the practice closet and nothing else. It has the same pages, and the code of the server too:
+`npm run site:build` packs that into one script, which answers in the browser instead of over the network.
+What a visitor does stays in their browser's own storage, for a day at most.
+
+For a copy of your own, set `SAMETAG_SITE_URL` to its address, build, and put `site/out` there. On GitHub
+Pages `npm run site:publish` does that: it puts the files on the branch `gh-pages`.
 
 ## Tests
 
-`npm run test` runs 629 unit and integration tests, and `npm run test:e2e` runs 274 browser tests
-on two screen sizes. The provider is scripted or simulated in all of them: no test can reach Clothsy
-or spend a credit. Three things they hold on to:
+`npm run test` runs 637 unit and integration tests, and `npm run test:e2e` runs 274 browser tests
+on two screen sizes. `npm run test:site` takes 160 of them and of its own to the copy without a server. The
+provider is scripted or simulated in all of them: no test can reach Clothsy or spend a credit. Three things
+they hold on to:
 
 - nothing leaves the device before a yes, and one button takes it all away again;
 - a double tap, a lost answer, a reload or a restart while the rail is dressed never pays twice;
@@ -184,7 +207,8 @@ src/lib/server/
 src/components/home/   the rail: WebGL cloth, hangers and a tag on yarn, over ordinary HTML
 src/components/passage/ from the rail to the kids' coats, through the hole in the tag
 src/components/        small/ (for a child), counter/ (volunteers), half/ (a tag's private page)
-art/                   how the practice coats were sewn and rendered in Blender
+art/                   how the practice coats were sewn and rendered in Blender, and who wears them
+site/                  the copy without a server: its pages, and stand-ins for what only a server has
 ```
 
 Without WebGL the coats still hang there, flat. With reduced motion nothing swings, and every link just
@@ -203,7 +227,8 @@ opens its page.
 ## Whose work
 
 All code, drawings, renders and texts were made for this hackathon, starting 21 December 2026. See
-[docs/LICENSES.md](docs/LICENSES.md) for the packages, the font and the note on AI assistance.
+[docs/LICENSES.md](docs/LICENSES.md) for the packages, the font, the two AI-made people and the note on AI
+assistance.
 
 All of it is under the [MIT licence](LICENSE). The packages and the font keep their own. Photos of real
 people and real coats are never part of this repository, and the licence does not cover them.
