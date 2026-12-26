@@ -132,7 +132,7 @@ describe("a practice closet", () => {
     expect((await judge.get<ClosetResponse>("/api/closet/rail")).coats).toMatchObject([{ id: coat }]);
   });
 
-  it("puts the visitor on another dummy than the volunteer, and a real one has no stand-in", async () => {
+  it("puts somebody else in the visitor's place than the volunteer, and a real closet has no stand-in", async () => {
     const { ctx, clock } = makeHarness();
     const visitor = new Visitor(ctx);
     const rail = await visitor.get<ClosetResponse>("/api/practice/rail");

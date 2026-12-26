@@ -7,12 +7,13 @@ import { TERMS_DATE, type Audience } from "@/lib/shared/contract";
 import { emptyCloset, type ClosetState, type Cut, type Hanger, type NewPiece, type Photo, type Piece } from "./store";
 
 /**
- * What a practice closet starts with. The coats are the app's own renders and
- * the volunteer is a dummy: nobody is in these pictures. The three sizes that
- * are waiting are examples, and the pages say so. Every count starts at zero,
- * because nothing has happened yet.
+ * What a practice closet starts with. The coats are the app's own renders. The
+ * volunteer was made by an image model: nobody real is in these pictures (see
+ * art/people). The three sizes that are waiting are examples. The pages say
+ * all of that. Every count starts at zero, because nothing has happened yet.
  *
- * A second dummy, in another room, stands in for whoever is looking.
+ * Somebody else, in another room and just as made up, stands in for whoever is
+ * looking.
  */
 
 interface PracticePicture {
@@ -95,7 +96,7 @@ export function practiceExamples(): Array<{ id: string; title: string; color: st
 /** The photo that stands in for the visitor's own, so nobody has to send one to a pretend AI. */
 export const STAND_IN: Photo = photoOf(practice.you, "image/jpeg");
 
-/** The render that answers a simulated try-on: this coat on whoever was photographed. Without a render of it, they wear nothing. */
+/** The picture that answers a simulated try-on: this coat on whoever was photographed. Without a picture of it, they wear no coat. */
 export function practiceLook(title: string, volunteer: boolean): string {
   const garment = GARMENTS.find((one) => one.title === title);
   return volunteer ? (garment?.worn ?? practice.bare).file : (garment?.you ?? practice.you).file;

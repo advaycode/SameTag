@@ -15,7 +15,7 @@ import type { Home } from "./useHome";
 
 /** The real steps, said only while they are really happening. */
 const STEPS: Record<Step, string> = {
-  fetching: "Fetching another dummy",
+  fetching: "Fetching somebody to stand in for you",
   sending: "Sending your photo",
   asking: "Asking for the picture",
   queued: "Waiting for a free slot",
@@ -27,7 +27,7 @@ const STEPS: Record<Step, string> = {
 /** Clothsy is only named while it is really asked. */
 const stepsIn = ({ practice, tryOn }: ClosetResponse): Record<Step, string> => ({
   ...STEPS,
-  ...(practice ? { sending: "Sending its photo" } : {}),
+  ...(practice ? { sending: "Sending their photo" } : {}),
   ...(tryOn.mode === "simulation" ? { again: "It wasn’t taken. Trying again", making: "A simulation is making it" } : {}),
 });
 

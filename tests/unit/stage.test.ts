@@ -46,7 +46,7 @@ describe("what the big picture is, in words", () => {
       stageOf({ ...base, closet: practice, coat: null }),
     ]) {
       expect(`${stage.note} ${stage.alt}`).not.toMatch(/AI-generated/);
-      expect(stage.note).toMatch(/no AI|dummy/);
+      expect(stage.note).toMatch(/no AI|AI-made|AI person, 3D coat/);
     }
   });
 
@@ -55,14 +55,14 @@ describe("what the big picture is, in words", () => {
     expect(stageOf({ ...base, closet: practice, photo, look: working })).toMatchObject({
       who: "me",
       picture: { url: "blob:me" },
-      note: "Practice: another dummy stands in for you.",
-      alt: "3D render: the dummy that stands in for you, with no coat on",
+      note: "Practice: an AI-made stand-in for you.",
+      alt: "Practice picture: the AI-made person who stands in for you, with no coat on",
     });
     expect(stageOf({ ...base, closet: practice, photo, look: ready(false) })).toMatchObject({
       who: "me",
       picture: { url: "https://result", wall: ["#111111", "#222222"] },
-      note: "Practice: another dummy stands in for you. No AI request. From tap to picture 19.2\u00a0s.",
-      alt: "3D render: the dummy that stands in for you in Coat 27",
+      note: "Practice: an AI-made stand-in. Nothing went to Clothsy. From tap to picture 19.2\u00a0s.",
+      alt: "Practice picture: the AI-made person who stands in for you in Coat 27",
     });
   });
 

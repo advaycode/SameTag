@@ -10,16 +10,17 @@ import { ProviderError, type Account, type CreateTryOnInput, type ImageContentTy
 
 /**
  * A deterministic stand-in for Clothsy, for the practice closet, development
- * and automated tests. It makes NO network request and NO AI image: the
- * "result" is one of the app's own renders of a dummy in a coat. The app
- * says so on every screen that shows one, and a live closet never uses it.
+ * and automated tests. It makes NO request to anybody: the "result" is one of
+ * the app's own pictures of an AI-made person in a 3D coat (see art/people).
+ * The app says so on every screen that shows one, and a live closet never
+ * uses it.
  *
  * Titles can steer it, so recovery screens can be exercised by hand:
  *   "#fail"    the try-on ends with status "failed" (under HTTP 200)
  *   "#reject"  creation is refused with 422 GARMENT_REJECTED
  *   "#slow"    the try-on stays pending for five minutes
  */
-/** What it shows for a coat it has no render of: the dummy with no coat. */
+/** What it shows for a coat it has no picture of: the same person with no coat. */
 export const BARE_PICTURE = practice.bare.file;
 
 interface SimImage {
@@ -44,7 +45,7 @@ export interface SimulationOptions {
   spread?: number;
   credits?: number;
   newId?: () => string;
-  /** The render that belongs to a coat, by its title, and to whoever is in the photo with this SHA-256. */
+  /** The picture that belongs to a coat, by its title, and to whoever is in the photo with this SHA-256. */
   look?: (title: string, person: string) => string | null;
 }
 

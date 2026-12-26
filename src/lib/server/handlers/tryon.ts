@@ -393,7 +393,7 @@ export async function handleSeen(ctx: AppContext, request: Request, where: Where
  * coat that is kept for them, the codes they typed and the number of pictures
  * they have made stay as they are.
  *
- * In practice a dummy stands in for them, and only the dummy goes: their own
+ * In practice somebody stands in for them, and only that one goes: their own
  * photo may be at work in the real closet at that very moment.
  */
 export async function handleClear(ctx: AppContext, request: Request, where: Where): Promise<Response> {

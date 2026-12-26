@@ -832,7 +832,7 @@ describe("when something goes wrong", () => {
   });
 });
 
-describe("the other dummy in the practice closet", () => {
+describe("whoever stands in for the visitor in the practice closet", () => {
   it("is timed from the tap, not from when its photo had come", async () => {
     const t = await setup({ practice: true });
     const tapped = t.clock.now;
@@ -840,7 +840,7 @@ describe("the other dummy in the practice closet", () => {
     await t.me.pretend(t.rail.coats[0]!.id, async () => {
       during = t.look(t.rail.coats[0]!.id);
       t.clock.advance(900);
-      return picked("blob:dummy");
+      return picked("blob:stand-in");
     });
     expect(during).toMatchObject({ phase: "working", step: "fetching", startedAt: tapped });
     const look = t.look(t.rail.coats[0]!.id);
@@ -853,14 +853,14 @@ describe("the other dummy in the practice closet", () => {
     const [one, two] = [t.rail.coats[0]!.id, t.rail.coats[1]!.id];
     let fetched = 0;
     let come = () => {};
-    const dummy = () => {
+    const standIn = () => {
       fetched += 1;
-      return new Promise<PickedPhoto>((resolve) => (come = () => resolve(picked("blob:dummy"))));
+      return new Promise<PickedPhoto>((resolve) => (come = () => resolve(picked("blob:stand-in"))));
     };
-    const first = t.me.pretend(one, dummy);
+    const first = t.me.pretend(one, standIn);
     t.clock.advance(300);
-    const second = t.me.pretend(two, dummy);
-    const twice = t.me.pretend(two, dummy);
+    const second = t.me.pretend(two, standIn);
+    const twice = t.me.pretend(two, standIn);
     t.clock.advance(300);
     come();
     await Promise.all([first, second, twice]);
@@ -874,11 +874,11 @@ describe("the other dummy in the practice closet", () => {
   it("is let go of when nobody waits for it any more, and nothing is sent", async () => {
     const t = await setup({ practice: true });
     let come = () => {};
-    const waiting = t.me.pretend(t.rail.coats[0]!.id, () => new Promise((resolve) => (come = () => resolve(picked("blob:dummy")))));
+    const waiting = t.me.pretend(t.rail.coats[0]!.id, () => new Promise((resolve) => (come = () => resolve(picked("blob:stand-in")))));
     t.me.close();
     come();
     await waiting;
-    expect(t.released).toEqual(["blob:dummy"]);
+    expect(t.released).toEqual(["blob:stand-in"]);
     expect(t.state()).toMatchObject({ photo: null, looks: {} });
     expect(t.posts("/photo")).toBe(0);
   });
@@ -888,7 +888,7 @@ describe("the other dummy in the practice closet", () => {
     const coat = t.rail.coats[0]!.id;
     await expect(t.me.pretend(coat, () => Promise.reject(new Error("no connection")))).rejects.toThrow("no connection");
     expect(t.state().looks).toEqual({});
-    await t.me.pretend(coat, async () => picked("blob:dummy"));
+    await t.me.pretend(coat, async () => picked("blob:stand-in"));
     expect(t.look(coat)?.phase).toBe("ready");
   });
 });
@@ -898,11 +898,11 @@ describe("the practice closet", () => {
     const t = await setup({ practice: true });
     const [one, two] = [t.rail.coats[0]!.id, t.rail.coats[1]!.id];
     let fetched = 0;
-    const dummy = async () => picked(`blob:dummy-${(fetched += 1)}`);
-    await t.me.pretend(one, dummy);
+    const standIn = async () => picked(`blob:stand-in-${(fetched += 1)}`);
+    await t.me.pretend(one, standIn);
     // The server let go of everything: it was started again, or they removed their own photo in the real closet.
     await t.visitor.post("/api/closet/clear", {});
-    await t.me.pretend(two, dummy);
+    await t.me.pretend(two, standIn);
     expect(t.look(two)?.phase).toBe("ready");
     expect(t.state().agreed).toBe(TERMS_DATE);
     expect(fetched).toBe(1);
@@ -926,14 +926,14 @@ describe("the practice closet", () => {
     const making = t.me.see(t.one);
     const practice = t.load("practice");
     const coat = (await t.visitor.get<ClosetResponse>("/api/practice/rail")).coats[0]!.id;
-    await practice.pretend(coat, async () => picked("blob:dummy", fixture("figure-wide.jpg")));
+    await practice.pretend(coat, async () => picked("blob:stand-in", fixture("figure-wide.jpg")));
     const first = practice.store.get().looks[coat]!;
     expect(first.phase).toBe("ready");
     expect(await practice.forget()).toBe(true);
     expect(practice.store.get()).toMatchObject({ photo: null, looks: {} });
     // The server has forgotten it as well, so the next one is made from the start.
     expect((await t.visitor.fetch(`/api/practice/tryons/${first.job}`)).status).toBe(404);
-    await practice.pretend(coat, async () => picked("blob:dummy", fixture("figure-wide.jpg")));
+    await practice.pretend(coat, async () => picked("blob:stand-in", fixture("figure-wide.jpg")));
     const second = practice.store.get().looks[coat]!;
     expect(second.phase).toBe("ready");
     expect(second.job).not.toBe(first.job);

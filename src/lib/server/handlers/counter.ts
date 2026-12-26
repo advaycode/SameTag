@@ -186,7 +186,7 @@ export async function handleModel(ctx: AppContext, request: Request, where: Wher
   const at = enter(ctx, request, where, true);
   if (at instanceof Response) return at;
   const { closet, headers } = at;
-  if (where === "practice") return failure(403, "PRACTICE_ONLY", "The volunteer in the practice closet is a dummy.", {}, headers);
+  if (where === "practice") return failure(403, "PRACTICE_ONLY", "The volunteer in the practice closet is made up.", {}, headers);
   const parts = await readParts(request, "release", headers);
   if (!parts.ok) return parts.response;
   // The release is checked before the photo is looked at.

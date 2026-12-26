@@ -286,8 +286,8 @@ export const Dress: Task = ({ counter: { state, heardAt, send, busy, error, clea
                 ? "AI-generated pictures of one volunteer, all from one photo."
                 : "The volunteer’s own photo. No picture has been made yet."
               : state.practice
-                ? "Practice closet: our own 3D renders of a dummy. No AI made these."
-                : "Simulation. No AI was asked for these pictures."}
+                ? "Practice closet: an AI-made person in our own 3D coats. Clothsy made none of these."
+                : "Simulation. Clothsy was not asked for these pictures."}
         </p>
         {play ? null : <Trouble error={error} />}
         {running ? (
@@ -405,7 +405,7 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
             {dressed.length === 0
               ? "Dress the rail first."
               : state.practice
-                ? "Practice closet: our own 3D renders of a dummy. No AI made these."
+                ? "Practice closet: an AI-made person in our own 3D coats. Clothsy made none of these."
                 : `Checked by hand, against the real coat: ${listOf(WRONG_PARTS)}. If one of them is wrong, the picture is not true, and it stays off the rail.`}
           </p>
           {wrong.map((one) => (
@@ -449,7 +449,7 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
       </Title>
       <figure className={styles.proof}>
         <Figure key={worn.picture.url} picture={worn.picture} alt={altOf(coat, worn.ai)} />
-        <figcaption>{worn.ai ? "AI-generated picture" : "Simulated picture, no AI"}</figcaption>
+        <figcaption>{worn.ai ? "AI-generated picture" : state.practice ? "AI-made person, our own 3D coat" : "Simulated picture, no AI request"}</figcaption>
       </figure>
       <div className={ui.form}>
         <div className={styles.real}>
@@ -514,7 +514,7 @@ export const Volunteer: Task = ({ counter: { state, send, busy, error, clear } }
         {title}
         <div className={ui.form}>
           <p className={ui.text}>
-            {state.practice ? "In the practice closet it is a dummy." : `Their release ends on ${day(state.model.until, { year: true })}. That day the photo and every picture go by themselves.`}
+            {state.practice ? "In the practice closet it is an AI-made person. Nobody real is in these pictures." : `Their release ends on ${day(state.model.until, { year: true })}. That day the photo and every picture go by themselves.`}
           </p>
           <Trouble error={error} />
           {sure ? (
@@ -575,7 +575,7 @@ export const Volunteer: Task = ({ counter: { state, send, busy, error, clear } }
       <>
         {title}
         <div className={ui.form}>
-          <p className={ui.text}>The dummy and its pictures are gone, as a real volunteer’s would be. The coats still hang there.</p>
+          <p className={ui.text}>The volunteer and their pictures are gone, as a real one’s would be. The coats still hang there.</p>
           <Trouble error={error} />
           <button type="button" className={ui.go} disabled={busy} onClick={() => void send((api) => api.act({ act: "start-again" })).then((said) => said && say("The practice closet is as it was at the start."))}>
             Start the practice closet again

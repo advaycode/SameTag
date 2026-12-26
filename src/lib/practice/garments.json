@@ -1,6 +1,6 @@
 {
   "bare": {
-    "sha": "841137e1dbd8be510c0c2da03ce3eedcec6a88d73cd01435f75af51f19c6f254",
+    "sha": "88e8481a9483eab04220fb9b028a0e1bea49397e562591a9d7b5b9d5e89c347f",
     "file": "/closet/worn/bare.jpg",
     "width": 1500,
     "height": 2000,
@@ -10,7 +10,7 @@
     ]
   },
   "you": {
-    "sha": "feaa8b16a52eac861b95de52bdde074c3e87aac35f85cc3fab8cd6acef0f2ff5",
+    "sha": "33e8171dfacb6245a9bae12760d3eedf37489a65547a78feddd278f999cdb349",
     "file": "/closet/you/bare.jpg",
     "width": 1500,
     "height": 2000,
@@ -31,17 +31,17 @@
         "back": 65
       },
       "worn": {
-        "sha": "23d7f72c521cd920bd684655bdfac92b55f5f8f4159a4b755cfaf9ca342af2ae",
+        "sha": "928aaed263c514074907665d3c0fb4fc71213c1bb94772e204fc84f2e5b11bbc",
         "file": "/closet/worn/denim-sherpa.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#8fc1dc",
-          "#8ec1db"
+          "#8fc1dc"
         ]
       },
       "you": {
-        "sha": "795ab1ea89fb0190bed29918c9815c696f7192bcade759d85f50e5f40b5c1ea9",
+        "sha": "11cea98abcfcd1df2242c5eb4087bc64c1430c0a5273c1abd24b543a4fc460a3",
         "file": "/closet/you/denim-sherpa.jpg",
         "width": 1500,
         "height": 2000,
@@ -86,17 +86,17 @@
         "back": 112
       },
       "worn": {
-        "sha": "8a453fa36764100c1a02439d5126bd6b7c49ee72523299ffc48e336e2e251b9d",
+        "sha": "e156240556e7aa50602b904fe669ef36489c6a844d1de563e56369792d702371",
         "file": "/closet/worn/charcoal-herringbone.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#8fc1dc",
-          "#8fc0db"
+          "#8fc1dc"
         ]
       },
       "you": {
-        "sha": "2f3f563c13543ddc49e25c7a5fc80f1921702b705e89ac082d3aaedf3e176a07",
+        "sha": "325401b90c5141966b359b1906c0754a42268018a264b890bd9c11b4dda67377",
         "file": "/closet/you/charcoal-herringbone.jpg",
         "width": 1500,
         "height": 2000,
@@ -141,17 +141,17 @@
         "back": 90
       },
       "worn": {
-        "sha": "a51aedb405bac9323d2d420205a8a17a379eaa3ce26b591f5e31b0e09a5c559d",
+        "sha": "d6f492eb348f471cfaaf72b291d4ce761ef264ba7ac68dedee93f23e957bd633",
         "file": "/closet/worn/green-plaid.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#8fc1dc",
-          "#8ec0db"
+          "#8fc1dc"
         ]
       },
       "you": {
-        "sha": "27ffcaea0a24b700430fbbac6f7a06951fd89c891ba6fd597e2c9cc647389e99",
+        "sha": "0e915fce1f42def000c2f38885d09b54fe1dd7395e9e13a525141879c77837e2",
         "file": "/closet/you/green-plaid.jpg",
         "width": 1500,
         "height": 2000,
@@ -196,17 +196,17 @@
         "back": 107
       },
       "worn": {
-        "sha": "6cc3443d7b7b0e57bf99d42e8eb6f863373e035974c90bb5c80ecc87a4759ade",
+        "sha": "efdc383f0afda38314baab8598f3355c655c5b3e7cb869fad7f80c4c00d9234a",
         "file": "/closet/worn/camel-overcoat.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#8fc1dc",
-          "#8ec1dc"
+          "#8fc1dc"
         ]
       },
       "you": {
-        "sha": "db3c70dba4a5aa3f486f5acb93ebf940db13a00f720523c40fb324690e7ad780",
+        "sha": "57130aba2444f8e970bf9eb52681a69ce47572a9de6d141685bfe3ea1308729d",
         "file": "/closet/you/camel-overcoat.jpg",
         "width": 1500,
         "height": 2000,
@@ -251,23 +251,23 @@
         "back": 81
       },
       "worn": {
-        "sha": "8283f3912fb71d742d55911bb19c902c82f5d4fdf06b406b20dca016abbac3c6",
+        "sha": "2beff87f6e99f2aaff8b1e2f4cf36fab0b42cd103ba415e5ed03a93917aa0ca2",
         "file": "/closet/worn/navy-peacoat.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#8fc1dc",
-          "#8fc1db"
+          "#8fc1dc"
         ]
       },
       "you": {
-        "sha": "62f1868c363024d0ce3710f212d83766e65bfd1b2fcb2aead1812e0d9a576049",
+        "sha": "558aaf8826a016103137a37e46e0bd74ef7f43de8d2f1155aaadc73ba1459da6",
         "file": "/closet/you/navy-peacoat.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#a9cdb1",
-          "#a9ccb1"
+          "#a9cdb1"
         ]
       },
       "hung": {
@@ -306,23 +306,23 @@
         "back": 90
       },
       "worn": {
-        "sha": "af04718f7880a4109c672877c6b0e86e76c09b5ea7ca3403f88230b5d4a3bb40",
+        "sha": "f740e3ceae938f73ed9f84ace500720a531e895a29e354a8ba580bdc2261bc2c",
         "file": "/closet/worn/olive-parka.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#8fc1dc",
-          "#8ec0db"
+          "#8fc1dc"
         ]
       },
       "you": {
-        "sha": "88f38c552339f247de9d35b37f7f196d349105361288745dab30a31a4460d833",
+        "sha": "2fe5944ad86569e207902e3e3890dace4d4d658a3b98d76e1d68369b1850de6e",
         "file": "/closet/you/olive-parka.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#a9cdb1",
-          "#a9ccb1"
+          "#a9cdb1"
         ]
       },
       "hung": {
@@ -361,23 +361,23 @@
         "back": 102
       },
       "worn": {
-        "sha": "bc72c140a10db81b7d0adafc30d07065698307cbc314e17756ddba6f718facb8",
+        "sha": "088c9e07512e66db06374a6952c6be57fb993dd544588c06b2537702a26a9ce0",
         "file": "/closet/worn/long-black-puffer.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#8fc1dc",
-          "#8ec0db"
+          "#8fc1dc"
         ]
       },
       "you": {
-        "sha": "89410867ec7bc77bb3a5098b24f225902bdb4b052547d7b95fccf3ba48d5b295",
+        "sha": "a915c1121f673a10a3c3ea2052278f34dde7fba14a046d8c5e3efe4d5c4ebde0",
         "file": "/closet/you/long-black-puffer.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#a9cdb1",
-          "#a8ccb0"
+          "#a9cdb1"
         ]
       },
       "hung": {
@@ -416,23 +416,23 @@
         "back": 65.9
       },
       "worn": {
-        "sha": "70b6d6eec3c9c03b1678d87131c660da82de981471e07d100c9fbb40b97a9e30",
+        "sha": "453c63e44cabb863e4e2493248fe13766a7fb05c4613110ee2aac88c53f4541a",
         "file": "/closet/worn/rust-puffer.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#8fc1dc",
-          "#8ec0db"
+          "#8fc1dc"
         ]
       },
       "you": {
-        "sha": "05944b0380da61543f79b34b503ac6c26c2216fb0331e4c67ef834e16b6fdcc4",
+        "sha": "828fa3b8d08a1e7c99e5a8df6438dde6ac8d8b08fc02c9ae4b4a5e0ac124875e",
         "file": "/closet/you/rust-puffer.jpg",
         "width": 1500,
         "height": 2000,
         "wall": [
           "#a9cdb1",
-          "#a9ccb0"
+          "#a9cdb1"
         ]
       },
       "hung": {

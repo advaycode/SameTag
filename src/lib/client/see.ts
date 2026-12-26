@@ -34,7 +34,7 @@ export interface PickedPhoto {
   notes: PhotoNote[];
 }
 
-/** The real steps, each shown only while it is really happening. "fetching" is for practice: the photo of the other dummy has to come first. */
+/** The real steps, each shown only while it is really happening. "fetching" is for practice: the photo of whoever stands in for them has to come first. */
 export type Step = "fetching" | "sending" | "asking" | "queued" | "again" | "making" | "landing";
 
 interface Asked {
@@ -177,35 +177,35 @@ export class SeeItOnMe {
   }
 
   /**
-   * The same tap in the practice closet, where another dummy stands in for the
-   * visitor. Its photo is fetched once, for every coat that was tapped
+   * The same tap in the practice closet, where somebody AI-made stands in for
+   * the visitor. Their photo is fetched once, for every coat that was tapped
    * meanwhile, and each of them is timed from its own tap.
    */
   async pretend(coat: string, fetchPhoto: () => Promise<PickedPhoto>): Promise<void> {
     const { photo, looks } = this.store.get();
-    if (photo) return this.#asDummy(coat);
+    if (photo) return this.#asStandIn(coat);
     if (looks[coat]) return;
     const fetching = Object.keys(looks).length > 0;
     this.#set(coat, { phase: "working", step: "fetching", ahead: 0, startedAt: this.#d.now(), requestId: "", job: null, calls: [] });
     if (fetching) return;
     const { signal } = this.#visit;
-    let dummy: PickedPhoto;
+    let standIn: PickedPhoto;
     try {
-      dummy = await fetchPhoto();
+      standIn = await fetchPhoto();
     } catch (error) {
       if (signal.aborted) return;
       this.store.set((state) => ({ ...state, looks: {} }));
       throw error;
     }
     // The page went away, or a photo was picked. This one is not needed any more.
-    if (signal.aborted) return this.#d.release(dummy.url);
+    if (signal.aborted) return this.#d.release(standIn.url);
     const tapped = Object.entries(this.store.get().looks);
-    this.pick(dummy);
-    await Promise.all(tapped.map(([id, look]) => this.#asDummy(id, look.startedAt)));
+    this.pick(standIn);
+    await Promise.all(tapped.map(([id, look]) => this.#asStandIn(id, look.startedAt)));
   }
 
-  /** The server may have forgotten its photo, or be a new practice closet. A dummy is not asked again whether it agrees. */
-  async #asDummy(coat: string, startedAt?: number): Promise<void> {
+  /** The server may have forgotten their photo, or be a new practice closet. Somebody who does not exist is not asked again whether they agree. */
+  async #asStandIn(coat: string, startedAt?: number): Promise<void> {
     this.agree();
     await this.see(coat, startedAt);
     const look = this.store.get().looks[coat];

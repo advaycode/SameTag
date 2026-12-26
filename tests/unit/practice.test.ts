@@ -28,7 +28,7 @@ describe("the practice closet", () => {
     }
   });
 
-  it("shows the dummy in every coat on the rail, and coats of its own look for the simulation", () => {
+  it("shows the volunteer in every coat on the rail, and whoever stands in for the visitor too", () => {
     const store = open();
     const coats = store.pieces("adult");
     expect(coats.length).toBeGreaterThanOrEqual(5);

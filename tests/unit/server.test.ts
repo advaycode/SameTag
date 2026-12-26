@@ -242,7 +242,7 @@ describe("simulation provider", () => {
     return (await provider.getTryOn(job.id)).resultUrl;
   }
 
-  it("answers with this app's own renders: one dummy for the volunteer, another one for everybody else", async () => {
+  it("answers with this app's own pictures: one person for the volunteer, another one for everybody else", async () => {
     const worn = practice.garments.filter((garment) => garment.for === "adult");
     expect(worn.length).toBeGreaterThan(5);
     for (const garment of worn) {
@@ -255,7 +255,7 @@ describe("simulation provider", () => {
   it("shows a coat it has no render of on nobody, never another coat", async () => {
     expect(await picture("A coat somebody hung today", true)).toBe(practice.bare.file);
     expect(await picture("A coat somebody hung today", false)).toBe(practice.you.file);
-    // Without a practice closet around it, it knows only the one dummy.
+    // Without a practice closet around it, it knows only the one person.
     const alone = new SimulationProvider({ delayMs: 0 });
     const [person, garment] = [await alone.uploadImage(new Uint8Array(10), "image/jpeg"), await alone.uploadImage(new Uint8Array(10), "image/png")];
     const job = await alone.createTryOn({ ...input, personImageId: person.id, garmentImageId: garment.id }, "key-aaaaaaaa");

@@ -134,7 +134,7 @@ export function BackOfTag({ home }: { home: Home }) {
   return (
     <>
       <ol className={ui.lines}>
-        {!live && <li>{ours ? "Our own 3D render. On the real rail Clothsy’s AI makes it, with these calls:" : "Simulation: nothing was sent. A live picture takes these calls:"}</li>}
+        {!live && <li>{ours ? "An AI-made person in our own 3D coat. On the real rail Clothsy’s AI makes the picture, with these calls:" : "Simulation: nothing was sent. A live picture takes these calls:"}</li>}
         {(ours ? LIVE_CALLS : lines).map((line) => (
           <li key={line.text}>
             {live ? line.text : line.text.replace(/( started)? in [\d.]+\ss|, ready within [\d.]+\ss/, "$1")} <code>{line.call}</code>
@@ -143,7 +143,7 @@ export function BackOfTag({ home }: { home: Home }) {
       </ol>
       {!ours && (
         <p>
-          {live ? "Made by Clothsy’s AI." : "No AI was asked."}
+          {live ? "Made by Clothsy’s AI." : "Clothsy’s AI was not asked."}
           {!mine && coat.worn?.checked ? ` Checked by hand against the real coat: ${WRONG_PARTS.join(", ")}.` : ""}
           {mine && takes ? ` ${takes}` : ""}
         </p>

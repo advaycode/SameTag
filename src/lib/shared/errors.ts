@@ -93,7 +93,7 @@ const TEMPLATES = {
   CLOSET_FULL: ["The list is full", "Something has to come off it first.", "none"],
   NUMBER_TAKEN: ["That number is on another coat", "Check the paper tag, or leave it empty for the next free number.", "none"],
   PHOTO_NEEDED: ["A photo is needed", "For a coat: lay it flat on a plain floor and take it from straight above.", "none"],
-  PRACTICE_ONLY: ["Not in the practice closet", "The volunteer here is a dummy, and stays one.", "none"],
+  PRACTICE_ONLY: ["Not in the practice closet", "The volunteer here is made up, and stays that way.", "none"],
   RELEASE_REQUIRED: ["The signed release comes first", "Without it, no photo of a volunteer is stored or sent.", "none"],
   BAD_END_DATE: ["That end date won't work", "Pick a day in the next three years.", "none"],
   NO_MODEL: ["There is no volunteer yet", "Add their photo first.", "none"],

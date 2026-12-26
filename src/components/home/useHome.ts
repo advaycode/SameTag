@@ -88,10 +88,10 @@ export function firstInFront(coats: readonly CoatDTO[]): number {
   return best;
 }
 
-async function fetchDummy(url: string): Promise<PickedPhoto> {
+async function fetchStandIn(url: string): Promise<PickedPhoto> {
   const found = await fetch(url).catch(() => null);
   const read = found?.ok ? await readPhoto(await found.blob(), "person") : null;
-  if (!read?.ok) throw new ApiError(0, "NETWORK", "The dummy could not come.");
+  if (!read?.ok) throw new ApiError(0, "NETWORK", "The picture could not come.");
   return read.photo;
 }
 
@@ -258,7 +258,7 @@ export function useHome(where: Where, page: ClosetResponse): Home {
     [controller, id, load],
   );
 
-  /** In the practice closet another dummy stands in for the visitor, so nobody has to send a photo to a pretend AI. */
+  /** In the practice closet somebody AI-made stands in for the visitor, so nobody has to send a photo to a pretend AI. */
   const standIn = closet.standIn?.url ?? null;
   const pretend = useCallback(async () => {
     if (standIn === null || id === null) return;
@@ -266,7 +266,7 @@ export function useHome(where: Where, page: ClosetResponse): Home {
     setTrouble(null);
     setVolunteer(false);
     try {
-      await controller.pretend(id, () => fetchDummy(standIn));
+      await controller.pretend(id, () => fetchStandIn(standIn));
       await load();
     } catch (cause) {
       setTrouble({ coat: id, on: "rail", error: explain(cause) });
