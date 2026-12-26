@@ -188,7 +188,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
   });
 });
 
-test("everything that can be pressed is as tall as a finger", async ({ page }) => {
+test("everything that can be pressed is as tall as a finger", async ({ page, troubles }) => {
   await seenBefore(page);
   const low = () =>
     page.evaluate(() =>
@@ -205,4 +205,6 @@ test("everything that can be pressed is as tall as a finger", async ({ page }) =
   }
   await openTheCounter(page);
   expect(await low(), "/counter").toEqual([]);
+  // The counter asks for its code with a refusal, which the browser writes down.
+  expect(troubles.splice(0).filter((one) => !one.includes("401"))).toEqual([]);
 });

@@ -161,7 +161,7 @@ Nobody has deployed it yet.
 
 ## Tests
 
-`npm run test` runs 629 unit and integration tests, and `npm run test:e2e` about 200 browser tests
+`npm run test` runs 629 unit and integration tests, and `npm run test:e2e` runs 274 browser tests
 on two screen sizes. The provider is scripted or simulated in all of them: no test can reach Clothsy
 or spend a credit. Three things they hold on to:
 
