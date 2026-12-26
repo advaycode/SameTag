@@ -1,0 +1,686 @@
+{
+  "bare": {
+    "sha": "841137e1dbd8be510c0c2da03ce3eedcec6a88d73cd01435f75af51f19c6f254",
+    "file": "/closet/worn/bare.jpg",
+    "width": 1500,
+    "height": 2000,
+    "wall": [
+      "#8fc1dc",
+      "#8fc1dc"
+    ]
+  },
+  "you": {
+    "sha": "feaa8b16a52eac861b95de52bdde074c3e87aac35f85cc3fab8cd6acef0f2ff5",
+    "file": "/closet/you/bare.jpg",
+    "width": 1500,
+    "height": 2000,
+    "wall": [
+      "#a9cdb1",
+      "#a9cdb1"
+    ]
+  },
+  "garments": [
+    {
+      "id": "denim-sherpa",
+      "for": "adult",
+      "title": "Denim jacket with sherpa collar",
+      "color": "#3c4760",
+      "cm": {
+        "sleeve": 86,
+        "width": 57,
+        "back": 65
+      },
+      "worn": {
+        "sha": "23d7f72c521cd920bd684655bdfac92b55f5f8f4159a4b755cfaf9ca342af2ae",
+        "file": "/closet/worn/denim-sherpa.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#8fc1dc",
+          "#8ec1db"
+        ]
+      },
+      "you": {
+        "sha": "795ab1ea89fb0190bed29918c9815c696f7192bcade759d85f50e5f40b5c1ea9",
+        "file": "/closet/you/denim-sherpa.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#a9cdb1",
+          "#a9cdb1"
+        ]
+      },
+      "hung": {
+        "sha": "874737aa7d8f951e6345739b2f3f3e458fd8daa72c54458b0794af9dc1bea055",
+        "file": "/closet/coats/denim-sherpa.webp",
+        "width": 831,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 13.003,
+        "hook": [
+          413.7,
+          13.3
+        ],
+        "cuffL": [
+          72.8,
+          973
+        ],
+        "cuffR": [
+          761.7,
+          972.6
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "charcoal-herringbone",
+      "for": "adult",
+      "title": "Charcoal herringbone coat",
+      "color": "#434448",
+      "cm": {
+        "sleeve": 90,
+        "width": 55,
+        "back": 112
+      },
+      "worn": {
+        "sha": "8a453fa36764100c1a02439d5126bd6b7c49ee72523299ffc48e336e2e251b9d",
+        "file": "/closet/worn/charcoal-herringbone.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#8fc1dc",
+          "#8fc0db"
+        ]
+      },
+      "you": {
+        "sha": "2f3f563c13543ddc49e25c7a5fc80f1921702b705e89ac082d3aaedf3e176a07",
+        "file": "/closet/you/charcoal-herringbone.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#a9cdb1",
+          "#a9cdb1"
+        ]
+      },
+      "hung": {
+        "sha": "57b7eb77c5743d9a3738bdb1863067afa5827def58e108f75019b96b716a2cb9",
+        "file": "/closet/coats/charcoal-herringbone.webp",
+        "width": 537,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 8.309,
+        "hook": [
+          265,
+          8.5
+        ],
+        "cuffL": [
+          52,
+          655.3
+        ],
+        "cuffR": [
+          483.4,
+          654.5
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "green-plaid",
+      "for": "adult",
+      "title": "Green and navy check coat",
+      "color": "#244338",
+      "cm": {
+        "sleeve": 88,
+        "width": 57,
+        "back": 90
+      },
+      "worn": {
+        "sha": "a51aedb405bac9323d2d420205a8a17a379eaa3ce26b591f5e31b0e09a5c559d",
+        "file": "/closet/worn/green-plaid.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#8fc1dc",
+          "#8ec0db"
+        ]
+      },
+      "you": {
+        "sha": "27ffcaea0a24b700430fbbac6f7a06951fd89c891ba6fd597e2c9cc647389e99",
+        "file": "/closet/you/green-plaid.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#a9cdb1",
+          "#a9cdb1"
+        ]
+      },
+      "hung": {
+        "sha": "adfb2a46af1a56262ba02b12a07b2aa7c01c58deef9d400140b803206af2bc26",
+        "file": "/closet/coats/green-plaid.webp",
+        "width": 651,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 10.075,
+        "hook": [
+          325.4,
+          10.3
+        ],
+        "cuffL": [
+          60.9,
+          769.9
+        ],
+        "cuffR": [
+          587.2,
+          769.7
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "camel-overcoat",
+      "for": "adult",
+      "title": "Camel wool overcoat",
+      "color": "#b48f6b",
+      "cm": {
+        "sleeve": 89,
+        "width": 56,
+        "back": 107
+      },
+      "worn": {
+        "sha": "6cc3443d7b7b0e57bf99d42e8eb6f863373e035974c90bb5c80ecc87a4759ade",
+        "file": "/closet/worn/camel-overcoat.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#8fc1dc",
+          "#8ec1dc"
+        ]
+      },
+      "you": {
+        "sha": "db3c70dba4a5aa3f486f5acb93ebf940db13a00f720523c40fb324690e7ad780",
+        "file": "/closet/you/camel-overcoat.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#a9cdb1",
+          "#a9cdb1"
+        ]
+      },
+      "hung": {
+        "sha": "d03622f223b6c66ed9839a0f096485be34838320422a3cdb4e5d1eff85f68ff9",
+        "file": "/closet/coats/camel-overcoat.webp",
+        "width": 558,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 8.605,
+        "hook": [
+          280.8,
+          8.8
+        ],
+        "cuffL": [
+          54.3,
+          666.6
+        ],
+        "cuffR": [
+          509.1,
+          668.9
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "navy-peacoat",
+      "for": "adult",
+      "title": "Navy peacoat",
+      "color": "#232738",
+      "cm": {
+        "sleeve": 86,
+        "width": 56,
+        "back": 81
+      },
+      "worn": {
+        "sha": "8283f3912fb71d742d55911bb19c902c82f5d4fdf06b406b20dca016abbac3c6",
+        "file": "/closet/worn/navy-peacoat.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#8fc1dc",
+          "#8fc1db"
+        ]
+      },
+      "you": {
+        "sha": "62f1868c363024d0ce3710f212d83766e65bfd1b2fcb2aead1812e0d9a576049",
+        "file": "/closet/you/navy-peacoat.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#a9cdb1",
+          "#a9ccb1"
+        ]
+      },
+      "hung": {
+        "sha": "0f0885ae35bb51101ec181a71084178cbeca65ff1df24b4369b6441759c71ec9",
+        "file": "/closet/coats/navy-peacoat.webp",
+        "width": 725,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 11.212,
+        "hook": [
+          361,
+          11.4
+        ],
+        "cuffL": [
+          65,
+          845.8
+        ],
+        "cuffR": [
+          659,
+          846.1
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "olive-parka",
+      "for": "adult",
+      "title": "Olive parka",
+      "color": "#54563c",
+      "cm": {
+        "sleeve": 89,
+        "width": 61,
+        "back": 90
+      },
+      "worn": {
+        "sha": "af04718f7880a4109c672877c6b0e86e76c09b5ea7ca3403f88230b5d4a3bb40",
+        "file": "/closet/worn/olive-parka.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#8fc1dc",
+          "#8ec0db"
+        ]
+      },
+      "you": {
+        "sha": "88f38c552339f247de9d35b37f7f196d349105361288745dab30a31a4460d833",
+        "file": "/closet/you/olive-parka.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#a9cdb1",
+          "#a9ccb1"
+        ]
+      },
+      "hung": {
+        "sha": "0a97a07b9d4f7ad269e866855a439efa6c2eab0d2289ffd3ccdc9776d83aaa2c",
+        "file": "/closet/coats/olive-parka.webp",
+        "width": 669,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 10.145,
+        "hook": [
+          334.1,
+          10.3
+        ],
+        "cuffL": [
+          61.2,
+          786.1
+        ],
+        "cuffR": [
+          609,
+          788.9
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "long-black-puffer",
+      "for": "adult",
+      "title": "Long black puffer",
+      "color": "#2b2d30",
+      "cm": {
+        "sleeve": 89.8,
+        "width": 61.2,
+        "back": 102
+      },
+      "worn": {
+        "sha": "bc72c140a10db81b7d0adafc30d07065698307cbc314e17756ddba6f718facb8",
+        "file": "/closet/worn/long-black-puffer.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#8fc1dc",
+          "#8ec0db"
+        ]
+      },
+      "you": {
+        "sha": "89410867ec7bc77bb3a5098b24f225902bdb4b052547d7b95fccf3ba48d5b295",
+        "file": "/closet/you/long-black-puffer.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#a9cdb1",
+          "#a8ccb0"
+        ]
+      },
+      "hung": {
+        "sha": "1081772ac5b1b31fd0985a76bdb18d4836d9159d47514f6e80779a0d676c07ca",
+        "file": "/closet/coats/long-black-puffer.webp",
+        "width": 655,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 8.61,
+        "hook": [
+          332.8,
+          5.9
+        ],
+        "cuffL": [
+          62.5,
+          692
+        ],
+        "cuffR": [
+          607.9,
+          717.2
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "rust-puffer",
+      "for": "adult",
+      "title": "Rust puffer jacket",
+      "color": "#bb5427",
+      "cm": {
+        "sleeve": 92.7,
+        "width": 56.7,
+        "back": 65.9
+      },
+      "worn": {
+        "sha": "70b6d6eec3c9c03b1678d87131c660da82de981471e07d100c9fbb40b97a9e30",
+        "file": "/closet/worn/rust-puffer.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#8fc1dc",
+          "#8ec0db"
+        ]
+      },
+      "you": {
+        "sha": "05944b0380da61543f79b34b503ac6c26c2216fb0331e4c67ef834e16b6fdcc4",
+        "file": "/closet/you/rust-puffer.jpg",
+        "width": 1500,
+        "height": 2000,
+        "wall": [
+          "#a9cdb1",
+          "#a9ccb0"
+        ]
+      },
+      "hung": {
+        "sha": "92c78eaef10cd02b442290a15ba2681a2197a6f529d5bba7ffb50b6fd579accb",
+        "file": "/closet/coats/rust-puffer.webp",
+        "width": 991,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 11.884,
+        "hook": [
+          505.2,
+          8.1
+        ],
+        "cuffL": [
+          65.5,
+          964.5
+        ],
+        "cuffR": [
+          927.6,
+          981.6
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "yellow-raincoat",
+      "for": "child",
+      "title": "Yellow raincoat",
+      "color": "#f5c82f",
+      "cm": {
+        "sleeve": 61,
+        "width": 46,
+        "back": 59
+      },
+      "worn": null,
+      "you": null,
+      "hung": {
+        "sha": "d1f6ffa7a4c02469cb1dc3e095da236864ee8bfe4a1c82f277147c7049389f67",
+        "file": "/closet/small/yellow-raincoat.webp",
+        "width": 711,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 14.728,
+        "hook": [
+          357.8,
+          12.8
+        ],
+        "cuffL": [
+          66.2,
+          802.7
+        ],
+        "cuffR": [
+          651.1,
+          806.1
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "navy-duffle",
+      "for": "child",
+      "title": "Navy duffle coat",
+      "color": "#262d45",
+      "cm": {
+        "sleeve": 61,
+        "width": 46,
+        "back": 58
+      },
+      "worn": null,
+      "you": null,
+      "hung": {
+        "sha": "3645886be54021f3c342805fedd773911ff10016433ff5f73bcd6d91c1c57c3e",
+        "file": "/closet/small/navy-duffle.webp",
+        "width": 732,
+        "height": 1000,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 15.007,
+        "hook": [
+          368.3,
+          13.1
+        ],
+        "cuffL": [
+          68.9,
+          822.5
+        ],
+        "cuffR": [
+          667,
+          822.1
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "lilac-puffer",
+      "for": "child",
+      "title": "Lilac puffer coat",
+      "color": "#ccb8e9",
+      "cm": {
+        "sleeve": 58.7,
+        "width": 50.5,
+        "back": 50.1
+      },
+      "worn": null,
+      "you": null,
+      "hung": {
+        "sha": "178acf4c4ad93affe197b80d0b3569b6325258ca71827fd52f50dba3b378509e",
+        "file": "/closet/small/lilac-puffer.webp",
+        "width": 907,
+        "height": 800,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 12.714,
+        "hook": [
+          444.5,
+          8.6
+        ],
+        "cuffL": [
+          44.8,
+          637.9
+        ],
+        "cuffR": [
+          859.9,
+          634.3
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "navy-parka",
+      "for": "child",
+      "title": "Navy parka",
+      "color": "#354260",
+      "cm": {
+        "sleeve": 65.9,
+        "width": 48,
+        "back": 56.8
+      },
+      "worn": null,
+      "you": null,
+      "hung": {
+        "sha": "03354b6f764bc4469e1d3d19a8fa0c4c536ec303cb7a0cf7dd14c812109727e4",
+        "file": "/closet/small/navy-parka.webp",
+        "width": 664,
+        "height": 800,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 11.626,
+        "hook": [
+          332.5,
+          18.6
+        ],
+        "cuffL": [
+          59.8,
+          725.1
+        ],
+        "cuffR": [
+          607.3,
+          728.1
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "sunny-puffer",
+      "for": "child",
+      "title": "Yellow puffer coat",
+      "color": "#f9c130",
+      "cm": {
+        "sleeve": 65.7,
+        "width": 45.7,
+        "back": 54.4
+      },
+      "worn": null,
+      "you": null,
+      "hung": {
+        "sha": "bf5d14194e3e9cf81afbaae0d225d4f882e73d06078700da05c177d9f79b97eb",
+        "file": "/closet/small/sunny-puffer.webp",
+        "width": 764,
+        "height": 800,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 12.278,
+        "hook": [
+          368.8,
+          8.3
+        ],
+        "cuffL": [
+          76.3,
+          729.3
+        ],
+        "cuffR": [
+          680.8,
+          723.1
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "teal-fleece",
+      "for": "child",
+      "title": "Teal fleece coat",
+      "color": "#16555c",
+      "cm": {
+        "sleeve": 62.1,
+        "width": 47.4,
+        "back": 51.8
+      },
+      "worn": null,
+      "you": null,
+      "hung": {
+        "sha": "9a47ea9fe3a83c32d92a3625ab3696d59b09b1f13d698cef5eea2171e55ca300",
+        "file": "/closet/small/teal-fleece.webp",
+        "width": 871,
+        "height": 800,
+        "wall": [
+          "#ffffff",
+          "#ffffff"
+        ],
+        "ppcm": 12.405,
+        "hook": [
+          420.2,
+          8.4
+        ],
+        "cuffL": [
+          78.3,
+          673.5
+        ],
+        "cuffR": [
+          797.3,
+          687.1
+        ],
+        "hanger": true
+      }
+    }
+  ]
+}

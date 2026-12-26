@@ -1,0 +1,124 @@
+{
+  "mitten-l.webp": {
+    "size": [
+      279,
+      431
+    ],
+    "yarn": [
+      119.8,
+      9.1
+    ],
+    "thumb": "right",
+    "yarnThickness": 9.7,
+    "pxPerCm": 26.97
+  },
+  "mitten-r.webp": {
+    "size": [
+      295,
+      429
+    ],
+    "yarn": [
+      206.5,
+      9.2
+    ],
+    "thumb": "left",
+    "yarnThickness": 9.7,
+    "pxPerCm": 26.84
+  },
+  "hanger.webp": {
+    "size": [
+      900,
+      353
+    ],
+    "hook": [
+      450.1,
+      11.8
+    ],
+    "shoulders": {
+      "left": [
+        15.3,
+        311.8
+      ],
+      "right": [
+        885.0,
+        311.8
+      ]
+    },
+    "pxPerCm": 20.27
+  },
+  "hanger-small.webp": {
+    "size": [
+      600,
+      285
+    ],
+    "hook": [
+      300.1,
+      11.8
+    ],
+    "shoulders": {
+      "left": [
+        15.3,
+        246.0
+      ],
+      "right": [
+        585.0,
+        246.0
+      ]
+    },
+    "pxPerCm": 20.27
+  },
+  "rail.webp": {
+    "size": [
+      2400,
+      72
+    ],
+    "top": 4.0,
+    "centre": 36.0,
+    "bottom": 68.0,
+    "repeat": "x",
+    "pxPerCm": 22.86
+  },
+  "rail-end.webp": {
+    "size": [
+      86,
+      138
+    ],
+    "top": 37.0,
+    "centre": 69.0,
+    "bottom": 101.0,
+    "joins": [
+      86,
+      69.0
+    ],
+    "pxPerCm": 22.86
+  },
+  "yarn.webp": {
+    "size": [
+      1024,
+      24
+    ],
+    "centre": 12.0,
+    "thickness": 14.0,
+    "repeat": "x",
+    "pxPerCm": 38.0
+  },
+  "card.webp": {
+    "size": [
+      1200,
+      1800
+    ],
+    "mean": "#F7F6F2",
+    "repeat": "both",
+    "pxPerCm": 120
+  },
+  "torn-edge.webp": {
+    "size": [
+      1600,
+      60
+    ],
+    "card": "top",
+    "tear": 32.0,
+    "pxPerCm": 120,
+    "repeat": "x"
+  }
+}

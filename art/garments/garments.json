@@ -1,0 +1,277 @@
+{
+  "bare": "worn/bare.jpg",
+  "garments": [
+    {
+      "id": "camel-overcoat",
+      "for": "adult",
+      "title": "Camel wool overcoat",
+      "color": "#b48f6b",
+      "cm": {
+        "sleeve": 89,
+        "width": 56,
+        "back": 107
+      },
+      "worn": {
+        "file": "worn/camel-overcoat.jpg",
+        "w": 1500,
+        "h": 2000
+      },
+      "hung": {
+        "file": "coats/camel-overcoat.webp",
+        "w": 558,
+        "h": 1000,
+        "ppcm": 8.605,
+        "hook": [
+          280.8,
+          8.8
+        ],
+        "cuffL": [
+          54.3,
+          666.6
+        ],
+        "cuffR": [
+          509.1,
+          668.9
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "green-plaid",
+      "for": "adult",
+      "title": "Green and navy check coat",
+      "color": "#244338",
+      "cm": {
+        "sleeve": 88,
+        "width": 57,
+        "back": 90
+      },
+      "worn": {
+        "file": "worn/green-plaid.jpg",
+        "w": 1500,
+        "h": 2000
+      },
+      "hung": {
+        "file": "coats/green-plaid.webp",
+        "w": 651,
+        "h": 1000,
+        "ppcm": 10.075,
+        "hook": [
+          325.4,
+          10.3
+        ],
+        "cuffL": [
+          60.9,
+          769.9
+        ],
+        "cuffR": [
+          587.2,
+          769.7
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "charcoal-herringbone",
+      "for": "adult",
+      "title": "Charcoal herringbone coat",
+      "color": "#434448",
+      "cm": {
+        "sleeve": 90,
+        "width": 55,
+        "back": 112
+      },
+      "worn": {
+        "file": "worn/charcoal-herringbone.jpg",
+        "w": 1500,
+        "h": 2000
+      },
+      "hung": {
+        "file": "coats/charcoal-herringbone.webp",
+        "w": 537,
+        "h": 1000,
+        "ppcm": 8.309,
+        "hook": [
+          265.0,
+          8.5
+        ],
+        "cuffL": [
+          52.0,
+          655.3
+        ],
+        "cuffR": [
+          483.4,
+          654.5
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "denim-sherpa",
+      "for": "adult",
+      "title": "Denim jacket with sherpa collar",
+      "color": "#3c4760",
+      "cm": {
+        "sleeve": 86,
+        "width": 57,
+        "back": 65
+      },
+      "worn": {
+        "file": "worn/denim-sherpa.jpg",
+        "w": 1500,
+        "h": 2000
+      },
+      "hung": {
+        "file": "coats/denim-sherpa.webp",
+        "w": 831,
+        "h": 1000,
+        "ppcm": 13.003,
+        "hook": [
+          413.7,
+          13.3
+        ],
+        "cuffL": [
+          72.8,
+          973.0
+        ],
+        "cuffR": [
+          761.7,
+          972.6
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "olive-parka",
+      "for": "adult",
+      "title": "Olive parka",
+      "color": "#54563c",
+      "cm": {
+        "sleeve": 89,
+        "width": 61,
+        "back": 90
+      },
+      "worn": {
+        "file": "worn/olive-parka.jpg",
+        "w": 1500,
+        "h": 2000
+      },
+      "hung": {
+        "file": "coats/olive-parka.webp",
+        "w": 669,
+        "h": 1000,
+        "ppcm": 10.145,
+        "hook": [
+          334.1,
+          10.3
+        ],
+        "cuffL": [
+          61.2,
+          786.1
+        ],
+        "cuffR": [
+          609.0,
+          788.9
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "navy-peacoat",
+      "for": "adult",
+      "title": "Navy peacoat",
+      "color": "#232738",
+      "cm": {
+        "sleeve": 86,
+        "width": 56,
+        "back": 81
+      },
+      "worn": {
+        "file": "worn/navy-peacoat.jpg",
+        "w": 1500,
+        "h": 2000
+      },
+      "hung": {
+        "file": "coats/navy-peacoat.webp",
+        "w": 725,
+        "h": 1000,
+        "ppcm": 11.212,
+        "hook": [
+          361.0,
+          11.4
+        ],
+        "cuffL": [
+          65.0,
+          845.8
+        ],
+        "cuffR": [
+          659.0,
+          846.1
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "navy-duffle",
+      "for": "child",
+      "title": "Navy duffle coat",
+      "color": "#262d45",
+      "cm": {
+        "sleeve": 61,
+        "width": 46,
+        "back": 58
+      },
+      "worn": null,
+      "hung": {
+        "file": "small/navy-duffle.webp",
+        "w": 732,
+        "h": 1000,
+        "ppcm": 15.007,
+        "hook": [
+          368.3,
+          13.1
+        ],
+        "cuffL": [
+          68.9,
+          822.5
+        ],
+        "cuffR": [
+          667.0,
+          822.1
+        ],
+        "hanger": true
+      }
+    },
+    {
+      "id": "yellow-raincoat",
+      "for": "child",
+      "title": "Yellow raincoat",
+      "color": "#f5c82f",
+      "cm": {
+        "sleeve": 61,
+        "width": 46,
+        "back": 59
+      },
+      "worn": null,
+      "hung": {
+        "file": "small/yellow-raincoat.webp",
+        "w": 711,
+        "h": 1000,
+        "ppcm": 14.728,
+        "hook": [
+          357.8,
+          12.8
+        ],
+        "cuffL": [
+          66.2,
+          802.7
+        ],
+        "cuffR": [
+          651.1,
+          806.1
+        ],
+        "hanger": true
+      }
+    }
+  ]
+}

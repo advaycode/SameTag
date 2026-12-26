@@ -1,0 +1,190 @@
+[
+  {
+    "id": "sunny-puffer",
+    "for": "child",
+    "title": "Yellow puffer coat",
+    "color": "#f9c130",
+    "cm": {
+      "sleeve": 65.7,
+      "width": 45.7,
+      "back": 54.4
+    },
+    "worn": null,
+    "hung": {
+      "file": "small/sunny-puffer.webp",
+      "w": 764,
+      "h": 800,
+      "ppcm": 12.278,
+      "hook": [
+        368.8,
+        8.3
+      ],
+      "cuffL": [
+        76.3,
+        729.3
+      ],
+      "cuffR": [
+        680.8,
+        723.1
+      ]
+    }
+  },
+  {
+    "id": "teal-fleece",
+    "for": "child",
+    "title": "Teal fleece coat",
+    "color": "#16555c",
+    "cm": {
+      "sleeve": 62.1,
+      "width": 47.4,
+      "back": 51.8
+    },
+    "worn": null,
+    "hung": {
+      "file": "small/teal-fleece.webp",
+      "w": 871,
+      "h": 800,
+      "ppcm": 12.405,
+      "hook": [
+        420.2,
+        8.4
+      ],
+      "cuffL": [
+        78.3,
+        673.5
+      ],
+      "cuffR": [
+        797.3,
+        687.1
+      ]
+    }
+  },
+  {
+    "id": "rust-puffer",
+    "for": "adult",
+    "title": "Rust puffer jacket",
+    "color": "#bb5427",
+    "cm": {
+      "sleeve": 92.7,
+      "width": 56.7,
+      "back": 65.9
+    },
+    "worn": {
+      "file": "worn/rust-puffer.jpg",
+      "w": 1500,
+      "h": 2000
+    },
+    "hung": {
+      "file": "coats/rust-puffer.webp",
+      "w": 991,
+      "h": 1000,
+      "ppcm": 11.884,
+      "hook": [
+        505.2,
+        8.1
+      ],
+      "cuffL": [
+        65.5,
+        964.5
+      ],
+      "cuffR": [
+        927.6,
+        981.6
+      ]
+    }
+  },
+  {
+    "id": "lilac-puffer",
+    "for": "child",
+    "title": "Lilac puffer coat",
+    "color": "#ccb8e9",
+    "cm": {
+      "sleeve": 58.7,
+      "width": 50.5,
+      "back": 50.1
+    },
+    "worn": null,
+    "hung": {
+      "file": "small/lilac-puffer.webp",
+      "w": 907,
+      "h": 800,
+      "ppcm": 12.714,
+      "hook": [
+        444.5,
+        8.6
+      ],
+      "cuffL": [
+        44.8,
+        637.9
+      ],
+      "cuffR": [
+        859.9,
+        634.3
+      ]
+    }
+  },
+  {
+    "id": "navy-parka",
+    "for": "child",
+    "title": "Navy parka",
+    "color": "#354260",
+    "cm": {
+      "sleeve": 65.9,
+      "width": 48.0,
+      "back": 56.8
+    },
+    "worn": null,
+    "hung": {
+      "file": "small/navy-parka.webp",
+      "w": 664,
+      "h": 800,
+      "ppcm": 11.626,
+      "hook": [
+        332.5,
+        18.6
+      ],
+      "cuffL": [
+        59.8,
+        725.1
+      ],
+      "cuffR": [
+        607.3,
+        728.1
+      ]
+    }
+  },
+  {
+    "id": "long-black-puffer",
+    "for": "adult",
+    "title": "Long black puffer",
+    "color": "#2b2d30",
+    "cm": {
+      "sleeve": 89.8,
+      "width": 61.2,
+      "back": 102.0
+    },
+    "worn": {
+      "file": "worn/long-black-puffer.jpg",
+      "w": 1500,
+      "h": 2000
+    },
+    "hung": {
+      "file": "coats/long-black-puffer.webp",
+      "w": 655,
+      "h": 1000,
+      "ppcm": 8.61,
+      "hook": [
+        332.8,
+        5.9
+      ],
+      "cuffL": [
+        62.5,
+        692.0
+      ],
+      "cuffR": [
+        607.9,
+        717.2
+      ]
+    }
+  }
+]
