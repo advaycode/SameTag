@@ -1,0 +1,30 @@
+.tag {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--sans);
+  fill: var(--ink);
+}
+
+.words {
+  font-size: 14.6px;
+  font-weight: 720;
+  font-stretch: 108%;
+  letter-spacing: -0.25px;
+}
+
+.no {
+  font-size: 17px;
+  font-weight: 780;
+  font-stretch: 116%;
+  letter-spacing: -0.2px;
+}
+
+.tear {
+  fill: none;
+  stroke: #8d8a80;
+  stroke-width: 0.55;
+  stroke-dasharray: 0.1 2.1;
+  stroke-linecap: round;
+}

@@ -1,0 +1,56 @@
+/* Placed by the hook: 0, 0 is the point on the rail. --cm is one centimetre on this page. */
+
+.hung {
+  position: absolute;
+  top: calc(var(--y) * var(--cm) * -1);
+  left: calc(var(--x) * var(--cm) * -1);
+  width: calc(var(--w) * var(--cm));
+  max-width: none;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 3.15 cm of steel, hooks lying over its top. */
+.rail {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: calc(3.15 * var(--cm));
+  margin-top: calc(-0.175 * var(--cm));
+  background: url("/closet/props/rail.webp") 50% 50% / auto 100% repeat-x;
+}
+
+.mitten {
+  position: absolute;
+  top: calc(var(--y) * var(--cm));
+  left: calc(var(--x) * var(--cm));
+  transform: translateY(calc(var(--out) * var(--cm)));
+  transition: transform 700ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.mitten img {
+  position: absolute;
+  top: calc(var(--y) * var(--cm) * -1);
+  left: calc(var(--x) * var(--cm) * -1);
+  width: calc(var(--w) * var(--cm));
+  max-width: none;
+  height: auto;
+}
+
+.mitten[data-free] {
+  --inside: 0.9;
+}
+
+/* Two-ply. Its upper end is inside the sleeve. */
+.yarn {
+  position: absolute;
+  bottom: calc(-0.3 * var(--cm));
+  left: 0;
+  width: max(2.5px, calc(0.5 * var(--cm)));
+  height: calc((max(var(--out), 0) + var(--inside, 3.5)) * var(--cm));
+  margin-left: max(-1.25px, calc(-0.25 * var(--cm)));
+  border-radius: 2px;
+  background: repeating-linear-gradient(-58deg, #cf2a22 0 calc(0.32 * var(--cm)), #8f1510 calc(0.32 * var(--cm)) calc(0.46 * var(--cm)));
+  transition: height 700ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}

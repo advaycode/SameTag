@@ -1,0 +1,481 @@
+/* The counter: the same wall and the same volunteer, with work to do. */
+
+.page {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--wall);
+  color: var(--on-wall);
+}
+
+.task {
+  --gap: clamp(1.75rem, 1rem + 1.6vw, 2.5rem);
+  --gutter: clamp(1.25rem, 0.4rem + 3.6vw, 4rem);
+  position: relative;
+  display: grid;
+  gap: var(--gap);
+  max-width: 58rem;
+  padding: clamp(1rem, 0.6rem + 1.6vw, 2.25rem) var(--gutter) 5rem;
+}
+
+.page[data-wide] .task {
+  max-width: none;
+}
+
+/* Only there to be put away while the code is asked again. Its parts keep the distances of the page. */
+.work {
+  display: contents;
+}
+
+.work[hidden] {
+  display: none;
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  align-items: center;
+}
+
+.where a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 800;
+  font-stretch: 118%;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.title {
+  max-width: 16ch;
+  font-size: var(--t-1);
+  font-weight: 820;
+  font-stretch: 116%;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.page[data-wide] .title {
+  max-width: none;
+}
+
+.figure {
+  position: fixed;
+  top: 0;
+  right: 0;
+  display: none;
+  width: auto;
+  height: 100dvh;
+  max-width: 48vw;
+  object-fit: cover;
+  object-position: 50% 20%;
+  /* The wall goes on, so the edge of the photo must not show. */
+  mask-image: linear-gradient(90deg, transparent, #000 14%);
+}
+
+/* --------------------------------- verbs ------------------------------- */
+
+.verbs li a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: baseline;
+  /* A thumb wide at least, and all ten on one screen. */
+  padding-block: max(0.24em, (2.75rem - 1.08em) / 2);
+  font-size: clamp(1.625rem, 1.15rem + 1.2vw, 2.25rem);
+  font-weight: 780;
+  font-stretch: 112%;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-decoration: none;
+}
+
+.verbs li a span {
+  transition: transform 180ms var(--out);
+}
+
+.verbs li a:hover span {
+  transform: translateX(0.35em);
+}
+
+.verbs li a small {
+  font-size: var(--t-2);
+  font-weight: 460;
+  font-stretch: 104%;
+  letter-spacing: 0;
+}
+
+/* What happens with somebody in front of you, and what can wait. */
+.verbs li[data-end] {
+  margin-bottom: 1.25rem;
+}
+
+.score {
+  max-width: 34rem;
+  margin-top: 2rem;
+  font-size: var(--t-2);
+  line-height: 1.35;
+}
+
+/* --------------------------------- coats ------------------------------- */
+
+.said {
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 780;
+  font-stretch: 112%;
+  line-height: 1.06;
+  letter-spacing: -0.014em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.coat {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.thumb {
+  width: 6.5rem;
+  height: 8.5rem;
+  object-fit: contain;
+  object-position: 50% 0;
+}
+
+.name {
+  font-size: var(--t-2);
+  font-weight: 740;
+  font-stretch: 110%;
+  line-height: 1.2;
+}
+
+/* Coats to point at, hanging in rows. */
+.rack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 1.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.rack button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  justify-items: center;
+  align-content: start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.2;
+}
+
+.rack :is(img, svg) {
+  width: 100%;
+  height: clamp(8rem, 5rem + 7vw, 11rem);
+  object-fit: contain;
+  object-position: 50% 0;
+  transform-origin: 50% 0;
+  transition: transform 220ms var(--out);
+}
+
+.rack button:hover :is(img, svg) {
+  transform: rotate(-2.5deg);
+}
+
+.rack b {
+  font-weight: 700;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.picks {
+  display: grid;
+  justify-items: start;
+}
+
+.picks button {
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--t-2);
+  font-weight: 640;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+
+/* Far enough apart for a thumb, and three digits still end before the next three begin. */
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.4em;
+}
+
+.numbers button {
+  min-width: 2.75rem;
+}
+
+.sizes {
+  display: grid;
+  gap: 2rem;
+}
+
+.sizes .name {
+  text-wrap: balance;
+}
+
+/* To be copied by hand, so on one line wherever there is room for it. */
+.whole {
+  display: inline-block;
+}
+
+.acts {
+  text-wrap: pretty;
+}
+
+.coat p {
+  text-wrap: balance;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+/* ------------------------------- the run ------------------------------- */
+
+.clock {
+  font-size: var(--t-1);
+  font-weight: 820;
+  font-stretch: 116%;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  justify-content: space-between;
+  min-height: 1.35em;
+  margin-top: calc(-0.5 * var(--gap));
+  font-size: var(--t-2);
+  line-height: 1.35;
+}
+
+/* What went wrong, and with which coats. Not in their frames: on a phone those are as wide as a thumb. */
+.reasons {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 34rem;
+  font-size: var(--t-2);
+  line-height: 1.35;
+}
+
+.reasons:empty {
+  display: none;
+}
+
+/* One photo, as often as there are coats. No gaps: it is the same wall. The words get a strip of it for themselves: over a head with dark hair nobody could read them. */
+.sheet {
+  --label: 2.75rem;
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 6), minmax(0, 1fr));
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.sheet[data-columns="2"] {
+  --columns: 2;
+}
+
+.sheet[data-columns="3"] {
+  --columns: 3;
+}
+
+.sheet[data-columns="4"] {
+  --columns: 4;
+}
+
+.sheet[data-columns="8"] {
+  --columns: 8;
+}
+
+.sheet li {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  padding-top: var(--label);
+  background: var(--wall);
+}
+
+.body {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.sheet li[data-state="done"] .body {
+  animation: land 420ms var(--out);
+}
+
+@keyframes land {
+  from {
+    transform: scale(1.05);
+  }
+}
+
+/* The coat: beside them while it waits, held up in front of them while it is made. */
+.held {
+  position: absolute;
+  top: calc(var(--label) + 0.17 * (100% - var(--label)));
+  left: 0;
+  width: 100%;
+  height: calc(0.62 * (100% - var(--label)));
+  object-fit: contain;
+  transform: translate(-30%, 42%) scale(0.42);
+  transition:
+    transform 620ms var(--out),
+    opacity 200ms linear;
+}
+
+.sheet li[data-state="making"] .held {
+  transform: none;
+}
+
+.sheet li[data-state="done"] .held {
+  opacity: 0;
+  transition: none;
+}
+
+.sheet li > p {
+  position: absolute;
+  inset: 0.5rem 0.875rem auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  font-size: var(--t-2);
+  line-height: 1.2;
+  font-weight: 760;
+  font-stretch: 108%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------- a check ------------------------------ */
+
+.proof .figure {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  mask-image: none;
+}
+
+.proof figcaption {
+  margin-top: 0.5rem;
+}
+
+.real {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.beside {
+  width: 8rem;
+  height: 11rem;
+  object-fit: contain;
+}
+
+@media (min-width: 62rem) {
+  .figure {
+    display: block;
+  }
+
+  .page:not([data-wide]) .task {
+    width: 56vw;
+    max-width: 58rem;
+  }
+
+  /* One picture that is looked at again, though nothing is left to judge. */
+  .page:has(.proof) .task {
+    width: 56vw;
+    max-width: 58rem;
+  }
+
+  .page:has(.proof) .title {
+    max-width: 16ch;
+  }
+
+  /* Out of the way: the picture stands at the edge of the page. */
+  .proof {
+    position: absolute;
+  }
+
+  .proof .figure {
+    position: fixed;
+    width: auto;
+    height: 100dvh;
+    max-width: 48vw;
+    mask-image: linear-gradient(90deg, transparent, #000 14%);
+  }
+
+  .proof figcaption {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.25rem;
+    margin: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .sheet,
+  .sheet[data-columns] {
+    --columns: 3;
+    --label: 1.75rem;
+  }
+
+  .sheet[data-columns="2"] {
+    --columns: 2;
+  }
+
+  /* A number and "not true" fit on one line, on the smallest phone too. */
+  .sheet li > p {
+    inset: 0.25rem 0.5rem auto;
+    gap: 0 0.25rem;
+    font-size: min(var(--t-3), 4.2vw);
+  }
+
+  .rack {
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  }
+
+  .coat {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .thumb {
+    width: 5rem;
+  }
+}

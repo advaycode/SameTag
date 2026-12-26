@@ -1,0 +1,144 @@
+/*
+ * SameTag. Every page stands in front of the same wall: the one in the
+ * volunteer's photo. In front of it are things, not boxes: steel, wood,
+ * cloth, white card, red yarn. Red belongs to the yarn and nothing else.
+ */
+
+:root {
+  --ink: #15171a;
+  --card: #ffffff;
+  --red: #c5221c;
+  --wall: #dfe3e5;
+  --on-wall: var(--ink);
+  --sans: "Archivo Variable", "Archivo", "Segoe UI", system-ui, sans-serif;
+
+  /* Three sizes. No screen uses more. */
+  --t-1: clamp(2.375rem, 1.35rem + 4.4vw, 5rem);
+  --t-2: clamp(1.25rem, 1.1rem + 0.65vw, 1.625rem);
+  --t-3: 1rem;
+
+  /* Card lying a finger's width in front of the wall. */
+  --lift: 0 1px 1px rgb(21 23 26 / 0.16), 0 10px 22px -8px rgb(21 23 26 / 0.42);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* A big screen is a bigger room, so the writing on its wall is bigger too. */
+html {
+  font-size: max(100%, min(1.778svh, 1.111vw));
+  -webkit-text-size-adjust: 100%;
+  background: var(--wall);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--t-3);
+  font-weight: 520;
+  font-stretch: 104%;
+  line-height: 1.45;
+  /* Coats are named by hand. A word that is wider than its place is broken, not cut off. */
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+
+/* No line that is only a unit. */
+p,
+li {
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+/* Come up or moved within the last half second: a second press was meant for what was there before. See useFresh.ts. */
+[data-fresh] :is(a, button, label, input, summary) {
+  pointer-events: none;
+}
+
+img,
+svg {
+  display: block;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.09em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--on-wall);
+  outline-offset: 3px;
+}
+
+/* Words are somewhere to read on from. There is nothing to press. */
+:is(h1, h2, p):focus-visible {
+  outline: none;
+}
+
+/* For screen readers only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    /* Not "very short": then every change of colour would be a transition, and reach the innermost words last. */
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

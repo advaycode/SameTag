@@ -1,0 +1,133 @@
+.page {
+  --cm: min(0.74dvh, 0.68vw);
+  --rail: calc(5 * var(--cm));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  overflow: clip;
+  background: var(--wall);
+  color: var(--on-wall);
+}
+
+.page[data-empty] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page[data-empty] .brand {
+  top: 0;
+}
+
+.brand {
+  position: absolute;
+  z-index: 2;
+  top: calc(9 * var(--cm));
+  right: 0;
+  padding: 1.25rem clamp(1.25rem, 3.4vw, 3rem);
+  font-size: var(--t-2);
+  font-weight: 800;
+  font-stretch: 120%;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.things {
+  position: relative;
+}
+
+.rail {
+  top: var(--rail);
+}
+
+.coat {
+  position: absolute;
+  top: var(--rail);
+  left: 50%;
+}
+
+/* Held up closer than the coat, so that it can be read. All of it, also in a narrow window. */
+.half {
+  --wide: min(46dvh, 38vw);
+  position: absolute;
+  top: calc(47 * var(--cm));
+  left: max(var(--wide) * -0.76, 1.25rem - 25vw);
+  width: var(--wide);
+  filter: drop-shadow(0 1.2rem 1.2rem rgb(10 12 16 / 0.4));
+  transform: rotate(-2.2deg);
+  transform-origin: 92% 6%;
+}
+
+.yarn {
+  position: absolute;
+  bottom: 86%;
+  left: 91.2%;
+  width: 4px;
+  height: calc(30 * var(--cm));
+  border-radius: 2px;
+  background: repeating-linear-gradient(-58deg, #cf2a22 0 2.5px, #8f1510 2.5px 3.6px);
+}
+
+.words {
+  display: grid;
+  align-content: center;
+  gap: 1.75rem;
+  padding: 6rem clamp(1.25rem, 3.4vw, 3rem) 4rem 0;
+}
+
+.page[data-empty] .words {
+  padding-left: clamp(1.25rem, 3.4vw, 3rem);
+}
+
+.words h1 {
+  max-width: 12ch;
+  font-size: var(--t-1);
+  font-weight: 800;
+  font-stretch: 116%;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+}
+
+.ways a {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 48rem) {
+  .page {
+    --cm: min(0.62dvh, 1.4vw);
+    --rail: 4rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(calc(50dvh + 4rem), 1fr) auto;
+  }
+
+  .page[data-empty] {
+    grid-template-rows: 1fr;
+  }
+
+  /* Above the rail: next to the coat there is no wall left to write on. */
+  .brand {
+    top: 0;
+    right: auto;
+    left: 0;
+  }
+
+  .half {
+    --wide: min(38dvh, 78vw);
+    top: calc(38 * var(--cm));
+    left: calc(var(--wide) * -0.6);
+  }
+
+  .words {
+    gap: 1.25rem;
+    padding: 1.5rem 1.25rem 2.5rem;
+    background: var(--wall);
+    position: relative;
+  }
+}
