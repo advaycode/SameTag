@@ -1,0 +1,3 @@
+case_id,date,mode,garment,outcome,click_to_visible_s,color_pattern,collar_cuffs,person_pose,no_artifacts,notes
+# One row per attempt. Delete these comment rows in your copy. Keep failures. No names or links or file names.
+# mode: fresh or replay. outcome: success or failure. Checks: pass or fail or leave empty if not reviewed.
