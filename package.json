@@ -16,11 +16,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:site": "playwright test -c playwright.site.config.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build",
     "balance": "tsx scripts/balance.ts",
     "trials:summary": "tsx scripts/trials-summary.ts",
     "print:build": "tsx scripts/build-print.ts",
     "practice:build": "tsx scripts/build-practice.ts",
+    "site:build": "tsx scripts/build-site.ts",
+    "site:serve": "tsx scripts/serve-site.ts",
+    "site:publish": "tsx scripts/publish-site.ts",
     "fixtures:build": "tsx scripts/build-test-fixtures.ts"
   },
   "dependencies": {
@@ -39,6 +43,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "tsx": "^4.20.0",

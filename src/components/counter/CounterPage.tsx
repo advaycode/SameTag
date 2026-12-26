@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { count, day, extraLine } from "@/lib/closet/words";
+import { NO_SERVER, pageAt } from "@/lib/client/address";
 import { explain, type Where } from "@/lib/client/api";
 import { useHash } from "@/lib/client/hash";
 import { keepPlace } from "@/lib/client/place";
@@ -92,8 +93,8 @@ function Room({ where }: { where: Where }) {
       <main className={styles.page} style={colours}>
         <div className={styles.task}>
           <p className={styles.where}>
-            <a href={where === "practice" ? "/practice" : "/"}>SameTag</a>
-            {where === "closet" ? <a href="/practice/counter">Not a volunteer? Try the practice counter</a> : null}
+            <a href={pageAt(where === "practice" ? "/practice" : "/")}>SameTag</a>
+            {where === "closet" ? <a href={pageAt("/practice/counter")}>Not a volunteer? Try the practice counter</a> : null}
           </p>
           <Title>Counter</Title>
           {shut?.action === "code" ? <Gate open={load} send={(code) => api.volunteer(code)} /> : shut ? <Trouble error={shut} /> : null}
@@ -110,8 +111,8 @@ function Room({ where }: { where: Where }) {
       {!wide && !checking && state.model ? <Figure picture={state.model.picture} /> : null}
       <div className={styles.task} data-fresh={fresh}>
         <p className={styles.where}>
-          {chosen ? <a href="#">Counter</a> : <a href={where === "practice" ? "/practice" : "/"}>SameTag</a>}
-          <span>{state.practice ? "Practice closet. Nothing here is real." : state.name}</span>
+          {chosen ? <a href="#">Counter</a> : <a href={pageAt(where === "practice" ? "/practice" : "/")}>SameTag</a>}
+          <span>{state.practice ? `Practice closet. Nothing here is real.${NO_SERVER ? " It is all in this browser, and nothing is sent." : ""}` : state.name}</span>
         </p>
         {locked ? (
           <>

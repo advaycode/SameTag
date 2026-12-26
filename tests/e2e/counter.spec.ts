@@ -1,5 +1,5 @@
 import type { CounterResponse } from "../../src/lib/shared/contract";
-import { CALM, atTheRail, expect, keepsThePlace, onTheFloor, openTheCounter, slideTo, test, typeTheCode, type Locator, type Page } from "./help";
+import { CALM, atTheRail, expect, keepsThePlace, noted, onTheFloor, openTheCounter, slideTo, test, typeTheCode, type Locator, type Page } from "./help";
 
 /** The counter, for whoever stands there for the first time, with one hand and a queue in front of them. */
 
@@ -8,7 +8,7 @@ test.use(CALM);
 /** All of what was typed can be seen in its box. */
 const showsAllOfIt = (box: Locator) => expect.poll(() => box.evaluate((one: HTMLInputElement) => one.scrollWidth - one.clientWidth), { message: "what is cut off, in pixels" }).toBeLessThanOrEqual(0);
 
-test("whoever has no code still finds a counter to try", async ({ page, troubles }) => {
+test("whoever has no code still finds a counter to try", { tag: "@server" }, async ({ page, troubles }) => {
   await page.goto("/counter");
   await expect(page.getByRole("link", { name: "SameTag" })).toHaveAttribute("href", "/");
   await page.getByRole("link", { name: "Not a volunteer? Try the practice counter" }).click();
@@ -18,13 +18,13 @@ test("whoever has no code still finds a counter to try", async ({ page, troubles
   expect(troubles.splice(0).filter((one) => !one.includes("401"))).toEqual([]);
 });
 
-test("a dummy that was removed can be put back", async ({ page }) => {
+test("a volunteer who was removed can be put back", async ({ page }) => {
   await page.goto("/practice/counter#volunteer");
   const remove = page.getByRole("button", { name: /^Remove this photo and all \d+ pictures$/ });
   const words = (await remove.textContent())!;
   await remove.click();
   await page.getByRole("button", { name: "Yes, remove them" }).click();
-  await expect(page.getByText("The dummy and its pictures are gone, as a real volunteer’s would be.")).toBeVisible();
+  await expect(page.getByText("The volunteer and their pictures are gone, as a real one’s would be.")).toBeVisible();
   await keepsThePlace(page);
   await page.getByRole("button", { name: "Start the practice closet again" }).click();
   await expect(page.getByRole("button", { name: words })).toBeVisible();
@@ -117,7 +117,7 @@ test("a coat with one very long name pushes nothing off the page", async ({ page
   expect(Math.abs((await number.boundingBox())!.y - (await said.boundingBox())!.y)).toBeLessThan(2);
 });
 
-test("why coats have no picture is said once, in full, and not in a frame as wide as a thumb", async ({ page, shoot }) => {
+test("why coats have no picture is said once, in full, and not in a frame as wide as a thumb", { tag: "@server" }, async ({ page, shoot }) => {
   const why = "Clothsy is not working right now. Dress the rail again later. It is not paid for twice.";
   const other = "Clothsy could not use this photo of the coat. Take the coat off the rail and hang it again with another photo.";
   await page.route("**/api/practice/counter", async (route) => {
@@ -143,7 +143,7 @@ test("why coats have no picture is said once, in full, and not in a frame as wid
   await expect(page.getByRole("listitem").filter({ hasText: "Clothsy" })).toHaveCount(0);
 });
 
-test("the price is on the page before anybody presses, and what is paid for already is not in it", async ({ page }) => {
+test("the price is on the page before anybody presses, and what is paid for already is not in it", { tag: "@server" }, async ({ page }) => {
   let already = 0;
   await page.route("**/api/practice/counter", async (route) => {
     const answer = await route.fetch();
@@ -311,7 +311,7 @@ test("a form with a gap takes the reader to it", async ({ page }) => {
   await expect(page.getByText("Type a number.")).toBeVisible();
 });
 
-test("what was typed waits behind the code when the visit has ended", async ({ page, context, troubles }) => {
+test("what was typed waits behind the code when the visit has ended", { tag: "@server" }, async ({ page, context, troubles }) => {
   await openTheCounter(page);
   await page.getByRole("link", { name: /^Hang a coat/ }).click();
   await page.locator("input[type=file]").setInputFiles(await onTheFloor("camel-overcoat"));
@@ -404,7 +404,7 @@ test("a refusal is still there after the page has looked again", async ({ page, 
   await page.getByRole("button", { name: /Olive parka/ }).click();
   await expect(said).toHaveCount(0);
   // The browser writes down that the coat was not there any more. Nothing else went wrong.
-  expect(troubles.splice(0)).toEqual([expect.stringContaining("status of 404")]);
+  expect(troubles.splice(0)).toEqual(noted(404));
 });
 
 test("the wrong number, handed over by mistake, is back with one tap", async ({ page, shoot }) => {
@@ -534,10 +534,10 @@ test("a refusal about one coat does not stand above the next child’s", async (
   await page.getByRole("group", { name: "Kept for a child" }).getByRole("button", { name: new RegExp(code) }).click();
   await expect(page.getByText("They asked for: sleeve 58 cm, width 44 cm.")).toBeVisible();
   await expect(said).toHaveCount(0);
-  expect(troubles.splice(0)).toEqual([expect.stringContaining("status of 404")]);
+  expect(troubles.splice(0)).toEqual(noted(404));
 });
 
-test("a picture stays in front until it is judged, and a new one never comes under a ready finger", async ({ page }) => {
+test("a picture stays in front until it is judged, and a new one never comes under a ready finger", { tag: "@server" }, async ({ page }) => {
   // A run is under way. The first picture is judged, the third is being looked at, and the second takes longer.
   let checked: Record<string, boolean | null> = {};
   await page.route("**/api/practice/counter", async (route) => {

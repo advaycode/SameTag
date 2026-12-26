@@ -22,6 +22,11 @@ import { holderOf, type Cut, type Hanger, type Photo, type Piece, type Tag, type
  * about a child, a volunteer or a visitor passes through this file.
  */
 
+export const NO_VOLUNTEER_YET = "#dfe3e5";
+
+/** The wall in the volunteer's photo. Every page of a closet stands in front of it. */
+export const wallOf = (closet: Closet): string => closet.store.model?.photo.wall[0] ?? NO_VOLUNTEER_YET;
+
 const url = (where: Where, photo: Photo) => photo.file ?? `/api/${where}/pictures/${photo.sha}`;
 
 export function pictureDTO(where: Where, photo: Photo): PictureDTO {

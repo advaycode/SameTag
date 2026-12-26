@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { WRONG_PARTS } from "@/lib/shared/contract";
 import { askAnswerLine, whoAsksFor } from "@/lib/closet/stage";
 import { LIVE_CALLS, backLines, bringLine, day, takesLine } from "@/lib/closet/words";
+import { halfOf } from "@/lib/client/address";
 import { onward } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
 
@@ -15,9 +16,6 @@ import { useSay } from "../ui/Say";
 import { Trouble } from "../ui/Trouble";
 import ui from "../ui/ui.module.css";
 import type { Home } from "./useHome";
-
-/** The private page of a grown-up's half. */
-export const halfOf = ({ api }: Pick<Home, "api">, key: string) => `${api.where === "practice" ? "/practice" : ""}/t/${key}`;
 
 /**
  * Next to the tag, close up. Two answers of the same size, and the server is
@@ -45,7 +43,7 @@ export function TakeView({ home, onTorn }: { home: Home; onTorn?: () => void }) 
         </p>
         <Trouble error={error} />
         <Pair>
-          <Link className={ui.go} href={halfOf(home, tag.key)} prefetch={false}>
+          <Link className={ui.go} href={halfOf(home.api.where, tag.key)} prefetch={false}>
             Open your half
           </Link>
           <button type="button" className={ui.go} disabled={busy} onClick={() => void letGo()}>

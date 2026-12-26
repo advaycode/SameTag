@@ -18,7 +18,7 @@
   left: 0;
   height: calc(3.15 * var(--cm));
   margin-top: calc(-0.175 * var(--cm));
-  background: url("/closet/props/rail.webp") 50% 50% / auto 100% repeat-x;
+  background: 50% 50% / auto 100% repeat-x;
 }
 
 .mitten {

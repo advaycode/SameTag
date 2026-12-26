@@ -1,6 +1,6 @@
 import "server-only";
 
-import { PracticeClosets, openCloset, type Closet } from "./closet/closet";
+import { PracticeClosets, openCloset, type Closet, type OwnShelf } from "./closet/closet";
 import { readConfig, type ServerConfig } from "./config";
 import { ClothsyProvider } from "./providers/clothsy";
 import { SimulationProvider } from "./providers/simulation";
@@ -38,6 +38,8 @@ export interface ContextOverrides {
   deskTimers?: boolean;
   startWaitMs?: number;
   holdMs?: number;
+  /** For the copy that runs in a browser. */
+  shelf?: OwnShelf;
 }
 
 export function createAppContext(overrides: ContextOverrides = {}): AppContext {
@@ -52,7 +54,7 @@ export function createAppContext(overrides: ContextOverrides = {}): AppContext {
 
   const env = { config, now, log, deskTimers: overrides.deskTimers };
   const closet = openCloset({ ...env, provider });
-  const practice = new PracticeClosets(env);
+  const practice = new PracticeClosets(env, undefined, overrides.shelf);
   const sessions = new SessionStore({
     now,
     // With a visit goes all there is of it: Clothsy's id for their photo, the

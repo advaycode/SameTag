@@ -12,8 +12,8 @@ const PUBLIC = path.resolve(__dirname, "../../public/closet");
 /** Set in playwright.config.ts for the test server only. */
 const VOLUNTEER_CODE = "counter-test-code";
 
-/** The dummy without a coat. Nobody is in this picture, so it can stand in for anybody. */
-export const DUMMY = path.join(PUBLIC, "worn", "bare.jpg");
+/** Somebody without a coat. An image model made this person, so nobody real is in the tests either. */
+export const SOMEBODY = path.join(PUBLIC, "worn", "bare.jpg");
 
 interface Picked {
   name: string;
@@ -21,16 +21,16 @@ interface Picked {
   buffer: Buffer;
 }
 
-/** The same dummy late in the evening: a photo in front of a dark wall. */
+/** The same person late in the evening: a photo in front of a dark wall. */
 export async function inTheDark(): Promise<Picked> {
-  return { name: "evening.jpg", mimeType: "image/jpeg", buffer: await sharp(DUMMY).linear(0.3, 0).jpeg({ quality: 90 }).toBuffer() };
+  return { name: "evening.jpg", mimeType: "image/jpeg", buffer: await sharp(SOMEBODY).linear(0.3, 0).jpeg({ quality: 90 }).toBuffer() };
 }
 
-/** The same dummy in a room with a dark door on the left, a light wall on the right, and a dark floor. */
+/** The same person in a room with a dark door on the left, a light wall on the right, and a dark floor. */
 export async function betweenTwoWalls(): Promise<Picked> {
-  const { width, height } = await sharp(DUMMY).metadata();
+  const { width, height } = await sharp(SOMEBODY).metadata();
   const part = (left: number, top: number, w: number, h: number, grey: number) => ({ input: { create: { width: Math.round(w), height: Math.round(h), channels: 3 as const, background: { r: grey, g: grey, b: grey } } }, left: Math.round(left), top: Math.round(top) });
-  const buffer = await sharp(DUMMY)
+  const buffer = await sharp(SOMEBODY)
     .linear(1.2, 20)
     .composite([
       { ...part(0, 0, width * 0.3, height, 40), blend: "multiply" },
@@ -41,10 +41,28 @@ export async function betweenTwoWalls(): Promise<Picked> {
   return { name: "hall.jpg", mimeType: "image/jpeg", buffer };
 }
 
-/** The same dummy, by a phone that was held sideways. The file lies on its side, and says so. */
+/** The same person, by a phone that was held sideways. The file lies on its side, and says so. */
 export async function sideways(): Promise<Picked> {
-  return { name: "sideways.jpg", mimeType: "image/jpeg", buffer: await sharp(DUMMY).rotate(-90).withMetadata({ orientation: 6 }).jpeg({ quality: 90 }).toBuffer() };
+  return { name: "sideways.jpg", mimeType: "image/jpeg", buffer: await sharp(SOMEBODY).rotate(-90).withMetadata({ orientation: 6 }).jpeg({ quality: 90 }).toBuffer() };
 }
+
+/**
+ * The copy without a server is made of files: it lies in a folder, each page
+ * is a folder too, and the key of a half stands after the #. Everything else
+ * is the same there, so the same tests visit it (playwright.site.config.ts).
+ * A test with the tag @server needs the real one: it stands between the page
+ * and the server, or goes to a closet that is not the practice closet.
+ */
+const FOLDER = process.env.SITE_FOLDER;
+
+export const placed = (url: string): string => {
+  if (FOLDER === undefined || !url.startsWith("/")) return url;
+  const [, path, rest] = /^([^?#]*)(.*)$/.exec(url.replace(/^(\/practice\/t)\/([^/?#]+)/, "$1#$2"))!;
+  return `${FOLDER}${path!.replace(/\/?$/, "/")}${rest}`;
+};
+
+/** What a browser writes down by itself when a server says no. In the copy nobody is asked over a network, so there it writes nothing. */
+export const noted = (status: number) => (FOLDER === undefined ? [expect.stringContaining(`status of ${status}`)] : []);
 
 interface Extras {
   /** What the page complained about. A test that expects a complaint empties this. */
@@ -54,10 +72,21 @@ interface Extras {
 }
 
 export const test = base.extend<Extras>({
+  context: async ({ context }, hand) => {
+    context.on("page", (page) => {
+      const goto = page.goto.bind(page);
+      page.goto = (url, options) => goto(placed(url), options);
+    });
+    await hand(context);
+  },
   troubles: [
     async ({ page }, hand) => {
       const troubles: string[] = [];
       page.on("console", (message) => {
+        // In the copy every page is a file, so Next.js fetches the next one whole and ahead of time, and the browser wonders who that was for.
+        if (FOLDER !== undefined && message.text().includes("was preloaded using link preload but not used")) return;
+        // To keep a picture for its recording, Playwright sometimes fetches it once more. The page's own rules forbid that, and no line of ours stands behind it.
+        if (message.location().url === "" && message.text().startsWith("Connecting to 'blob:")) return;
         if (message.type() === "error" || message.type() === "warning") troubles.push(`${message.type()}: ${message.text()}`);
       });
       page.on("pageerror", (error) => troubles.push(`error: ${error.message}`));
@@ -271,7 +300,10 @@ export async function covered(page: Page): Promise<string[]> {
   const hidden = await page.addStyleTag({ content: "main canvas { visibility: hidden !important }" });
   const without = await look();
   await hidden.evaluate((style) => (style as Element).remove());
+  // Mittens swing on their own. Only what is the same before and after is a coat.
+  const again = await look();
   const { width } = withCoats.info;
+  const apart = (one: Buffer, other: Buffer, at: number) => [0, 1, 2].some((channel) => Math.abs(one[at + channel]! - other[at + channel]!) > 60);
   expect(lines.length, "lines on the wall").toBeGreaterThan(3);
   return lines
     .filter(({ left, top, right, bottom }) => {
@@ -279,7 +311,7 @@ export async function covered(page: Page): Promise<string[]> {
       for (let y = Math.floor(top); y < bottom; y += 1) {
         for (let x = Math.floor(left); x < Math.min(width, right); x += 1) {
           const at = (y * width + x) * 3;
-          if ([0, 1, 2].some((channel) => Math.abs(withCoats.data[at + channel]! - without.data[at + channel]!) > 60)) other += 1;
+          if (apart(withCoats.data, without.data, at) && apart(again.data, without.data, at)) other += 1;
         }
       }
       return other > 8;
@@ -298,7 +330,7 @@ export async function nobodyWearsThem(page: Page): Promise<void> {
 }
 
 /** "See it on me", a photo, "Use this one". Nothing has been sent yet. */
-export async function picks(page: Page, photo: string | Picked = DUMMY): Promise<void> {
+export async function picks(page: Page, photo: string | Picked = SOMEBODY): Promise<void> {
   await page.getByRole("button", { name: "See it on me" }).click();
   await page.locator("input[type=file]").setInputFiles(photo);
   await page.getByRole("button", { name: "Use this one" }).click();

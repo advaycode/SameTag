@@ -8,6 +8,11 @@ playwright-report/
 blob-report/
 *.tsbuildinfo
 next-env.d.ts
+# made by `npm run site:build`
+site/public/
+
+# layers and cut-outs, on the way to the pictures of people
+art/people/build/
 
 # secrets: never commit keys or judge codes
 .env

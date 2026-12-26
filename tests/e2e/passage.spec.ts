@@ -14,7 +14,7 @@ test("the way to the children’s coats leads through the hole, and leaves nothi
     await child(page).click();
     await expect(canvas(page)).toHaveCount(1, { timeout: 500 });
   }).toPass({ timeout: 45_000 });
-  await expect(page).toHaveURL(/\/practice\/small$/);
+  await expect(page).toHaveURL(/\/practice\/small\/?$/);
   await expect(heading(page)).toBeVisible();
   await expect(canvas(page)).toHaveCount(0, { timeout: 20_000 });
   expect(await page.locator("main").evaluate((main) => main.style.transform)).toBe("");

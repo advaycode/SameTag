@@ -7,7 +7,7 @@ test.describe("what happens", () => {
 
   test("one coat goes round: taken, a small one comes in, it fits, the other half says so", async ({ page, shoot }) => {
     await atTheRail(page, "/practice");
-    await expect(page.getByText("Practice: our own 3D render, no AI")).toBeVisible();
+    await expect(page.getByText("Practice: AI person, 3D coat")).toBeVisible();
     await slideTo(page, "Camel wool overcoat");
     await page.getByRole("button", { name: "Costs a smaller coat. Or nothing." }).click();
     await page.getByRole("button", { name: "I have a small coat" }).click();
@@ -55,7 +55,7 @@ test.describe("what happens", () => {
     await how.click();
     const turn = page.getByRole("button", { name: "Turn the tag round again" });
     await expect(turn).toBeVisible();
-    await expect(page.getByText("Our own 3D render. On the real rail Clothsy’s AI makes it, with these calls:")).toBeVisible();
+    await expect(page.getByText("An AI-made person in our own 3D coat. On the real rail Clothsy’s AI makes the picture, with these calls:")).toBeVisible();
     await expect(page.getByText("POST /images")).toHaveCount(2);
     await expect(page.getByText("POST /tryons")).toBeVisible();
     await expect(page.getByText("GET /tryons/{id}")).toBeVisible();
@@ -70,7 +70,7 @@ test.describe("what happens", () => {
     await expect(turn).toHaveCount(0);
   });
 
-  test("the rail is dressed live, with a real clock and no percentage", async ({ page, shoot }) => {
+  test("the rail is dressed live, with a real clock and no percentage", { tag: "@server" }, async ({ page, shoot }) => {
     // A slow line, so that a picture is really on its way for a while.
     await page.route("**/api/practice/pictures/**", async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 400));
@@ -101,7 +101,7 @@ test.describe("what happens", () => {
     const seen = await page.evaluate(() => (window as unknown as { seen: { looks: number; empty: number } }).seen);
     expect(seen.looks).toBeGreaterThan(50);
     expect(seen.empty).toBe(0);
-    await expect(page.getByText("No AI made these.")).toBeVisible();
+    await expect(page.getByText("Clothsy made none of these.")).toBeVisible();
     // The whole never took less than any of its parts.
     const inSeconds = (words: string) => Number(words.replace(/\ss$/, ""));
     const whole = inSeconds((await page.locator("time").textContent())!);
@@ -120,7 +120,7 @@ test.describe("what happens", () => {
     for (let left = parts.length; left > 0; left -= 1) await page.getByRole("button", { name: "True", exact: true }).click();
     await expect(page.getByRole("heading", { name: `${parts.length} of ${parts.length} are true` })).toBeVisible();
     await front.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-    await expect(front.getByText("Practice: our own 3D render, no AI")).toBeVisible();
+    await expect(front.getByText("Practice: AI person, 3D coat")).toBeVisible();
     await front.close();
   });
 

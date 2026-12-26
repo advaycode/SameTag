@@ -15,6 +15,9 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     "out/**",
+    "site/.next/**",
+    "site/out/**",
+    "site/public/**",
     "coverage/**",
     "playwright-report/**",
     "test-results/**",

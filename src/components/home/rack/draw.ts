@@ -4,6 +4,7 @@
  * ordinary parts of the page. If this cannot run, everything else still works.
  */
 
+import { asset } from "@/lib/client/address";
 import type { HungDTO } from "@/lib/shared/contract";
 import { COAT_PATH, COAT_SIZE } from "@/lib/tag/shape";
 
@@ -18,7 +19,7 @@ export interface RailCoat {
 }
 
 const RAIL_TOP = 1.4;
-const PROP = "/closet/props/";
+const PROP = asset("/closet/props/");
 const RAIL = { src: `${PROP}rail.webp`, tall: 3.15, repeat: 105 };
 const YARN = { src: `${PROP}yarn.webp`, tall: 0.63, repeat: 26.95 };
 const WOOD = { src: `${PROP}hanger.webp`, width: 900, height: 353, ppcm: 20.27, hook: [450.1, 11.8] as const, top: 151 };

@@ -1,10 +1,10 @@
-import { CALM, DUMMY, atTheRail, expect, inFront, slideTo, somebody, test } from "./help";
+import { CALM, SOMEBODY, atTheRail, expect, inFront, slideTo, somebody, test } from "./help";
 
 /** A grown-up in front of the real rail, on the fake provider. */
 
 test.use(CALM);
 
-test("nothing leaves the device before a yes, and one button takes it all away again", async ({ page, shoot }) => {
+test("nothing leaves the device before a yes, and one button takes it all away again", { tag: "@server" }, async ({ page, shoot }) => {
   const sent: string[] = [];
   page.on("request", (request) => {
     if (request.method() !== "GET") sent.push(`${request.method()} ${new URL(request.url()).pathname}`);
@@ -21,7 +21,7 @@ test("nothing leaves the device before a yes, and one button takes it all away a
   await expect(page.getByText("Optional. You don’t need a photo to get the coat.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Use this one" })).toBeDisabled();
   await shoot("photo");
-  await page.locator("input[type=file]").setInputFiles(DUMMY);
+  await page.locator("input[type=file]").setInputFiles(SOMEBODY);
   await page.getByRole("button", { name: "Use this one" }).click();
 
   // What they agree to, in the headline and not behind a link.
@@ -56,7 +56,7 @@ test("nothing leaves the device before a yes, and one button takes it all away a
     await expect(page.getByText("Person photo, sent once.")).toBeVisible();
     await expect(page.getByText("GET /tryons/{id}")).toBeVisible();
     await expect(page.getByText("Simulation: nothing was sent. A live picture takes these calls:")).toBeVisible();
-    await expect(page.getByText(/^No AI was asked\./)).toBeVisible();
+    await expect(page.getByText(/^Clothsy’s AI was not asked\./)).toBeVisible();
     await shoot("back-of-the-tag");
     await putItDown();
   });
@@ -86,14 +86,14 @@ test("nothing leaves the device before a yes, and one button takes it all away a
   await expect(page.getByRole("heading", { name: "A photo of you, standing" })).toBeVisible();
 });
 
-test("a no keeps the volunteer, and sends nothing", async ({ page }) => {
+test("a no keeps the volunteer, and sends nothing", { tag: "@server" }, async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (request) => {
     if (request.method() !== "GET" && !request.url().endsWith("/clear")) sent.push(request.url());
   });
   await atTheRail(page);
   await page.getByRole("button", { name: "See it on me" }).click();
-  await page.locator("input[type=file]").setInputFiles(DUMMY);
+  await page.locator("input[type=file]").setInputFiles(SOMEBODY);
   await page.getByRole("button", { name: "Use this one" }).click();
   await page.getByRole("button", { name: "No, keep the volunteer" }).click();
   await expect(page.getByRole("button", { name: "See it on me" })).toBeVisible();
@@ -101,7 +101,7 @@ test("a no keeps the volunteer, and sends nothing", async ({ page }) => {
   expect(sent).toEqual([]);
 });
 
-test("a coat is kept with one tap, looks taken to others, and can go back", async ({ page, browser, shoot }, info) => {
+test("a coat is kept with one tap, looks taken to others, and can go back", { tag: "@server" }, async ({ page, browser, shoot }, info) => {
   const title = info.project.name === "phone" ? "Green and navy check coat" : "Navy peacoat";
   await atTheRail(page);
   await slideTo(page, title);
@@ -135,7 +135,7 @@ test("a coat is kept with one tap, looks taken to others, and can go back", asyn
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Back on the rail.");
 });
 
-test("a coat whose picture was not true hangs there without one", async ({ page, shoot }) => {
+test("a coat whose picture was not true hangs there without one", { tag: "@server" }, async ({ page, shoot }) => {
   await atTheRail(page);
   await slideTo(page, "Denim jacket with sherpa collar");
   await expect(page.getByRole("img", { name: /in Denim jacket/ })).toHaveCount(0);
@@ -143,7 +143,7 @@ test("a coat whose picture was not true hangs there without one", async ({ page,
   await shoot("unworn");
 });
 
-test("a wrong address says so, and leads back to the coats", async ({ page, troubles }) => {
+test("a wrong address says so, and leads back to the coats", { tag: "@server" }, async ({ page, troubles }) => {
   expect((await page.goto("/coats"))!.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Nothing hangs here." })).toBeVisible();
   await page.getByRole("link", { name: "Back to the coats" }).click();
@@ -151,7 +151,7 @@ test("a wrong address says so, and leads back to the coats", async ({ page, trou
   expect(troubles.splice(0).filter((one) => !one.includes("404"))).toEqual([]);
 });
 
-test("the whole rail works from the keyboard", async ({ page, shoot }) => {
+test("the whole rail works from the keyboard", { tag: "@server" }, async ({ page, shoot }) => {
   await atTheRail(page);
   const before = await inFront(page).textContent();
   await page.keyboard.press("ArrowRight");

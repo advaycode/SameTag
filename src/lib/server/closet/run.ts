@@ -162,7 +162,10 @@ export class RailRun {
     // Somebody pressed Stop, or the release was signed for other terms than the ones that hold now.
     const more = same && !run.stopped && store.model?.terms === TERMS_DATE;
     for (const item of run.items) if (item.state === "open" && !(item.providerId === null ? more : same)) this.#close(run, item, "stopped", null);
-    if (run.items.some((item) => item.state === "open")) return this.#go();
+    if (run.items.some((item) => item.state === "open")) {
+      store.setRun(run);
+      return this.#go();
+    }
     run.finishedAt = now();
     this.#touch(run);
   }

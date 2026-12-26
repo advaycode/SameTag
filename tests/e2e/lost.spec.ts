@@ -45,7 +45,7 @@ test.describe("at the counter", () => {
   const at = (page: Page, task: string) => page.goto(`/practice/counter#${task}`);
   const names = (page: Page, text: string) => async () => expect(page.getByRole("main").getByText(text).first()).toBeVisible();
 
-  test("a small coat is taken in once, however often nobody heard of it", async ({ page }) => {
+  test("a small coat is taken in once, however often nobody heard of it", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "small");
     await page.getByRole("button", { name: /Yellow puffer coat/ }).click();
@@ -63,7 +63,7 @@ test.describe("at the counter", () => {
     await expect(page.getByText("0 big coats went home. 1 small coat came in, 0 went home with a child.")).toBeVisible();
   });
 
-  test("a coat goes home once, and is back once", async ({ page }) => {
+  test("a coat goes home once, and is back once", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "over/28");
     await pressesTwice(page, lose, "They are taking it", names(page, "Navy peacoat"));
@@ -76,7 +76,7 @@ test.describe("at the counter", () => {
     await expect(page.getByText(/ went home\. /)).toHaveCount(0);
   });
 
-  test("a child’s coat goes home once", async ({ page }) => {
+  test("a child’s coat goes home once", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "collect");
     await page.getByRole("group", { name: "Or off the rail for kids" }).getByRole("button", { name: /Yellow raincoat/ }).click();
@@ -86,7 +86,7 @@ test.describe("at the counter", () => {
     await expect(page.getByText("0 big coats went home. 0 small coats came in, 1 went home with a child.")).toBeVisible();
   });
 
-  test("a size is written down once, and taken off once", async ({ page }) => {
+  test("a size is written down once, and taken off once", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "sizes");
     const sizes = page.getByRole("listitem");
@@ -117,7 +117,7 @@ test.describe("at the counter", () => {
     await expect(dropped(page)).toHaveCount(0);
   });
 
-  test("a coat is hung once, and taken off a rail once", async ({ page }) => {
+  test("a coat is hung once, and taken off a rail once", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "hang");
     const ours = page.getByRole("group", { name: "No coat at hand? Take one of ours" }).getByRole("button").first();
@@ -147,17 +147,17 @@ test.describe("at the counter", () => {
     await expect(other).toHaveCount(0);
   });
 
-  test("the photo of the volunteer goes once, and the practice closet starts again once", async ({ page }) => {
+  test("the photo of the volunteer goes once, and the practice closet starts again once", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "volunteer");
     await page.getByRole("button", { name: /^Remove this photo and all \d+ pictures$/ }).click();
     await pressesTwice(page, lose, "Yes, remove them", async () => expect(page.getByText(/^Remove the photo and \d+ pictures\?$/)).toBeVisible());
-    await expect(page.getByText(/^The dummy and its pictures are gone, /)).toBeVisible();
+    await expect(page.getByText(/^The volunteer and their pictures are gone, /)).toBeVisible();
     await pressesTwice(page, lose, "Start the practice closet again", async () => undefined);
     await expect(page.getByRole("button", { name: /^Remove this photo and all \d+ pictures$/ })).toBeVisible();
   });
 
-  test("whoever answers no after that sees how it is now", async ({ page }) => {
+  test("whoever answers no after that sees how it is now", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "volunteer");
     await page.getByRole("button", { name: /^Remove this photo and all \d+ pictures$/ }).click();
@@ -166,7 +166,7 @@ test.describe("at the counter", () => {
     await expect(dropped(page)).toBeVisible();
     await page.waitForTimeout(400);
     await page.getByRole("button", { name: "No, keep them" }).click();
-    await expect(page.getByText(/^The dummy and its pictures are gone, /)).toBeVisible();
+    await expect(page.getByText(/^The volunteer and their pictures are gone, /)).toBeVisible();
     await expect(dropped(page)).toHaveCount(0);
 
     await at(page, "sizes");
@@ -187,7 +187,7 @@ test.describe("at the counter", () => {
     await expect(dropped(page)).toHaveCount(0);
   });
 
-  test("the rail is dressed once, and nobody says of a picture they have not looked at that it is true", async ({ page }) => {
+  test("the rail is dressed once, and nobody says of a picture they have not looked at that it is true", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "dress");
     await pressesTwice(page, lose, (await page.getByRole("button", { name: /^Dress all \d+ once more$/ }).textContent())!, async () => undefined);
@@ -213,7 +213,7 @@ test.describe("at the counter", () => {
 });
 
 test.describe("for a child", () => {
-  test("a coat that is kept for them still brings its link", async ({ page }) => {
+  test("a coat that is kept for them still brings its link", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await page.goto("/practice/small");
     await page.getByLabel("Sleeve").fill("58");
@@ -226,14 +226,14 @@ test.describe("for a child", () => {
     await page.waitForTimeout(400);
     await keep.click();
     await expect(page.getByRole("heading", { name: "A coat is here for you." })).toBeVisible();
-    await expect(page).toHaveURL(/\/practice\/small#k=/);
+    await expect(page).toHaveURL(/\/practice\/small\/?#k=/);
     const code = await page.locator("strong[aria-label]").textContent();
     await page.goto("/practice/counter#collect");
     await expect(page.getByRole("group", { name: "Kept for a child" }).getByRole("button", { name: new RegExp(code!) })).toHaveCount(1);
     await expect(page.getByRole("button", { name: /Yellow raincoat/ })).toHaveCount(1);
   });
 
-  test("another size is another question", async ({ page }) => {
+  test("another size is another question", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await page.goto("/practice/small");
     await page.getByLabel("Sleeve").fill("58");
@@ -247,7 +247,7 @@ test.describe("for a child", () => {
     await expect(page.getByRole("button", { name: "Keep the Yellow raincoat for us" })).toHaveCount(0);
   });
 
-  test("a size is looked for once, and the page says by itself what has worked", async ({ page, troubles }) => {
+  test("a size is looked for once, and the page says by itself what has worked", { tag: "@server" }, async ({ page, troubles }) => {
     const lose = await loses(page);
     await page.goto("/practice/small");
     await page.getByLabel("Sleeve").fill("80");
@@ -275,7 +275,7 @@ test.describe("for a child", () => {
 });
 
 test.describe("for a grown-up", () => {
-  test("a coat that is kept for them says so by itself, and so does one that is not any more", async ({ page, troubles }) => {
+  test("a coat that is kept for them says so by itself, and so does one that is not any more", { tag: "@server" }, async ({ page, troubles }) => {
     const lose = await loses(page);
     await atTheRail(page, "/practice");
     await slideTo(page, "Navy peacoat");
@@ -309,7 +309,7 @@ test.describe("for a grown-up", () => {
     await expect(price).toBeVisible();
   });
 
-  test("a coat that was given back on the page of its half can be taken again, and is really kept", async ({ page }) => {
+  test("a coat that was given back on the page of its half can be taken again, and is really kept", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await atTheRail(page, "/practice");
     await slideTo(page, "Navy peacoat");
@@ -331,7 +331,7 @@ test.describe("for a grown-up", () => {
     expect(kept).toBe(1);
   });
 
-  test("going back from their half shows what is theirs at once, also when the line is slow", async ({ page }) => {
+  test("going back from their half shows what is theirs at once, also when the line is slow", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page, "/practice");
     await slideTo(page, "Navy peacoat");
     await page.getByRole("button", { name: /^Costs a smaller coat/ }).click();
@@ -343,12 +343,12 @@ test.describe("for a grown-up", () => {
     // From here on nobody tells the rail anything.
     await page.route("**/api/practice/rail", () => undefined);
     await page.goBack();
-    await expect(page).toHaveURL(/\/practice#tag$/);
+    await expect(page).toHaveURL(/\/practice\/?#tag$/);
     await expect(yours).toBeVisible();
     await expect(page.getByRole("button", { name: "I’ll just take it" })).toHaveCount(0);
   });
 
-  test("when it did not work either, the button is still there and does it", async ({ page }) => {
+  test("when it did not work either, the button is still there and does it", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page, "/practice");
     await slideTo(page, "Navy peacoat");
     await page.getByRole("button", { name: /^Costs a smaller coat/ }).click();

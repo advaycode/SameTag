@@ -1,5 +1,6 @@
 import { useId, type ReactNode, type Ref } from "react";
 
+import { asset } from "@/lib/client/address";
 import type { AskDTO } from "@/lib/shared/contract";
 import { COAT_CUFF, TAG, tagHole, tagHoles, tagLines, tagOutline } from "@/lib/tag/shape";
 
@@ -15,10 +16,11 @@ const { width: W, height: H, tear, eyelet, lowerEyelet, coat } = TAG;
 
 /** The renders' own numbers, from props.json: where the yarn is tied, in picture pixels. */
 const MITTENS = {
-  left: { href: "/closet/props/mitten-l.webp", w: 279, h: 431, x: 119.8, y: 9.1 },
-  right: { href: "/closet/props/mitten-r.webp", w: 295, h: 429, x: 206.5, y: 9.2 },
+  left: { href: asset("/closet/props/mitten-l.webp"), w: 279, h: 431, x: 119.8, y: 9.1 },
+  right: { href: asset("/closet/props/mitten-r.webp"), w: 295, h: 429, x: 206.5, y: 9.2 },
 } as const;
 const MITTEN_TALL = 23;
+const PAPER = asset("/closet/props/card.webp");
 
 export type Half = "both" | "upper" | "lower";
 
@@ -160,7 +162,7 @@ export function TagBack({ ask, className }: { ask: boolean; className?: string }
         <path d={shape} fillRule="evenodd" fill="#d3d0c6" transform="translate(-.35 .7)" />
         <g clipPath={`url(#${id})`}>
           <rect width={W} height={H} fill="#f9f8f5" />
-          <image href="/closet/props/card.webp" width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+          <image href={PAPER} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
         </g>
         <Ring {...eyelet} />
         <Ring {...lowerEyelet} />
@@ -221,7 +223,7 @@ export function Tag({ no, ask, half = "both", mittens = true, className, label, 
         <path d={outline + holes} fillRule="evenodd" fill="#d3d0c6" transform="translate(.35 .7)" />
         <g clipPath={`url(#${id}card)`}>
           <rect width={W} height={H} fill="#f9f8f5" />
-          <image href="/closet/props/card.webp" width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+          <image href={PAPER} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
         </g>
         <Ring {...eyelet} />
         <Ring {...lowerEyelet} />

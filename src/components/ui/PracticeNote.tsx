@@ -1,3 +1,5 @@
+import { pageAt } from "@/lib/client/address";
+
 interface PracticeNoteProps {
   /** What a volunteer would do next, while there is something left to do. */
   task?: string | null;
@@ -15,7 +17,7 @@ export function PracticeNote({ task = null, unknown = false }: PracticeNoteProps
         <>
           {" "}
           Next, be the volunteer.{" "}
-          <a href={`/practice/counter#${task}`} target="_blank">
+          <a href={`${pageAt("/practice/counter")}#${task}`} target="_blank">
             Open the practice counter
           </a>
           . This page stays open and will say what became of it.

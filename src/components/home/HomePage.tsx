@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 
+import { asset, halfOf, pageAt } from "@/lib/client/address";
 import type { Where } from "@/lib/client/api";
 import { holdPlace } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
@@ -24,7 +25,7 @@ import type { RailCoat } from "./rack/draw";
 import type { Place } from "./rack/model";
 import { Room } from "./rack/room";
 import { hasNews, REMOVED, Status } from "./Status";
-import { BackOfTag, TakeView, halfOf } from "./TakeView";
+import { BackOfTag, TakeView } from "./TakeView";
 import { useHome, type Forgotten, type Home } from "./useHome";
 import { Wall } from "./Wall";
 
@@ -156,7 +157,7 @@ function Front({ where, wall, data }: HomePageProps) {
       wall,
       look: (views) => room.current?.leave(views),
       go: () => router.push(href),
-      href,
+      href: pageAt(href),
     });
     if (on) event.preventDefault();
   };
@@ -424,7 +425,7 @@ function Words({ home, at, base, onChild, onHow }: WordsProps) {
           {home.lost.theirs ? (
             <>
               Number {home.lost.no} has gone home with you.{" "}
-              <Link className={ui.inline} href={halfOf(home, home.lost.theirs)} prefetch={false}>
+              <Link className={ui.inline} href={halfOf(home.api.where, home.lost.theirs)} prefetch={false}>
                 Open your half
               </Link>
             </>
@@ -523,7 +524,7 @@ function mineLine({ tag }: Home, coat: CoatDTO): string {
 function Mitten({ side }: { side: "left" | "right" }) {
   return (
     <i className={styles.hangs} data-side={side} aria-hidden="true">
-      <img src={`/closet/props/mitten-${side === "left" ? "l" : "r"}.webp`} alt="" width={side === "left" ? 279 : 295} height={side === "left" ? 431 : 429} draggable={false} />
+      <img src={asset(`/closet/props/mitten-${side === "left" ? "l" : "r"}.webp`)} alt="" width={side === "left" ? 279 : 295} height={side === "left" ? 431 : 429} draggable={false} />
     </i>
   );
 }

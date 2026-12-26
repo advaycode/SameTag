@@ -4,7 +4,7 @@ import { CALM, atTheRail, expect, keepsThePlace, onTheFloor, openTheCounter, sli
 
 test.use(CALM);
 
-test("a size nobody has is looked for without a name, and the family is told when it comes", async ({ page, browser, shoot }, info) => {
+test("a size nobody has is looked for without a name, and the family is told when it comes", { tag: "@server" }, async ({ page, browser, shoot }, info) => {
   // The phone and the desktop look for different sizes, so neither is given the other's coat.
   const [sleeve, width, small] = info.project.name === "phone" ? ["48", "35", "50"] : ["66", "44", "69"];
 
@@ -57,7 +57,7 @@ test("a size nobody has is looked for without a name, and the family is told whe
   await expect(page.getByRole("heading", { name: "This one is taken care of." })).toBeVisible();
 });
 
-test("a private link that is over says so, and shows nothing", async ({ page, troubles }) => {
+test("a private link that is over says so, and shows nothing", { tag: "@server" }, async ({ page, troubles }) => {
   await page.goto("/small#k=nothing-is-under-this-key-0000000");
   await expect(page.getByRole("heading", { name: "Nothing is waiting under this link." })).toBeVisible();
   // The browser writes down every 404. This one is the right answer.
@@ -85,7 +85,7 @@ test("Back finds the private page again, with the words to say at the counter", 
 
   for (const way of ["SameTag", "For a grown-up"]) {
     await page.getByRole("link", { name: way, exact: true }).click();
-    await expect(page).toHaveURL(/\/practice$/);
+    await expect(page).toHaveURL(/\/practice\/?$/);
     await expect(page.getByRole("slider", { name: "Coats on the rail" })).toBeVisible();
     await page.goBack();
     await expect(here).toBeVisible();
@@ -115,7 +115,7 @@ test("the coats are one step on from their page, and Back takes every step once"
   await expect(theirs).toBeVisible();
   await page.getByRole("button", { name: "See the coats" }).press("Enter");
   await expect(rail).toBeVisible();
-  await expect(page).toHaveURL(/\/practice\/small$/);
+  await expect(page).toHaveURL(/\/practice\/small\/?$/);
   await keepsThePlace(page);
   await page.getByRole("link", { name: "For a grown-up" }).click();
   await expect(slider(page)).toBeVisible();
@@ -125,10 +125,10 @@ test("the coats are one step on from their page, and Back takes every step once"
   await expect(theirs).toBeVisible();
 });
 
-test("an answer that comes after they went back still leads to what is kept for them", async ({ page }) => {
+test("an answer that comes after they went back still leads to what is kept for them", { tag: "@server" }, async ({ page }) => {
   await atTheRail(page, "/practice");
   await page.getByRole("link", { name: "For a child" }).click();
-  await expect(page).toHaveURL(/\/practice\/small$/);
+  await expect(page).toHaveURL(/\/practice\/small\/?$/);
   await fits(page);
   let answer = () => {};
   const held = new Promise<void>((resolve) => (answer = resolve));
@@ -144,7 +144,7 @@ test("an answer that comes after they went back still leads to what is kept for 
   answer();
   // Its link is the only way to that coat, so they get it wherever they are.
   await expect(page.getByRole("heading", { name: "A coat is here for you." })).toBeVisible();
-  await expect(page).toHaveURL(/\/practice\/small#k=/);
+  await expect(page).toHaveURL(/\/practice\/small\/?#k=/);
 });
 
 for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720], [390, 664], [360, 640]] as const) {
@@ -173,7 +173,7 @@ for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720], [390, 664]
   });
 }
 
-test("six coats share the screen of a laptop, and of a longer rail there is something to hold", async ({ page, isMobile, shoot }) => {
+test("six coats share the screen of a laptop, and of a longer rail there is something to hold", { tag: "@server" }, async ({ page, isMobile, shoot }) => {
   test.skip(isMobile, "A finger pushes them along.");
   let times = 2;
   await page.route("**/api/practice/small", async (route) => {

@@ -77,7 +77,11 @@ async function parse<T>(response: Response): Promise<T> {
 
 export type Api = ReturnType<typeof createApi>;
 
-export function createApi(where: Where, fetchImpl: typeof fetch = (...args) => fetch(...args)) {
+/** Who answers. A copy of the app that has no server brings its answers along: see site/. */
+let answers: typeof fetch = (...args) => fetch(...args);
+export const answerWith = (own: typeof fetch): void => void (answers = own);
+
+export function createApi(where: Where, fetchImpl: typeof fetch = (...args) => answers(...args)) {
   const base = `/api/${where}`;
   const write = { [WRITE_HEADER]: "1" };
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { askLine, day, listOf, placeLine, sizeLine } from "@/lib/closet/words";
+import { linkToHalf, pageAt } from "@/lib/client/address";
 import { onward } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
 import type { CounterDone, CounterResponse, StaffCoatDTO } from "@/lib/shared/contract";
@@ -83,7 +84,7 @@ export const HandOver: Task = ({ counter, param }) => {
           </p>
           {open && done.key ? (
             <TheirPage
-              link={`${window.location.origin}${api.where === "practice" ? "/practice" : ""}/t/${done.key}`}
+              link={linkToHalf(api.where, done.key)}
               label="Their half’s private page"
               shows="what becomes of the other half"
               practice={state.practice}
@@ -510,7 +511,7 @@ export const Missing: Task = ({ counter: { api, state, send, busy, error } }) =>
   const title = <Title>We didn’t have it</Title>;
 
   if (done) {
-    const link = `${window.location.origin}${api.where === "practice" ? "/practice" : ""}/small#k=${done.key}`;
+    const link = `${window.location.origin}${pageAt(`${api.where === "practice" ? "/practice" : ""}/small`)}#k=${done.key}`;
     const theirs = state.waiting.find((one) => one.code === done.code);
     const nos = theirs?.tags ?? [];
     const asks = state.coats.find((coat) => coat.ask !== null && coat.no !== null && nos.includes(coat.no));

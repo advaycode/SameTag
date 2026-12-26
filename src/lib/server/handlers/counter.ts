@@ -286,8 +286,8 @@ export async function handleAct(ctx: AppContext, request: Request, where: Where)
     }
     case "start-again":
       if (where !== "practice") return failure(403, "PRACTICE_ONLY", "Only a practice closet can start again.", {}, headers);
-      ctx.practice.forget(at.session.id);
-      // The dummy that stood in for this visitor was only known there.
+      ctx.practice.startAgain(at.session.id);
+      // Whoever stood in for this visitor was only known there.
       forgetIn(at.session, "practice");
       return done(ctx, { ...at, closet: closetOf(ctx, where, at.session) }, { kind: "started-again" });
   }

@@ -1,4 +1,4 @@
-import { CALM, DUMMY, atTheRail, expect, inFront, openTheCounter, seenBefore, slideTo, statement, test, type Locator, type Page } from "./help";
+import { CALM, SOMEBODY, atTheRail, expect, inFront, openTheCounter, seenBefore, slideTo, statement, test, type Locator, type Page } from "./help";
 
 /** Hands as they are: they press everything twice, and a finger is 44 pixels wide. */
 
@@ -29,7 +29,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await twice(page, page.getByRole("button", { name: "See it on me" }));
     // On a wide screen "For a child" moves to where that button was.
     await expect(page.getByText(/From tap to picture [\d.]+\ss/).first()).toBeVisible();
-    await expect(page).toHaveURL(/\/practice$/);
+    await expect(page).toHaveURL(/\/practice\/?$/);
     await expect(page.getByRole("button", { name: "Remove my picture" })).toBeVisible();
   });
 
@@ -60,14 +60,14 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await expect(page.getByText(/^Yours until/).first()).toBeVisible();
   });
 
-  test("Use this one", async ({ page }) => {
+  test("Use this one", { tag: "@server" }, async ({ page }) => {
     const sent: string[] = [];
     page.on("request", (request) => request.method() === "POST" && sent.push(new URL(request.url()).pathname));
     await atTheRail(page);
     await slideTo(page, "Camel wool overcoat");
     await twice(page, page.getByRole("button", { name: "See it on me" }));
     await expect(page.getByRole("heading", { name: "A photo of you, standing" })).toBeVisible();
-    await page.locator("input[type=file]").setInputFiles(DUMMY);
+    await page.locator("input[type=file]").setInputFiles(SOMEBODY);
     await twice(page, page.getByRole("button", { name: "Use this one" }));
     await expect(statement(page)).toBeVisible();
     await page.waitForTimeout(700);
@@ -81,7 +81,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await atTheRail(page, "/practice");
     const coat = await inFront(page).textContent();
     await twice(page, page.getByRole("link", { name: "For a child" }));
-    await expect(page).toHaveURL(/\/practice\/small$/);
+    await expect(page).toHaveURL(/\/practice\/small\/?$/);
     await expect(page.getByRole("heading", { name: "Kids’ coats are free, always." })).toBeVisible();
     await page.goBack();
     await expect(inFront(page)).toHaveText(coat!);
@@ -93,7 +93,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await twice(page, page.getByRole("button", { name: "Back to the rail" }));
     await expect(page.locator("main[data-view=rail]")).toBeVisible();
     await page.waitForTimeout(700);
-    await expect(page).toHaveURL(/\/practice$/);
+    await expect(page).toHaveURL(/\/practice\/?$/);
   });
 
   test("back from a tag that was opened here", async ({ page }) => {
@@ -104,10 +104,10 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await expect(page.locator("main[data-view=rail]")).toBeVisible();
     await page.waitForTimeout(700);
     // One step back, not two.
-    await expect(page).toHaveURL(/\/practice$/);
+    await expect(page).toHaveURL(/\/practice\/?$/);
   });
 
-  test("Dress the rail, in the counter’s menu", async ({ page }) => {
+  test("Dress the rail, in the counter’s menu", { tag: "@server" }, async ({ page }) => {
     const orders: string[] = [];
     page.on("request", (request) => request.method() === "POST" && orders.push(request.postData() ?? ""));
     await page.goto("/practice/counter");
@@ -117,7 +117,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     expect(orders).toEqual([]);
   });
 
-  test("the last word of a task at the counter, and the way back from it", async ({ page }) => {
+  test("the last word of a task at the counter, and the way back from it", { tag: "@server" }, async ({ page }) => {
     const pressed: string[] = [];
     page.on("request", (request) => request.method() === "POST" && pressed.push(request.postData() ?? ""));
     /** What it says after one press is what it still says after the second, and it was sent once. */
@@ -133,7 +133,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     // "Start the practice closet again" comes up where that button was, and at the real counter the volunteer's signature.
     await page.goto("/practice/counter#volunteer");
     await page.getByRole("button", { name: /^Remove this photo and all \d+ pictures$/ }).click();
-    await once("Yes, remove them", () => expect(page.getByText(/^The dummy and its pictures are gone, /)).toBeVisible());
+    await once("Yes, remove them", () => expect(page.getByText(/^The volunteer and their pictures are gone, /)).toBeVisible());
 
     await page.goto("/practice/counter#collect");
     await page.getByRole("group", { name: "Or off the rail for kids" }).getByRole("button", { name: /Yellow raincoat/ }).click();
@@ -152,7 +152,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
     await page.waitForTimeout(700);
     await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
-    await expect(page).toHaveURL(/\/practice\/counter#?$/);
+    await expect(page).toHaveURL(/\/practice\/counter\/?#?$/);
   });
 
   test("Keep it between us", async ({ page }) => {
@@ -188,7 +188,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
   });
 });
 
-test("everything that can be pressed is as tall as a finger", async ({ page, troubles }) => {
+test("everything that can be pressed is as tall as a finger", { tag: "@server" }, async ({ page, troubles }) => {
   await seenBefore(page);
   const low = () =>
     page.evaluate(() =>

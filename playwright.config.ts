@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
-const PORT = 3210;
+/** PW_PORT=<number> and --shard: several parts of the suite at the same time, each with a server and a closet of its own. */
+const PORT = Number(process.env.PW_PORT) || 3210;
 
 /**
  * Which browser to drive. By default Playwright's own Chromium, installed

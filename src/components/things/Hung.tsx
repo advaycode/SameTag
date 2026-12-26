@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import { asset } from "@/lib/client/address";
 import type { HungDTO } from "@/lib/shared/contract";
 import { COAT_PATH, COAT_SIZE } from "@/lib/tag/shape";
 
@@ -16,8 +17,8 @@ const cm = (values: Record<string, number>) => Object.fromEntries(Object.entries
 
 /** From props.json. */
 const HANGERS = {
-  big: { src: "/closet/props/hanger.webp", width: 900, height: 353, hook: [450.1, 11.8], ppcm: 20.27 },
-  small: { src: "/closet/props/hanger-small.webp", width: 600, height: 285, hook: [300.1, 11.8], ppcm: 20.27 },
+  big: { src: asset("/closet/props/hanger.webp"), width: 900, height: 353, hook: [450.1, 11.8], ppcm: 20.27 },
+  small: { src: asset("/closet/props/hanger-small.webp"), width: 600, height: 285, hook: [300.1, 11.8], ppcm: 20.27 },
 } as const;
 
 export function Hanger({ small = false, className }: { small?: boolean; className?: string }) {
@@ -85,13 +86,15 @@ export function HungCoat({ hung, title, color, small = false, children, eager = 
   );
 }
 
+const STEEL = { backgroundImage: `url("${asset("/closet/props/rail.webp")}")` };
+
 export function Rail({ className }: { className?: string }) {
-  return <div className={className ? `${styles.rail} ${className}` : styles.rail} aria-hidden="true" />;
+  return <div className={className ? `${styles.rail} ${className}` : styles.rail} style={STEEL} aria-hidden="true" />;
 }
 
 const MITTENS = {
-  left: { src: "/closet/props/mitten-l.webp", width: 279, height: 431, at: [119.8, 9.1], ppcm: 26.97 },
-  right: { src: "/closet/props/mitten-r.webp", width: 295, height: 429, at: [206.5, 9.2], ppcm: 26.84 },
+  left: { src: asset("/closet/props/mitten-l.webp"), width: 279, height: 431, at: [119.8, 9.1], ppcm: 26.97 },
+  right: { src: asset("/closet/props/mitten-r.webp"), width: 295, height: 429, at: [206.5, 9.2], ppcm: 26.84 },
 } as const;
 
 /** From the end of its yarn to the tips of the fingers, in centimetres. */

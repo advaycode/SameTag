@@ -14,7 +14,7 @@ import { Uploads } from "../uploads";
 import { FolderCloset, FolderPictures, MemoryPictures, type PictureStore } from "./disk";
 import { practiceLook, practiceStart } from "./practice";
 import { RailRun } from "./run";
-import { ClosetStore, type Photo, type Piece, type Worn } from "./store";
+import { ClosetStore, type ClosetDisk, type Photo, type Piece, type Worn } from "./store";
 
 /**
  * One closet with everything it needs to work: what it holds, its pictures,
@@ -98,6 +98,12 @@ export function openCloset(env: ClosetEnvironment): Closet {
   return closet;
 }
 
+/** Where the only visitor of a copy without a server keeps their practice closet: in their own browser. */
+export interface OwnShelf {
+  disk: ClosetDisk;
+  pictures: PictureStore;
+}
+
 /**
  * A practice closet for each visitor, so one person can be the grown-up, the
  * family and the volunteer in turn without touching anything real. In memory,
@@ -106,14 +112,17 @@ export function openCloset(env: ClosetEnvironment): Closet {
 export class PracticeClosets {
   readonly #env: Omit<ClosetEnvironment, "provider">;
   readonly #closets = new Map<string, Closet>();
-  readonly #pictures = new MemoryPictures(80_000_000);
+  readonly #pictures: PictureStore;
+  readonly #disk: ClosetDisk | null;
   readonly #max: number;
   #untouched: Closet | null = null;
 
   /** As many as there can be visits, so a closet only ever ends with its own. */
-  constructor(env: Omit<ClosetEnvironment, "provider">, max = MAX_SESSIONS) {
+  constructor(env: Omit<ClosetEnvironment, "provider">, max = MAX_SESSIONS, shelf: OwnShelf | null = null) {
     this.#env = env;
     this.#max = max;
+    this.#pictures = shelf?.pictures ?? new MemoryPictures(80_000_000);
+    this.#disk = shelf?.disk ?? null;
   }
 
   for(sessionId: string): Closet {
@@ -124,7 +133,7 @@ export class PracticeClosets {
       this.#closets.set(sessionId, known);
       return known;
     }
-    const closet = this.#open();
+    const closet = this.#open(this.#disk);
     this.#closets.set(sessionId, closet);
     while (this.#closets.size > this.#max) {
       const oldest = this.#closets.keys().next();
@@ -140,9 +149,9 @@ export class PracticeClosets {
     return this.#untouched;
   }
 
-  #open(): Closet {
+  #open(disk: ClosetDisk | null = null): Closet {
     const { config, now, log, deskTimers } = this.#env;
-    const store = new ClosetStore({ now, start: practiceStart(now()), asideMs: config.holdHours * HOUR, onDropped: (shas) => this.#drop(shas) });
+    const store = new ClosetStore({ now, disk, start: practiceStart(now()), asideMs: config.holdHours * HOUR, onDropped: (shas) => this.#drop(shas) });
     const look = (title: string, person: string) => practiceLook(title, person === store.model?.photo.sha);
     const provider = new SimulationProvider({ now, delayMs: config.simulationDelayMs, spread: 0.45, look });
     return assemble({
@@ -164,13 +173,23 @@ export class PracticeClosets {
     return this.#closets.get(sessionId) ?? null;
   }
 
-  /** The visit is over, or its practice closet starts again. Photos taken for it go too. */
+  /** The visit is over. Photos taken for its practice closet go too. */
   forget(sessionId: string): void {
     const closet = this.#closets.get(sessionId);
     if (!closet) return;
     closet.run.stop();
+    closet.store.leave();
     this.#closets.delete(sessionId);
-    this.#drop(closet.store.usedPictures());
+    // From their own shelf nothing goes: another tab of theirs may be at work with it.
+    if (!this.#disk) this.#drop(closet.store.usedPictures());
+  }
+
+  /** Everything as it was in the beginning. */
+  startAgain(sessionId: string): void {
+    const used = this.#closets.get(sessionId)?.store.usedPictures() ?? [];
+    this.forget(sessionId);
+    this.#disk?.save(practiceStart(this.#env.now()));
+    this.#drop(used);
   }
 
   /** The same picture is kept once for everybody, so it goes when nobody has it any more. */

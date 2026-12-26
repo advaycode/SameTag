@@ -1,4 +1,4 @@
-import { CALM, atRest, atTheRail, covered, expect, flick, handOn, inFront, oneCoat, place, seenBefore, slideTo, slider, test, touching, type Page } from "./help";
+import { CALM, atRest, atTheRail, covered, expect, flick, handOn, inFront, oneCoat, place, placed, seenBefore, slideTo, slider, test, touching, type Page } from "./help";
 
 /** The rail in impatient hands. Whatever they do, the page never mixes up two coats. */
 
@@ -317,7 +317,7 @@ test.describe("without motion", () => {
         [false, true].map(async (javaScriptEnabled) => {
           const context = await browser.newContext({ viewport: { width, height }, isMobile, javaScriptEnabled, ...CALM.contextOptions });
           const page = await context.newPage();
-          await page.goto(RAIL);
+          await page.goto(placed(RAIL));
           if (javaScriptEnabled) await page.locator("main[data-open]").waitFor();
           // Both with the letters that belong there: another font is wider or narrower.
           await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe("loaded");
@@ -335,7 +335,7 @@ test.describe("without motion", () => {
     }
   });
 
-  test("without WebGL coats still hang on both sides, and never over what is open", async ({ page, shoot }) => {
+  test("without WebGL coats still hang on both sides, and never over what is open", { tag: "@server" }, async ({ page, shoot }) => {
     await page.addInitScript(() => {
       const real = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
@@ -477,7 +477,7 @@ test.describe("a tag in the hand", () => {
     await atTheRail(page, `${RAIL}#tag`);
     await page.getByRole("button", { name: "Back to the rail" }).click();
     await expect(page.locator("main[data-view=rail]")).toBeVisible();
-    await expect(page).toHaveURL(/\/practice$/);
+    await expect(page).toHaveURL(/\/practice\/?$/);
     await expect(inFront(page)).toBeVisible();
   });
 
@@ -501,7 +501,7 @@ test.describe("a tag in the hand", () => {
     expect(await oneCoat(page)).not.toBe(no);
   });
 
-  test("keeps its trouble to itself, and an answer that was overtaken changes nothing", async ({ page, troubles }) => {
+  test("keeps its trouble to itself, and an answer that was overtaken changes nothing", { tag: "@server" }, async ({ page, troubles }) => {
     // The very first look at the rail takes far too long.
     let first = true;
     await page.route("**/api/practice/rail", async (route) => {

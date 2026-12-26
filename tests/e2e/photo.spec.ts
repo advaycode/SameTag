@@ -1,4 +1,4 @@
-import { CALM, DUMMY, agrees, atRest, atTheRail, betweenTwoWalls, covered, expect, flick, handOn, inFront, inTheDark, keepsThePlace, nobodyWearsThem, picks, place, readable, seenBefore, sideways, slideTo, statement, test, type Page } from "./help";
+import { CALM, SOMEBODY, agrees, atRest, atTheRail, betweenTwoWalls, covered, expect, flick, handOn, inFront, inTheDark, keepsThePlace, nobodyWearsThem, picks, place, readable, seenBefore, sideways, slideTo, statement, test, type Page } from "./help";
 
 /** What happens to somebody's own photo: before the yes, on the wall, and when it is removed. */
 
@@ -12,7 +12,7 @@ const wall = (page: Page) => page.locator("img[data-on]").getAttribute("src");
 test.describe("on the wall of the visitor", () => {
   test.use(CALM);
 
-  test("every word can be read in front of a dark photo, first of all what they agree to", async ({ page, shoot }) => {
+  test("every word can be read in front of a dark photo, first of all what they agree to", { tag: "@server" }, async ({ page, shoot }) => {
     await atTheRail(page);
     await slideTo(page, "Camel wool overcoat");
     await picks(page, await inTheDark());
@@ -45,7 +45,7 @@ test.describe("on the wall of the visitor", () => {
     expect(await readable(gone(page))).toBeGreaterThanOrEqual(CLEAR);
   });
 
-  test("every word can be read in a room with two walls and another floor", async ({ page, shoot }) => {
+  test("every word can be read in a room with two walls and another floor", { tag: "@server" }, async ({ page, shoot }) => {
     await atTheRail(page);
     await slideTo(page, "Camel wool overcoat");
     await picks(page, await betweenTwoWalls());
@@ -66,7 +66,7 @@ test.describe("on the wall of the visitor", () => {
     }
   });
 
-  test("after a reload the server still has the photo, and the page can still have it removed", async ({ page }) => {
+  test("after a reload the server still has the photo, and the page can still have it removed", { tag: "@server" }, async ({ page }) => {
     const again = async () => {
       const look = page.waitForResponse((answer) => new URL(answer.url()).pathname === "/api/closet/rail");
       await page.reload();
@@ -86,7 +86,7 @@ test.describe("on the wall of the visitor", () => {
     await expect(page.getByRole("button", { name: "Remove my photo" })).toHaveCount(0);
   });
 
-  test("the keyboard is taken to what they agree to, before the button that does it", async ({ page }) => {
+  test("the keyboard is taken to what they agree to, before the button that does it", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page);
     await picks(page);
     await expect(statement(page)).toBeFocused();
@@ -104,7 +104,7 @@ test.describe("on the wall of the visitor", () => {
     await expect(inFront(page)).toBeFocused();
   });
 
-  test("a removal that reaches nobody is not called one, and can be sent again", async ({ page, troubles }) => {
+  test("a removal that reaches nobody is not called one, and can be sent again", { tag: "@server" }, async ({ page, troubles }) => {
     await atTheRail(page);
     await picks(page);
     await agrees(page);
@@ -120,7 +120,7 @@ test.describe("on the wall of the visitor", () => {
   });
 
   for (const phone of ["a new phone", "an older one"]) {
-    test(`a photo taken sideways stands upright, on ${phone}`, async ({ page }) => {
+    test(`a photo taken sideways stands upright, on ${phone}`, { tag: "@server" }, async ({ page }) => {
       if (phone === "an older one") {
         await page.addInitScript(() => {
           // What it says about a wish it has never heard of.
@@ -134,7 +134,7 @@ test.describe("on the wall of the visitor", () => {
       // What only calls itself a photo is none.
       await input.setInputFiles({ name: "broken.jpg", mimeType: "image/jpeg", buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]) });
       await expect(page.getByText("That photo would not open")).toBeVisible();
-      await input.setInputFiles(DUMMY);
+      await input.setInputFiles(SOMEBODY);
       await expect(photo).toBeVisible();
       const [upright, before] = [await shape(), await photo.getAttribute("src")];
       await input.setInputFiles(await sideways());
@@ -146,7 +146,7 @@ test.describe("on the wall of the visitor", () => {
     });
   }
 
-  test("nothing of a photo stays in the memory of the page", async ({ page }) => {
+  test("nothing of a photo stays in the memory of the page", { tag: "@server" }, async ({ page }) => {
     await page.addInitScript(() => {
       const kept = new Set<string>();
       Object.assign(window, { kept });
@@ -168,7 +168,7 @@ test.describe("on the wall of the visitor", () => {
       await page.getByRole("button", { name: "See it on me" }).click();
       const input = page.locator("input[type=file]");
       const second = page.getByRole("button", { name: "Use this one" });
-      await input.setInputFiles(DUMMY);
+      await input.setInputFiles(SOMEBODY);
       await expect(second).toBeEnabled();
       const before = await page.getByAltText("The photo you picked").getAttribute("src");
       await input.setInputFiles(await inTheDark());
@@ -196,7 +196,7 @@ test.describe("on the wall of the visitor", () => {
 test.describe("while a coat is on its way", () => {
   test.beforeEach(({ page }) => seenBefore(page));
 
-  test("a photo that is removed does not come back with it", async ({ page }) => {
+  test("a photo that is removed does not come back with it", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page);
     // Two coats side by side, both of them on the visitor.
     await slideTo(page, "Navy peacoat");
@@ -238,13 +238,13 @@ test.describe("before anybody agrees", () => {
   test.use(CALM);
 
   for (const [width, height] of [[1440, 900], [1280, 720], [1366, 650], [1024, 768], [800, 700], [390, 664], [390, 844]] as const) {
-    test(`at ${width} by ${height} what they agree to is clear of the coat, and the yes is on the same screen`, async ({ page, isMobile, shoot }) => {
+    test(`at ${width} by ${height} what they agree to is clear of the coat, and the yes is on the same screen`, { tag: "@server" }, async ({ page, isMobile, shoot }) => {
       test.skip(isMobile !== width < 500, "the other kind of screen");
       await page.setViewportSize({ width, height });
       await atTheRail(page, "/practice");
       await slideTo(page, "Navy peacoat");
       await page.goto("/practice#photo");
-      await page.locator("input[type=file]").setInputFiles(DUMMY);
+      await page.locator("input[type=file]").setInputFiles(SOMEBODY);
       await page.getByRole("button", { name: "Use this one" }).click();
       await expect(statement(page)).toBeVisible();
       await shoot(`agree-${width}x${height}`);
@@ -264,7 +264,7 @@ test.describe("before anybody agrees", () => {
 test.describe("the tag of a coat that nobody wears yet", () => {
   test.use(CALM);
 
-  test("is all on the screen when it is held close, and nothing hangs over its buttons", async ({ page, isMobile, shoot }) => {
+  test("is all on the screen when it is held close, and nothing hangs over its buttons", { tag: "@server" }, async ({ page, isMobile, shoot }) => {
     await nobodyWearsThem(page);
     await atTheRail(page, "/practice");
     const sizes = isMobile ? ([[390, 844], [390, 664], [320, 568]] as const) : ([[1440, 900], [1366, 650], [1024, 768], [768, 1024]] as const);
@@ -298,7 +298,7 @@ test.describe("an open tag", () => {
   });
 });
 
-test.describe("the dummy in the practice closet", () => {
+test.describe("whoever stands in for the visitor in the practice closet", () => {
   test.use(CALM);
 
   test("stands in for the visitor in one tap, looks different, and nobody is asked for anything", async ({ page, shoot }) => {
@@ -307,13 +307,13 @@ test.describe("the dummy in the practice closet", () => {
     const colour = () => main.evaluate((one) => getComputedStyle(one).getPropertyValue("--wall"));
     const before = await colour();
     await page.getByRole("button", { name: "See it on me" }).click();
-    await expect(page.getByText(/^Practice: another dummy stands in for you\. No AI request\. From tap to picture [\d.]+\ss\./).first()).toBeVisible();
+    await expect(page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture [\d.]+\ss\./).first()).toBeVisible();
     await expect(page.locator("input[type=file]")).toHaveCount(0);
     expect(await wall(page)).toContain("/closet/you/");
     expect(await colour()).not.toBe(before);
     await shoot("practice-you");
     await page.getByRole("button", { name: "Remove my picture" }).click();
-    await expect(page.getByText("Practice: our own 3D render, no AI").first()).toBeVisible();
+    await expect(page.getByText("Practice: AI person, 3D coat").first()).toBeVisible();
     await expect(page.getByRole("main").getByText("The picture is gone.")).toBeVisible();
     expect(await colour()).toBe(before);
     await keepsThePlace(page);
@@ -321,12 +321,12 @@ test.describe("the dummy in the practice closet", () => {
     // And it is: the next one is made again, and takes as long as the first.
     await page.getByRole("button", { name: "See it on me" }).click();
     await expect(page.locator("[data-clock]")).toBeVisible();
-    const note = page.getByText(/^Practice: another dummy stands in for you\. No AI request\. From tap to picture/).first();
+    const note = page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture/).first();
     await expect(note).toBeVisible({ timeout: 20_000 });
     expect(Number(/([\d.]+)\ss\./.exec((await note.textContent())!)![1])).toBeGreaterThan(1);
   });
 
-  test("a tap is answered at once, and the clock runs from it", async ({ page }) => {
+  test("a tap is answered at once, and the clock runs from it", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page, "/practice");
     await page.route("**/closet/you/**", async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -334,15 +334,15 @@ test.describe("the dummy in the practice closet", () => {
     });
     const see = page.getByRole("button", { name: "See it on me" });
     await see.click();
-    await expect(page.getByText("Fetching another dummy", { exact: true })).toBeVisible({ timeout: 700 });
+    await expect(page.getByText("Fetching somebody to stand in for you", { exact: true })).toBeVisible({ timeout: 700 });
     await expect(see).toHaveCount(0);
-    const note = page.getByText(/^Practice: another dummy stands in for you\. No AI request\. From tap to picture/).first();
+    const note = page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture/).first();
     await expect(note).toBeVisible();
     // The simulation alone takes three and a half.
     expect(Number(/([\d.]+)\ss\./.exec((await note.textContent())!)![1])).toBeGreaterThanOrEqual(5);
   });
 
-  test("what happens to it is said on the first screen, also when nothing comes of it", async ({ page, isMobile, shoot, troubles }) => {
+  test("what happens to it is said on the first screen, also when nothing comes of it", { tag: "@server" }, async ({ page, isMobile, shoot, troubles }) => {
     // Nobody hears from the picture again, so the clock goes on.
     await page.route("**/api/practice/tryons/**", () => {});
     const see = page.getByRole("button", { name: "See it on me" });
@@ -368,7 +368,7 @@ test.describe("the dummy in the practice closet", () => {
     }
   });
 
-  test("a coat that nobody wears hangs beside the words, never over them", async ({ page, shoot }) => {
+  test("a coat that nobody wears hangs beside the words, never over them", { tag: "@server" }, async ({ page, shoot }) => {
     // Nothing more is heard of the picture, so everybody stays in the middle of the wait.
     await page.route("**/api/practice/tryons/**", () => {});
     await atTheRail(page, "/practice");
@@ -382,7 +382,7 @@ test.describe("the dummy in the practice closet", () => {
     }
   });
 
-  test("says when it cannot come, and comes with the next tap", async ({ page, troubles }) => {
+  test("says when it cannot come, and comes with the next tap", { tag: "@server" }, async ({ page, troubles }) => {
     await atTheRail(page, "/practice");
     await page.route("**/closet/you/**", (route) => route.abort());
     await page.getByRole("button", { name: "See it on me" }).click();
@@ -391,7 +391,7 @@ test.describe("the dummy in the practice closet", () => {
     expect(troubles.splice(0).filter((one) => !one.includes("ERR_FAILED"))).toEqual([]);
     await page.unroute("**/closet/you/**");
     await page.getByRole("button", { name: "See it on me" }).click();
-    await expect(page.getByText(/^Practice: another dummy stands in for you\. No AI request\. From tap to picture/).first()).toBeVisible();
+    await expect(page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture/).first()).toBeVisible();
     await expect(trouble).toHaveCount(0);
   });
 });

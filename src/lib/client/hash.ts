@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
+import { isHere } from "./address";
+
 /**
  * What is open lives behind the # of the address, so the back button closes
  * it, a reload keeps it, and nothing after the # is ever sent to a server.
@@ -33,7 +35,7 @@ export function useHash(): string {
   const here = usePathname();
   return useSyncExternalStore(
     subscribe,
-    () => (leaving || window.location.pathname !== here ? "" : window.location.hash.slice(1)),
+    () => (leaving || !isHere(here) ? "" : window.location.hash.slice(1)),
     () => "",
   );
 }

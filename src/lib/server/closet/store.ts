@@ -195,6 +195,11 @@ export interface ClosetState {
 export interface ClosetDisk {
   load: () => ClosetState | null;
   save: (state: ClosetState) => void;
+  /**
+   * What somebody else has written since the last look. A server is alone with
+   * its disk. The copy that runs in a browser has as many hands as tabs.
+   */
+  news?: () => ClosetState | null;
 }
 
 export interface ClosetOptions {
@@ -272,7 +277,7 @@ export function normalCode(code: string): string {
 
 export class ClosetStore {
   readonly #now: () => number;
-  readonly #disk: ClosetDisk | null;
+  #disk: ClosetDisk | null;
   readonly #asideMs: number;
   readonly #readyMs: number;
   readonly #maxPieces: number;
@@ -286,6 +291,8 @@ export class ClosetStore {
   readonly #tags = new Map<string, Tag>();
   #model: Model | null = null;
   #run: Run | null = null;
+  /** The run that is being worked on from here. Whoever does that holds on to this very object. */
+  #ours: Run | null = null;
   #takes: number[] = [];
   #missed = 0;
 
@@ -301,18 +308,32 @@ export class ClosetStore {
     this.#share = options.share ?? 1;
     this.#onDropped = options.onDropped ?? (() => undefined);
     const start = this.#disk?.load() ?? options.start ?? null;
-    if (start) {
-      // Copied, so a visitor's practice closet never changes the one it came from.
-      const copy = structuredClone(start);
-      for (const piece of copy.pieces) this.#pieces.set(piece.id, piece);
-      for (const hanger of copy.hangers) this.#hangers.set(hanger.id, hanger);
-      for (const tag of copy.tags) this.#tags.set(tag.key, { ...tag, asked: tag.asked ?? null });
-      this.#model = copy.model;
-      this.#run = copy.run;
-      this.#takes = copy.takes;
-      this.#missed = copy.missed;
-      this.#askAgain();
-    }
+    if (start) this.#fill(start);
+  }
+
+  #fill(state: ClosetState): void {
+    // Copied, so a visitor's practice closet never changes the one it came from.
+    const copy = structuredClone(state);
+    for (const all of [this.#pieces, this.#hangers, this.#tags]) all.clear();
+    for (const piece of copy.pieces) this.#pieces.set(piece.id, piece);
+    for (const hanger of copy.hangers) this.#hangers.set(hanger.id, hanger);
+    for (const tag of copy.tags) this.#tags.set(tag.key, { ...tag, asked: tag.asked ?? null });
+    this.#model = copy.model;
+    this.#run = copy.run && copy.run.id === this.#ours?.id ? this.#ours : copy.run;
+    this.#takes = copy.takes;
+    this.#missed = copy.missed;
+    this.#askAgain();
+  }
+
+  /** Nobody comes back to this one. What is still being made for it is written down nowhere. */
+  leave(): void {
+    this.#disk = null;
+  }
+
+  /** Before anything is read or changed: is this still what the closet has? */
+  #catchUp(): void {
+    const news = this.#disk?.news?.();
+    if (news) this.#fill(news);
   }
 
   /* ------------------------------- reading ------------------------------- */
@@ -338,6 +359,7 @@ export class ClosetStore {
 
   /** Also coats that have gone home, for the tag of whoever has them now. */
   everything(): Iterable<Piece> {
+    this.#catchUp();
     return this.#pieces.values();
   }
 
@@ -433,6 +455,7 @@ export class ClosetStore {
   }
 
   get run(): Run | null {
+    this.#catchUp();
     return this.#run;
   }
 
@@ -477,6 +500,7 @@ export class ClosetStore {
 
   /** Is this number free for a new paper tag? */
   isFreeNo(no: string): boolean {
+    this.#catchUp();
     return !this.#usedNumbers().has(no);
   }
 
@@ -490,6 +514,7 @@ export class ClosetStore {
 
   /** Hang a grown-up's coat. null when the closet is full or the number is taken. */
   hang(input: NewPiece & { no: string | null; asks: boolean }): Piece | null {
+    this.#catchUp();
     const no = input.no ?? this.nextNo();
     if (!this.isFreeNo(no)) return null;
     const piece = this.#add({ ...input, no, audience: "adult" });
@@ -544,6 +569,7 @@ export class ClosetStore {
   /* -------------------------- the volunteer's pictures ------------------- */
 
   setModel(model: Omit<Model, "addedAt">): void {
+    this.#catchUp();
     const old = this.#model;
     const pictures = this.#undress();
     this.#model = { ...model, addedAt: this.#now() };
@@ -554,6 +580,7 @@ export class ClosetStore {
 
   /** One button: the photo and every picture made from it. */
   removeModel(): boolean {
+    this.#catchUp();
     if (!this.#model) return false;
     const sha = this.#model.photo.sha;
     const pictures = this.#undress();
@@ -597,6 +624,7 @@ export class ClosetStore {
 
   /** Clothsy has answered for good. The next picture of this coat is a new one. */
   answered(id: string): void {
+    this.#catchUp();
     const piece = this.#pieces.get(id);
     if (!piece) return;
     piece.attempt += 1;
@@ -604,16 +632,19 @@ export class ClosetStore {
   }
 
   setRun(run: Run | null): void {
-    this.#run = run;
+    this.#catchUp();
+    this.#run = this.#ours = run;
     this.#save();
   }
 
   /** The run was changed in place. */
   touchRun(): void {
+    this.#catchUp();
     this.#save();
   }
 
   addTake(ms: number): void {
+    this.#catchUp();
     this.#takes.push(ms);
     if (this.#takes.length > MAX_TAKES) this.#takes.shift();
     this.#save();
@@ -621,6 +652,7 @@ export class ClosetStore {
 
   /** -1 takes one back: somebody goes on waiting for it after all. */
   addMiss(by: 1 | -1 = 1): void {
+    this.#catchUp();
     this.#missed = Math.max(0, this.#missed + by);
     this.#save();
   }
@@ -755,6 +787,7 @@ export class ClosetStore {
 
   /** A volunteer has read it and it belongs on the list. */
   hangUp(id: string): boolean {
+    this.#catchUp();
     const hanger = this.#hangers.get(id);
     if (!hanger || hanger.status !== "asked") return false;
     hanger.read = true;
@@ -766,6 +799,7 @@ export class ClosetStore {
   }
 
   setShow(id: string, show: boolean): boolean {
+    this.#catchUp();
     const hanger = this.#hangers.get(id);
     if (!hanger || hanger.status === "filled") return false;
     hanger.show = show;
@@ -777,6 +811,7 @@ export class ClosetStore {
 
   /** The family no longer needs it, or a volunteer clears a mistake. */
   takeDown(id: string): boolean {
+    this.#catchUp();
     const hanger = this.#hangers.get(id);
     if (!hanger) return false;
     const pieceId = hanger.status === "ready" ? hanger.pieceId : null;
@@ -790,6 +825,7 @@ export class ClosetStore {
 
   /** The closet bought or found one itself: no child should wait for a stranger. */
   filledElsewhere(id: string): boolean {
+    this.#catchUp();
     const hanger = this.#hangers.get(id);
     if (!hanger || hanger.status === "filled") return false;
     const pieceId = hanger.status === "ready" ? hanger.pieceId : null;
@@ -806,8 +842,8 @@ export class ClosetStore {
 
   /** A family found a coat on the rail themselves: keep it under their code. */
   keep(hangerId: string, pieceId: string): "kept" | "taken" | "enough" {
-    const hanger = this.#hangers.get(hangerId);
     const piece = this.piece(pieceId);
+    const hanger = this.#hangers.get(hangerId);
     if (!hanger || !piece || piece.audience !== "child" || piece.status !== "rail") return "taken";
     if (hanger.status !== "asked" && hanger.status !== "waiting") return "taken";
     if (!hanger.read && this.#keptEnough("child")) return "enough";
@@ -880,6 +916,7 @@ export class ClosetStore {
 
   /** What was kept and never collected goes to the next person. */
   sweep(): void {
+    this.#catchUp();
     const now = this.#now();
     let changed = false;
     for (const [key, tag] of this.#tags) {

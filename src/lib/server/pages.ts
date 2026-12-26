@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import type { ClosetResponse, SmallResponse, TagDTO } from "@/lib/shared/contract";
 
 import type { Closet, Where } from "./closet/closet";
-import { railCoats, smallView, tagDTO } from "./closet/view";
+import { railCoats, smallView, tagDTO, wallOf } from "./closet/view";
 import { getAppContext, type AppContext } from "./context";
 import { findSession } from "./http";
 import { railView } from "./handlers/rail";
@@ -24,16 +24,12 @@ export interface First<T> {
   data: T;
 }
 
-const NO_VOLUNTEER_YET = "#dfe3e5";
-
 async function open(where: Where): Promise<{ ctx: AppContext; closet: Closet; session: Session | null }> {
   const ctx = getAppContext();
   const session = findSession(ctx, new Request("http://localhost/", { headers: await headers() }));
   if (where === "closet") return { ctx, closet: ctx.closet, session };
   return { ctx, closet: session ? ctx.practice.for(session.id) : ctx.practice.untouched, session };
 }
-
-const wallOf = (closet: Closet) => closet.store.model?.photo.wall[0] ?? NO_VOLUNTEER_YET;
 
 export async function firstRail(where: Where): Promise<First<ClosetResponse>> {
   const { ctx, closet, session } = await open(where);

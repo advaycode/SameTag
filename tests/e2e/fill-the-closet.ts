@@ -1,4 +1,4 @@
-import { DUMMY, expect, onTheFloor, openTheCounter, test } from "./help";
+import { SOMEBODY, expect, onTheFloor, openTheCounter, test } from "./help";
 
 /**
  * An afternoon at the counter of a real closet, on the fake provider. The
@@ -37,7 +37,7 @@ test("volunteers photograph one adult and four coats, and check every picture by
     await expect(page.getByRole("checkbox")).not.toBeChecked();
     await page.getByRole("checkbox").check();
     await page.getByLabel("The day the release ends").fill(`${new Date().getFullYear() + 1}-06-30`);
-    await page.locator("input[type=file]").setInputFiles(DUMMY);
+    await page.locator("input[type=file]").setInputFiles(SOMEBODY);
     await expect(done).toBeEnabled();
     await shoot("counter-volunteer", { whole: true });
     await done.click();
@@ -66,7 +66,7 @@ test("volunteers photograph one adult and four coats, and check every picture by
     await page.getByRole("link", { name: "Dress the rail" }).click();
     await page.getByRole("button", { name: "Dress 4 coats" }).click();
     await expect(page.getByRole("heading", { name: "4 of 4 made" })).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText("Simulation. No AI was asked for these pictures.")).toBeVisible();
+    await expect(page.getByText("Simulation. Clothsy was not asked for these pictures.")).toBeVisible();
     await shoot("counter-dressed", { whole: true });
   });
 

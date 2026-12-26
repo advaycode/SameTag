@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { reach, whatReaches, type Need, type Reach } from "@/lib/closet/match";
+import { herePath } from "@/lib/client/address";
 import { createApi, explain, unanswered, type Where } from "@/lib/client/api";
 import { openHash, useHash } from "@/lib/client/hash";
 import { keepPlace } from "@/lib/client/place";
@@ -118,10 +119,10 @@ export function useSmall(where: Where, first: SmallResponse) {
   /** Keep a coat for this child, or leave only the size with the closet. */
   const ask = (child: Need, coat: string | null, show: boolean) =>
     attempt("ask", async () => {
-      const here = window.location.pathname;
+      const here = herePath();
       const { key: theirs, family } = await api.ask({ ...child, show, coat });
       // They were on another page before the answer came. Only this link leads to what is kept for them, so they get it there.
-      if (window.location.pathname !== here) return router.push(`${here}#k=${theirs}`);
+      if (herePath() !== here) return router.push(`${here}#k=${theirs}`);
       setHeard({ key: theirs, family, said: "unknown" });
       openHash(`k=${theirs}`);
       window.scrollTo(0, 0);

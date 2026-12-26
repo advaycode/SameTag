@@ -128,12 +128,13 @@ export class SessionStore {
     return this.#sessions.size;
   }
 
-  create(): Session {
+  /** `id`: only for a visitor who is known already, because this whole server is theirs. */
+  create(id = newHandle(32)): Session {
     this.sweep();
     while (this.#sessions.size >= this.#maxSessions) this.destroy(this.#leastMissed().id);
     const now = this.#now();
     const session: Session = {
-      id: newHandle(32),
+      id,
       createdAt: now,
       lastSeenAt: now,
       unlocked: false,

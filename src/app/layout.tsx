@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
+import { WAY_IN } from "@/lib/client/address";
+
 import "@fontsource-variable/archivo/wdth.css";
 
 import "./globals.css";
@@ -16,12 +18,6 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: "#8fc0dc",
 };
-
-/**
- * The front page starts inside the hole of a tag, once per visit. That has to
- * be known before the first picture is painted, so it cannot wait for React.
- */
-const WAY_IN = `try{if(/^\\/(practice)?$/.test(location.pathname)&&!location.hash&&!sessionStorage.getItem("sametag:opened")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.opening=""}catch{}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

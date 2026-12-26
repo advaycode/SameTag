@@ -1,5 +1,5 @@
 import type { ClosetResponse } from "../../src/lib/shared/contract";
-import { CALM, DUMMY, atTheRail, expect, inFront, keepsThePlace, oneCoat, picks, slideTo, slider, statement, test, type Page } from "./help";
+import { CALM, SOMEBODY, atTheRail, expect, inFront, keepsThePlace, noted, oneCoat, picks, slideTo, slider, statement, test, type Page } from "./help";
 
 /** Somebody looks at something else for a moment, and comes back: by the page's own links, by Back, and with the keyboard. */
 
@@ -26,7 +26,7 @@ const lookAgain = (page: Page) => page.evaluate(() => document.dispatchEvent(new
 
 test.describe("a picture that is being made", () => {
   for (const way of ["the link", "Back"]) {
-    test(`is there for whoever looked at something else and comes back by ${way}`, async ({ page, isMobile }) => {
+    test(`is there for whoever looked at something else and comes back by ${way}`, { tag: "@server" }, async ({ page, isMobile }) => {
       test.skip(isMobile && way !== "Back", "while it is made, a phone has room for the links at the top only");
       const sent: string[] = [];
       page.on("request", (request) => request.method() === "POST" && sent.push(new URL(request.url()).pathname));
@@ -44,7 +44,7 @@ test.describe("a picture that is being made", () => {
       await agree(page).click();
       await expect(making(page)).toBeVisible();
       await page.getByRole("link", { name: isMobile ? "Practice" : "For a child" }).click();
-      await expect(page).toHaveURL(isMobile ? /\/practice$/ : /\/small$/);
+      await expect(page).toHaveURL(isMobile ? /\/practice\/?$/ : /\/small$/);
       await expect(making(page)).toHaveCount(0);
 
       if (way === "Back") await page.goBack();
@@ -58,7 +58,7 @@ test.describe("a picture that is being made", () => {
     });
   }
 
-  test("is not made twice when the page was loaded anew meanwhile", async ({ page }) => {
+  test("is not made twice when the page was loaded anew meanwhile", { tag: "@server" }, async ({ page }) => {
     const jobs = new Set<string>();
     page.on("response", async (answer) => {
       if (answer.request().method() === "POST" && new URL(answer.url()).pathname === "/api/closet/tryons") jobs.add(((await answer.json()) as { job: string }).job);
@@ -82,7 +82,7 @@ test.describe("a picture that is being made", () => {
 
 test.describe("Back", () => {
   for (const other of ["Practice", "Counter"]) {
-    test(`from ${other} finds the real closet again, with the screen that was open`, async ({ page, troubles }) => {
+    test(`from ${other} finds the real closet again, with the screen that was open`, { tag: "@server" }, async ({ page, troubles }) => {
       await atTheRail(page);
       await slideTo(page, "Camel wool overcoat");
       await page.getByRole("button", { name: "See it on me" }).click();
@@ -90,7 +90,7 @@ test.describe("Back", () => {
       await expect(photoScreen(page)).toBeVisible();
 
       await page.getByRole("link", { name: other }).click();
-      await expect(page).toHaveURL(other === "Practice" ? /\/practice$/ : /\/counter$/);
+      await expect(page).toHaveURL(other === "Practice" ? /\/practice\/?$/ : /\/counter$/);
       await expect(photoScreen(page)).toHaveCount(0);
 
       await page.goBack();
@@ -120,7 +120,7 @@ test.describe("Back", () => {
     await expect(slider(page)).toHaveAttribute("max", String(before + 1));
     await slideTo(page, "Rust puffer jacket");
     await page.getByRole("link", { name: "For a child" }).click();
-    await expect(page).toHaveURL(/\/practice\/small$/);
+    await expect(page).toHaveURL(/\/practice\/small\/?$/);
     await page.goBack();
     // The page that comes back is the one from before that coat hung there.
     await expect(inFront(page)).toHaveText("Rust puffer jacket");
@@ -131,7 +131,7 @@ test.describe("Back", () => {
   });
 
   test("into a practice closet that was started again works at the first tap", async ({ page, troubles }) => {
-    const onThem = (title: string) => page.getByRole("img", { name: `3D render: the dummy that stands in for you in ${title}` });
+    const onThem = (title: string) => page.getByRole("img", { name: `Practice picture: the AI-made person who stands in for you in ${title}` });
     await atTheRail(page, "/practice");
     await slideTo(page, "Camel wool overcoat");
     await page.getByRole("button", { name: "See it on me" }).click();
@@ -147,16 +147,16 @@ test.describe("Back", () => {
     await page.goBack();
     await expect(page.locator("main[data-open]")).toBeVisible();
 
-    // The server has forgotten the dummy's photo, and this page does not know that.
+    // The server has forgotten the photo, and this page does not know that.
     await slideTo(page, "Navy peacoat");
     await page.getByRole("button", { name: "See it on me" }).click();
     await expect(onThem("Navy peacoat")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("main").getByRole("alert").filter({ hasText: /\w/ })).toHaveCount(0);
     // The server said once that it does not know the photo. The browser writes that down, and nobody else hears of it.
-    expect(troubles.splice(0)).toEqual([expect.stringContaining("400")]);
+    expect(troubles.splice(0)).toEqual(noted(400));
   });
 
-  test("closes what is open without asking the server for the page again", async ({ page }) => {
+  test("closes what is open without asking the server for the page again", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page, "/practice");
     await page.waitForLoadState("networkidle");
     const pages: string[] = [];
@@ -177,9 +177,9 @@ test.describe("Back", () => {
     // A browser gives a page some sixteen drawing boards and then takes the oldest away, with a warning.
     for (let i = 0; i < 18; i += 1) {
       await page.getByRole("link", { name: "For a child" }).click();
-      await expect(page).toHaveURL(/\/practice\/small$/);
+      await expect(page).toHaveURL(/\/practice\/small\/?$/);
       await page.getByRole("link", { name: "For a grown-up" }).click();
-      await expect(page).toHaveURL(/\/practice$/);
+      await expect(page).toHaveURL(/\/practice\/?$/);
       await expect(page.locator("main[data-open]")).toBeVisible();
     }
     await expect(page.locator("main[data-flat]")).toHaveCount(0);
@@ -188,7 +188,7 @@ test.describe("Back", () => {
 });
 
 test.describe("a coat that was theirs", () => {
-  test("is given back on its half, and Back does not keep it again", async ({ page }) => {
+  test("is given back on its half, and Back does not keep it again", { tag: "@server" }, async ({ page }) => {
     const kept: string[] = [];
     page.on("request", (request) => new URL(request.url()).pathname.endsWith("/take") && kept.push(request.url()));
     await atTheRail(page, "/practice");
@@ -203,7 +203,7 @@ test.describe("a coat that was theirs", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Back on the rail.");
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/practice#tag$/);
+    await expect(page).toHaveURL(/\/practice\/?#tag$/);
     await expect(page.getByRole("button", { name: "I’ll just take it" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^Yours/ })).toHaveCount(0);
     expect(kept).toHaveLength(1);
@@ -224,7 +224,7 @@ test.describe("a coat that was theirs", () => {
       if (way.startsWith("the page")) await page.reload();
       else {
         await page.getByRole("link", { name: "For a child" }).click();
-        await expect(page).toHaveURL(/\/practice\/small$/);
+        await expect(page).toHaveURL(/\/practice\/small\/?$/);
         await page.getByRole("link", { name: "For a grown-up" }).click();
       }
       await expect(page.locator("main[data-open]")).toBeVisible();
@@ -271,7 +271,7 @@ test.describe("a coat that was theirs", () => {
 test.describe("the keyboard’s place", () => {
   test.skip(({ isMobile }) => isMobile, "a phone has no keyboard");
 
-  test("is never lost while screens come and go", async ({ page, troubles }) => {
+  test("is never lost while screens come and go", { tag: "@server" }, async ({ page, troubles }) => {
     await test.step("a tag that was open when the page was loaded", async () => {
       await atTheRail(page, "/practice#tag");
       await page.getByRole("button", { name: "Back to the rail" }).press("Enter");
@@ -294,7 +294,7 @@ test.describe("the keyboard’s place", () => {
     const start = page.getByRole("button", { name: "See it on me" });
     await test.step("the photo screen, twice", async () => {
       await start.press("Enter");
-      await page.locator("input[type=file]").setInputFiles(DUMMY);
+      await page.locator("input[type=file]").setInputFiles(SOMEBODY);
       await expect(page.getByRole("button", { name: "Use this one" })).toBeEnabled();
       await page.getByRole("button", { name: "Use this one" }).press("Enter");
       await expect(statement(page)).toBeFocused();
@@ -325,7 +325,7 @@ test.describe("the keyboard’s place", () => {
     });
   });
 
-  test("goes on to the photo when the access code was right", async ({ page }) => {
+  test("goes on to the photo when the access code was right", { tag: "@server" }, async ({ page }) => {
     let locked = true;
     await page.route("**/api/closet/rail", async (route) => {
       const response = await route.fetch();
@@ -347,12 +347,12 @@ test.describe("the keyboard’s place", () => {
   });
 });
 
-test("on a phone, nobody says that the visitor’s own photo was made by something", async ({ page, isMobile }) => {
-  const line = photoScreen(page).getByText(/^Simulated picture, no AI|^AI-generated by Clothsy/);
+test("on a phone, nobody says that the visitor’s own photo was made by something", { tag: "@server" }, async ({ page, isMobile }) => {
+  const line = photoScreen(page).getByText(/^Simulated picture, no AI request|^AI-generated by Clothsy/);
   await atTheRail(page);
   await slideTo(page, "Camel wool overcoat");
   await page.getByRole("button", { name: "See it on me" }).click();
-  await page.locator("input[type=file]").setInputFiles(DUMMY);
+  await page.locator("input[type=file]").setInputFiles(SOMEBODY);
   await expect(page.getByRole("img", { name: "The photo you picked" })).toBeVisible();
   // Next to a wide window's photo screen the volunteer's picture is still there, and so is what it is.
   await expect(line.filter({ visible: true })).toHaveCount(isMobile ? 0 : 1);
