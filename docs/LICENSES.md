@@ -2,9 +2,10 @@
 
 ## Ours
 
-Made for HackTheFashion Global '26, starting 21 December 2026. Nothing here existed before.
+Made for HackTheFashion Global '26, starting 21 December 2026. Nothing here existed before. Everything in
+this repository is under the [MIT licence](../LICENSE), except what stands under "Somebody else's".
 
-- All code under `src/`, `scripts/` and `tests/`, and the texts in `docs/`, `trials/` and the README.
+- All code under `src/`, `scripts/`, `tests/` and `art/`, and the texts in `docs/`, `trials/` and the README.
 - **The coats, the two dummies, the hanger, the rail, the tag, the yarn and the mittens** in
   `public/closet/`. They are 3D renders of our own patterns, sewn and lit in Blender by the scripts
   in `art/`. No photograph, no downloaded model, texture or light, and no image AI was used.
@@ -31,7 +32,7 @@ list every licence in it: `npx license-checker --summary`.
 Only while building and testing: typescript 6.0.3 and @playwright/test 1.66.1 (Apache-2.0); vitest
 5.1.2, eslint 10.17.0, eslint-config-next 16.5.3, tsx 4.23.16 and the @types packages (MIT). The
 practice coats were made with Blender 5.3 and Python with NumPy, SciPy, Numba, OpenCV, Pillow and
-Matplotlib. None of that is part of the app.
+Matplotlib. None of that is part of the app. `AGENTS.md` is written by Next.js (MIT).
 
 **Clothsy AI try-on API** (Celeby Private Limited, the company behind FabricVTON), under
 https://clothsyai.fabricvton.com/tos. Called from the server only. The name says what makes the
@@ -42,7 +43,7 @@ Not used: analytics, trackers, stock photos, icon or CSS libraries, music, any o
 ## Pictures of real people and real coats
 
 None are in this repository. A volunteer's photo is covered by the release they signed, a photo of a
-coat belongs to whoever took it, and neither falls under a licence for the code. The app keeps them
+coat belongs to whoever took it, and neither falls under the MIT licence. The app keeps them
 in `.data/`, which Git ignores.
 
 ## AI assistance

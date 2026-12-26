@@ -205,7 +205,7 @@ opens its page.
 All code, drawings, renders and texts were made for this hackathon, starting 21 December 2026. See
 [docs/LICENSES.md](docs/LICENSES.md) for the packages, the font and the note on AI assistance.
 
-There is no licence yet, so all rights are reserved for now. Photos of real people and real coats are
-never part of this repository, and no licence for the code will cover them.
+All of it is under the [MIT licence](LICENSE). The packages and the font keep their own. Photos of real
+people and real coats are never part of this repository, and the licence does not cover them.
 
 `AGENTS.md` is written by Next.js, not by us.

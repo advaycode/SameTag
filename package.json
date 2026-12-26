@@ -2,6 +2,7 @@
   "name": "sametag",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "A coat swap for free clothing closets. This coat costs a smaller one. Or nothing. Just take it.",
   "engines": {
     "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
