@@ -17,7 +17,9 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
     setupFiles: ["tests/helpers/no-network.ts"],
     restoreMocks: true,
-    // Real picture files are read and cut out in here. A computer that is busy takes its time for that.
-    testTimeout: 30_000,
+    // Real picture files are read and cut out in here. That takes a second, or half a minute on a computer
+    // that is busy with something else. Only a test that hangs should run into this.
+    testTimeout: 120_000,
+    hookTimeout: 120_000,
   },
 });
