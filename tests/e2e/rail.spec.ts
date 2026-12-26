@@ -389,8 +389,18 @@ test.describe("without motion", () => {
     const { width, height } = page.viewportSize()!;
     // The bank on the right: steel, wood and cloth, all of it drawn.
     const bank = { x: Math.round(width * 0.8), y: Math.round(height * 0.05), width: Math.round(width * 0.2), height: Math.round(height * 0.4) };
-    await page.waitForTimeout(1200);
-    const before = await page.screenshot({ clip: bank });
+    const look = () => page.screenshot({ clip: bank });
+    // The same place with nothing drawn on it. On a busy computer the first drawing takes a while.
+    await canvas.evaluate((one: HTMLCanvasElement) => void (one.style.visibility = "hidden"));
+    const bare = await look();
+    await canvas.evaluate((one: HTMLCanvasElement) => void (one.style.visibility = ""));
+    await page.waitForLoadState("networkidle");
+    let before = bare;
+    await expect.poll(async () => {
+      const was = before;
+      before = await look();
+      return before.equals(was) && !before.equals(bare);
+    }, { timeout: 15_000, intervals: [600] }).toBe(true);
     await canvas.evaluate((one: HTMLCanvasElement) => {
       const lose = one.getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
       lose.loseContext();
@@ -399,7 +409,7 @@ test.describe("without motion", () => {
         setTimeout(() => lose.restoreContext(), 200);
       });
     });
-    await expect.poll(async () => (await page.screenshot({ clip: bank })).equals(before), { timeout: 15_000 }).toBe(true);
+    await expect.poll(async () => (await look()).equals(before), { timeout: 15_000 }).toBe(true);
     // The browser says so itself when a board is gone.
     expect(troubles.splice(0).filter((one) => !/context/i.test(one))).toEqual([]);
   });

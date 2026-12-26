@@ -5,7 +5,7 @@ whoever is looking. An image model made both of them, and the coats they wear ar
 and lit in Blender by the scripts in [`../garments`](../garments) and [`../puffers`](../puffers).
 
 They are examples of what a closet looks like, and not of what Clothsy can do. **Clothsy made none of
-these pictures**, and every page that shows one says so.
+these pictures**, and every page that shows one says that the people are AI-made and the coats 3D.
 
 | File | What it is |
 | --- | --- |
