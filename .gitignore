@@ -1,0 +1,41 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: never commit keys or judge codes
+.env
+.env.*
+!.env.example
+
+# a real closet: its coats, sizes, tags and pictures
+.data/
+
+# private files: people's photos, release forms, raw recordings
+private/
+*.heic
+*.HEIC
+
+# planning notes: the film's outline, the text for Devpost, the concept
+docs/VIDEO_OUTLINE.md
+docs/DEVPOST_DRAFT.md
+docs/CONCEPT.md
+art/garments/STATUS.md
+# the film's read-through: sketches and made-up numbers
+docs/film-read-through.mp4
+# a film of the practice closet on a screen. No real person, coat or AI picture is in it
+docs/app-tour.mp4
+
+# local scratch
+.DS_Store
+Thumbs.db
+*.log
+
+# local tool settings
+.claude/
