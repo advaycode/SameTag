@@ -7,7 +7,7 @@ import { LIMITS } from "@/lib/server/rate-limit";
 import { ROUTES, handle } from "@/lib/server/routes";
 import { CONSENT_HEADER, MAX_UPLOAD_REQUEST_BYTES, TERMS_DATE, WRITE_HEADER, type ClosetResponse, type ProviderCall, type TryOnResponse } from "@/lib/shared/contract";
 
-import { ORIGIN, ScriptedProvider, Visitor, fixture, makeHarness } from "../helpers/harness";
+import { ORIGIN, ScriptedProvider, Visitor, fixture, makeHarness, sessionOf } from "../helpers/harness";
 
 /**
  * The real backend, in memory, through the same table of routes the app is
@@ -897,6 +897,8 @@ describe("the times on the page", () => {
     const { ctx, clock } = makeHarness();
     const visitor = new Visitor(ctx);
     const job = await jobOf(await visitor.see(await visitor.uploadOk(person, "practice"), "camel-overcoat", 1, "practice"));
+    // On a busy computer it has not started yet.
+    await ctx.practice.known(sessionOf(visitor))!.desk.get(job)!.started;
     // The simulation takes a little longer for one coat than for another.
     clock.advance(6000);
     expect(await body(await visitor.poll(job, "practice"))).toMatchObject({ status: "success", kind: "simulation" });

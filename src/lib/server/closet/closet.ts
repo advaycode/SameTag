@@ -152,7 +152,8 @@ export class PracticeClosets {
   #open(disk: ClosetDisk | null = null): Closet {
     const { config, now, log, deskTimers } = this.#env;
     const store = new ClosetStore({ now, disk, start: practiceStart(now()), asideMs: config.holdHours * HOUR, onDropped: (shas) => this.#drop(shas) });
-    const look = (title: string, person: string) => practiceLook(title, person === store.model?.photo.sha);
+    const caught = (title: string) => store.pieces("adult").some((piece) => piece.title === title && piece.worn?.verdict === false);
+    const look = (title: string, person: string) => practiceLook(title, person === store.model?.photo.sha, { mayBeWrong: !caught(title) });
     const provider = new SimulationProvider({ now, delayMs: config.simulationDelayMs, spread: 0.45, look });
     return assemble({
       where: "practice",

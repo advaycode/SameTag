@@ -70,6 +70,28 @@ test.describe("what happens", () => {
     await expect(turn).toHaveCount(0);
   });
 
+  test("a button stays put while the mouse rests on its edge", async ({ page, isMobile }) => {
+    test.skip(isMobile, "there is no mouse");
+    await atTheRail(page, "/practice");
+    const button = page.getByRole("button", { name: "See it on me" });
+    const { x, y, width, height } = (await button.boundingBox())!;
+    for (const edge of [y + 0.5, y + height - 0.5]) {
+      await page.mouse.move(x + width / 2, edge);
+      await expect.poll(async () => (await button.boundingBox())!.y).toBeCloseTo(y - 2, 1);
+      const places = await button.evaluate(async (node) => {
+        const seen = new Set<number>();
+        for (let i = 0; i < 30; i += 1) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          seen.add(Math.round(node.getBoundingClientRect().y * 10));
+        }
+        return seen.size;
+      });
+      expect(places).toBe(1);
+      await page.mouse.move(2, 2);
+      await expect.poll(async () => (await button.boundingBox())!.y).toBeCloseTo(y, 1);
+    }
+  });
+
   test("the rail is dressed live, with a real clock and no percentage", { tag: "@server" }, async ({ page, shoot }) => {
     // A slow line, so that a picture is really on its way for a while.
     await page.route("**/api/practice/pictures/**", async (route) => {
@@ -117,8 +139,19 @@ test.describe("what happens", () => {
     await atTheRail(front, "/practice");
     await expect(front.getByText("Practice: no picture of this one yet")).toBeVisible();
     await check.click();
-    for (let left = parts.length; left > 0; left -= 1) await page.getByRole("button", { name: "True", exact: true }).click();
-    await expect(page.getByRole("heading", { name: `${parts.length} of ${parts.length} are true` })).toBeVisible();
+    // One of them came out in another colour, and the page says that one did. Whoever looks finds it.
+    await expect(page.getByText("One of these pictures is wrong on purpose.")).toBeVisible();
+    for (let done = 1; done <= parts.length; done += 1) {
+      await expect(page.getByText(`${done} of ${parts.length}`, { exact: true })).toBeVisible();
+      if ((await page.getByRole("heading", { level: 1 }).textContent())!.startsWith("29")) {
+        await shoot("practice-wrong", { whole: true });
+        await page.getByRole("button", { name: "Not true" }).click();
+        await page.getByRole("button", { name: "The colour" }).click();
+      } else await page.getByRole("button", { name: "True", exact: true }).click();
+    }
+    await expect(page.getByRole("heading", { name: `${parts.length - 1} of ${parts.length} are true` })).toBeVisible();
+    await expect(page.getByText("Not true: the colour. That one was wrong on purpose.")).toBeVisible();
+    await shoot("practice-checked", { whole: true });
     await front.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect(front.getByText("Practice: AI person, 3D coat")).toBeVisible();
     await front.close();

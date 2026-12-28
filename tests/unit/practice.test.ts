@@ -10,6 +10,7 @@ import { shaOf } from "@/lib/server/closet/disk";
 import { EXAMPLES, practiceExample, practiceExamples, practiceLook, practiceStart } from "@/lib/server/closet/practice";
 import { ClosetStore } from "@/lib/server/closet/store";
 import { railCoats } from "@/lib/server/closet/view";
+import { WRONG_PARTS } from "@/lib/shared/contract";
 
 import { Clock, makeHarness } from "../helpers/harness";
 
@@ -20,7 +21,7 @@ describe("the practice closet", () => {
   const open = () => new ClosetStore({ now: clock.read, start });
 
   it("has every picture it names, unchanged", () => {
-    const pictures = [practice.bare, practice.you, ...practice.garments.flatMap((garment) => [garment.hung, garment.worn, garment.you])].filter((picture) => picture !== null);
+    const pictures = [practice.bare, practice.you, practice.wrong.picture, ...practice.garments.flatMap((garment) => [garment.hung, garment.worn, garment.you])].filter((picture) => picture !== null);
     for (const picture of pictures) {
       const file = path.join(process.cwd(), "public", picture.file);
       expect(existsSync(file), picture.file).toBe(true);
@@ -35,6 +36,20 @@ describe("the practice closet", () => {
     expect(coats.every((coat) => coat.worn?.verdict === true && coat.worn.by === "simulation")).toBe(true);
     expect(coats.every((coat) => practiceLook(coat.title, true) === coat.worn!.picture.file)).toBe(true);
     expect(new Set(coats.map((coat) => coat.no)).size).toBe(coats.length);
+  });
+
+  it("has one picture that is wrong on purpose: the same person and wall, another coat, and only where checking is practised", () => {
+    const [garment, ...more] = practice.garments.filter((one) => one.id === practice.wrong.id);
+    expect(more).toEqual([]);
+    expect(open().pieces("adult").some((coat) => coat.title === garment!.title)).toBe(true);
+    expect(WRONG_PARTS).toContain(practice.wrong.part);
+    expect(practice.wrong.picture.sha).not.toBe(garment!.worn!.sha);
+    expect(practice.wrong.picture).toMatchObject({ width: garment!.worn!.width, height: garment!.worn!.height, wall: garment!.worn!.wall });
+    expect(practiceLook(garment!.title, true, { mayBeWrong: true })).toBe(practice.wrong.picture.file);
+    // Never the visitor's own, and never one that nobody was asked to check.
+    expect(practiceLook(garment!.title, false, { mayBeWrong: true })).toBe(garment!.you!.file);
+    expect(practiceLook(garment!.title, true)).toBe(garment!.worn!.file);
+    for (const one of practice.garments) if (one.worn && one.id !== practice.wrong.id) expect(practiceLook(one.title, true, { mayBeWrong: true }), one.title).toBe(one.worn.file);
   });
 
   it("puts every coat a visitor can press on somebody else, in another room", () => {

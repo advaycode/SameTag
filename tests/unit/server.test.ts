@@ -264,7 +264,7 @@ describe("simulation provider", () => {
   });
 
   it("only ever names files that this app ships", () => {
-    for (const file of [BARE_PICTURE, practice.you.file, ...practice.garments.flatMap((garment) => [garment.worn?.file, garment.you?.file])]) if (file) expect(isPracticePicture(file), file).toBe(true);
+    for (const file of [BARE_PICTURE, practice.you.file, practice.wrong.picture.file, ...practice.garments.flatMap((garment) => [garment.worn?.file, garment.you?.file])]) if (file) expect(isPracticePicture(file), file).toBe(true);
     for (const other of ["/closet/coats/camel-overcoat.webp", "/closet/worn/../../.env", "https://evil.example/closet/worn/bare.jpg", "/closet/worn/bare.jpg?x", "/closet/other/bare.jpg"]) expect(isPracticePicture(other), other).toBe(false);
   });
 

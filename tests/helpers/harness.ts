@@ -161,6 +161,11 @@ export class Visitor {
   }
 }
 
+/** Under which name the server knows this visit. */
+export function sessionOf(visitor: Visitor): string {
+  return visitor.cookie.slice(visitor.cookie.indexOf("=") + 1).split(".")[0]!;
+}
+
 /** Lengths in centimetres. null: not taped. */
 export function cm(sleeve: number | null, width: number | null, back: number | null = null): Lengths {
   const um = (value: number | null) => (value === null ? null : Math.round(value * UM_PER_CM));

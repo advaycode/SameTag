@@ -2,11 +2,12 @@
 
    python art/people/wear.py volunteer camel-overcoat ...     one picture per coat -> public/closet/worn/<coat>.jpg
    python art/people/wear.py visitor bare                     without a coat       -> public/closet/you/bare.jpg
+   python art/people/wear.py volunteer olive-parka-wrong      in the wrong colour, for whoever practises checking
 
 From back to front: the wall with the shadow (rendered), the legs, the coat (rendered), the hands, the
 head and the neck, and once more the part of the coat that lies in front of the neck. The portraits are
 cut out in cut.py, the coats come from layers.py. The coat is never touched: what the picture shows is
-the coat that was sewn in 3D, at its own size.
+the coat that was sewn in 3D, at its own size. Only "-wrong" dyes it, and that is what is wrong with it.
 """
 from __future__ import annotations
 
@@ -36,6 +37,8 @@ LIGHT = dict(volunteer=1.13, visitor=1.04)     # how much brighter than in their
 FOLDER = dict(volunteer="worn", visitor="you")
 HAND = 11.0                                    # cm of the hand that show below the cuff
 NECK = {"long-black-puffer": 6.0}              # cm from the middle; what a wide open hood shows of it. Otherwise 7.2
+
+WRONG = dict(turn=168.0, more=3.1, light=1.12)  # degrees round the colour wheel, how much more colour, how much lighter
 
 X = (np.arange(W) + 0.5 - W / 2) / PP          # cm, to the right
 Z = TOP - (np.arange(H) + 0.5) / PP            # cm, up
@@ -115,6 +118,14 @@ def coat_of(gid, layer, who):
     c = place(np.dstack([c * t, t]), LAYER, x0, z1)
     t = np.clip(c[..., 3], 0, 1)
     return np.clip(c[..., :3], 0, 1), t
+
+
+def dyed(c, turn, more, light):
+    """the same cloth in another colour, in linear light. What was grey stays grey."""
+    yiq = np.array([[0.299, 0.587, 0.114], [0.596, -0.274, -0.322], [0.211, -0.523, 0.312]])
+    a = np.deg2rad(turn)
+    spin = np.array([[1, 0, 0], [0, np.cos(a) * more, -np.sin(a) * more], [0, np.sin(a) * more, np.cos(a) * more]])
+    return np.clip(c @ (np.linalg.inv(yiq) @ spin @ yiq).T.astype(np.float32) * light, 0, 1)
 
 
 # ------------------------------------------------------------------ the people
@@ -207,7 +218,7 @@ def legs(who):
     return q[..., :3], q[..., 3]
 
 
-def wear(who, gid, out=None):
+def wear(who, gid, out=None, dye=None):
     paint = WALLS[who]
     c, t = figure(who)
     lc, lt = legs(who)
@@ -221,6 +232,8 @@ def wear(who, gid, out=None):
     else:
         kc, kt = coat_of(gid, "whole", who)
         fc, ft = coat_of(gid, "front", who)
+        if dye:
+            kc, fc = dyed(kc, **dye), dyed(fc, **dye)
         lin = wall_of(f"{gid}_wall", who)
         # legs, in the shadow of the hem
         hem = np.array([Z[r[-1]] if len(r := np.where(kt[:, i] > 0.5)[0]) else 99.0 for i in range(W)])
@@ -270,4 +283,5 @@ def wear(who, gid, out=None):
 
 if __name__ == "__main__":
     for g in sys.argv[2:]:
-        wear(sys.argv[1], g)
+        wrong = g.endswith("-wrong")
+        wear(sys.argv[1], g.removesuffix("-wrong"), f"{PUB}/{FOLDER[sys.argv[1]]}/{g}.jpg", WRONG if wrong else None)

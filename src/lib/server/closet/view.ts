@@ -14,7 +14,7 @@ import type {
 } from "@/lib/shared/contract";
 
 import { publicWorn, type Closet, type Where } from "./closet";
-import { practiceExamples } from "./practice";
+import { practiceExamples, WRONG_ON_PURPOSE } from "./practice";
 import { holderOf, type Cut, type Hanger, type Photo, type Piece, type Tag, type Worn } from "./store";
 
 /**
@@ -138,6 +138,11 @@ function staffCoat(closet: Closet, piece: Piece, paid: ReadonlySet<string>): Sta
   };
 }
 
+function trickOf(adults: readonly Piece[]): CounterResponse["trick"] {
+  const piece = adults.find((one) => one.worn?.picture.sha === WRONG_ON_PURPOSE.sha);
+  return piece?.worn && piece.no !== null ? { no: piece.no, part: WRONG_ON_PURPOSE.part, said: piece.worn.verdict } : null;
+}
+
 export function counterView(closet: Closet, options: { credits: number | null }): Omit<CounterResponse, "staff"> {
   const { store, where } = closet;
   const adults = store.pieces("adult");
@@ -176,5 +181,6 @@ export function counterView(closet: Closet, options: { credits: number | null })
             .filter((example) => !used.has(example.title))
             .map(({ cut, ...example }) => ({ ...example, hung: hungDTO(where, cut) }))
         : [],
+    trick: where === "practice" ? trickOf(adults) : null,
   };
 }

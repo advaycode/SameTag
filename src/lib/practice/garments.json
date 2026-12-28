@@ -19,6 +19,20 @@
       "#a9cdb1"
     ]
   },
+  "wrong": {
+    "id": "olive-parka",
+    "part": "colour",
+    "picture": {
+      "sha": "7cd2dd3dcd34895de94f0031bda3990dd5aa4a08d63128e0eb13840056b13763",
+      "file": "/closet/worn/olive-parka-wrong.jpg",
+      "width": 1500,
+      "height": 2000,
+      "wall": [
+        "#8fc1dc",
+        "#8fc1dc"
+      ]
+    }
+  },
   "garments": [
     {
       "id": "denim-sherpa",

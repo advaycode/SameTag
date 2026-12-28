@@ -29,6 +29,9 @@ interface Entry {
   hung: { file: string; ppcm: number; hook: [number, number]; cuffL: [number, number]; cuffR: [number, number]; hanger?: boolean };
 }
 
+/** The picture that comes out wrong on purpose, so whoever practises checking has something to find (art/people/wear.py). */
+const WRONG = { id: "olive-parka", part: "colour", file: "worn/olive-parka-wrong.jpg" };
+
 /** The order on the rail, from left to right. Whatever is not named comes after. */
 const ORDER = [
   "denim-sherpa", "charcoal-herringbone", "green-plaid", "camel-overcoat", "navy-peacoat", "olive-parka", "long-black-puffer", "rust-puffer",
@@ -97,7 +100,9 @@ async function main() {
       hung: { ...(await picture(entry.hung.file, false)), ppcm: entry.hung.ppcm, hook: entry.hung.hook, cuffL: entry.hung.cuffL, cuffR: entry.hung.cuffR, hanger: entry.hung.hanger ?? true },
     });
   }
-  writeFileSync(OUT, `${JSON.stringify({ bare: await picture(bareFile, true), you: await picture("you/bare.jpg", true), garments }, null, 2)}\n`);
+  const wrong = { id: WRONG.id, part: WRONG.part, picture: await picture(WRONG.file, true) };
+  if (!garments.some((one) => one.id === wrong.id && one.for === "adult")) throw new Error(`There is no ${wrong.id} to go with the wrong picture.`);
+  writeFileSync(OUT, `${JSON.stringify({ bare: await picture(bareFile, true), you: await picture("you/bare.jpg", true), wrong, garments }, null, 2)}\n`);
   console.log(`${garments.filter((one) => one.for === "adult").length} grown-ups' coats, ${garments.filter((one) => one.for === "child").length} small coats -> ${path.relative(ROOT, OUT)}`);
 }
 

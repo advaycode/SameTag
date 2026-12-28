@@ -2,7 +2,7 @@ import "server-only";
 
 import { UM_PER_CM } from "@/lib/measure/units";
 import practice from "@/lib/practice/garments.json";
-import { TERMS_DATE, type Audience } from "@/lib/shared/contract";
+import { TERMS_DATE, type Audience, type WrongPart } from "@/lib/shared/contract";
 
 import { emptyCloset, type ClosetState, type Cut, type Hanger, type NewPiece, type Photo, type Piece } from "./store";
 
@@ -96,9 +96,16 @@ export function practiceExamples(): Array<{ id: string; title: string; color: st
 /** The photo that stands in for the visitor's own, so nobody has to send one to a pretend AI. */
 export const STAND_IN: Photo = photoOf(practice.you, "image/jpeg");
 
+/**
+ * One picture comes out wrong on purpose, because that is what the checking is
+ * for. Once somebody has said so, the next one of that coat is right.
+ */
+export const WRONG_ON_PURPOSE = { id: practice.wrong.id, sha: practice.wrong.picture.sha, file: practice.wrong.picture.file, part: practice.wrong.part as WrongPart };
+
 /** The picture that answers a simulated try-on: this coat on whoever was photographed. Without a picture of it, they wear no coat. */
-export function practiceLook(title: string, volunteer: boolean): string {
+export function practiceLook(title: string, volunteer: boolean, { mayBeWrong = false } = {}): string {
   const garment = GARMENTS.find((one) => one.title === title);
+  if (volunteer && mayBeWrong && garment?.id === WRONG_ON_PURPOSE.id) return WRONG_ON_PURPOSE.file;
   return volunteer ? (garment?.worn ?? practice.bare).file : (garment?.you ?? practice.you).file;
 }
 

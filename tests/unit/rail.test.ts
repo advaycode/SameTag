@@ -102,6 +102,62 @@ describe.each([
   });
 });
 
+describe.each([
+  ["a laptop", layout(1280, 720, 0.75)],
+  ["a wide screen", DESKTOP],
+  ["a phone", PHONE],
+  ["a small phone", layout(360, 640, 0.75)],
+  ["a very small phone", layout(320, 568, 0.75)],
+])("while coats go by on %s", (_, L) => {
+  const DEGREE = Math.PI / 180;
+  const waits = rail(6).map((one) => ({ ...one, worn: false, picture: "/me" }));
+  const but = (places: Place[], worn: boolean, picture: string) => places.map((one, i) => (i === 3 ? { ...one, worn, picture } : one));
+  const ways: Array<[string, Place[], (model: RackModel) => void]> = [
+    ["the next one", rail(6), (model) => model.push(1)],
+    ["the one before", rail(6), (model) => model.push(-1)],
+    ["three in a row", rail(6), (model) => model.goTo(6)],
+    ["three back", rail(6), (model) => model.goTo(0)],
+    ["the next one that nobody wears", waits, (model) => model.push(1)],
+    ["the one before that nobody wears", waits, (model) => model.push(-1)],
+    ["one that is taken off", rail(6), (model) => void model.update(but(rail(6), false, "/me"), 3)],
+    ["one that is put on", waits, (model) => void model.update(but(waits, true, "/me-in-it"), 3)],
+  ];
+
+  it.each(ways)("%s does not throw the tag over the rail", (_name, places, act) => {
+    const { model } = run(L, places, 3);
+    act(model);
+    let farthest = 0;
+    let since = 1;
+    for (let t = 0; t < 6; t += STEP) {
+      model.step(STEP);
+      // It comes in from the side by itself, and is allowed to.
+      since = model.tagIn > 0 || model.tagSeen < 1 ? 0 : since + STEP;
+      const { p0, p2 } = model.tag;
+      if (since > 0.6) farthest = Math.max(farthest, Math.abs(Math.atan2(p2.x - p0.x, p2.y - p0.y)));
+    }
+    expect(farthest).toBeGreaterThan(2 * DEGREE);
+    expect(farthest).toBeLessThan(40 * DEGREE);
+  });
+
+  it("keeps the bare hanger beside their face, not across it", () => {
+    for (const act of [(m: RackModel) => m.push(1), (m: RackModel) => m.push(-1), (m: RackModel) => m.goTo(6), (m: RackModel) => m.goTo(1)]) {
+      const { model } = run(L, rail(7), 4);
+      act(model);
+      for (let t = 0; t < 4; t += STEP) {
+        model.step(STEP);
+        const { fly, hang } = model;
+        for (const h of hang) {
+          // Those that wait at the side of the room, and those behind the coat that goes by.
+          if (h.cloth || model.px(h.x) < L.personX) continue;
+          if (fly && Math.abs(model.px(h.x) - fly.xs) < 20 * L.S) continue;
+          expect(Math.abs(h.th)).toBeGreaterThan(58 * DEGREE);
+          expect(Math.abs(h.a)).toBeLessThan(6 * DEGREE);
+        }
+      }
+    }
+  });
+});
+
 describe("the ends of the rail, and people who change their mind", () => {
   it("has nothing to push at either end", () => {
     const left = run(DESKTOP, rail(2), 0);

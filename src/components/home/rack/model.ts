@@ -28,8 +28,10 @@ const GRAVITY = 981;
 /** Between two hangers on the rail, in centimetres. */
 const GAP = 8.6;
 const EDGE_ON = 86 * RAD;
-/** An empty hanger in the opening, turned so that one arm comes towards us. */
+/** An empty hanger in the opening, turned so that one arm comes towards us, beside the face and not across it. */
 const OPEN = 64 * RAD;
+/** As far as its yarn lets it turn. */
+const STOP = 73 * RAD;
 /** A coat that is in front but not worn: pulled halfway out. */
 const WAITING = -74 * RAD;
 export const HANGER = { arm: 14.4, drop: 11.5 } as const;
@@ -46,6 +48,8 @@ export const LOOK_SECONDS = 4;
 const FOLLOW_SECONDS = 0.45;
 /** How far to the side the tag comes from, and goes to. */
 const SIDE = 62 * RAD;
+/** Centimetres. Further than a hanger moves in a moment: then the tag hangs on another one. */
+const ELSEWHERE = 4;
 /** What the words need, in rem: beside the picture, and on a phone below it, down to the buttons. */
 const WORDS = { beside: 13.75, below: 19.75 } as const;
 const TAG_WIDE = 180;
@@ -585,8 +589,10 @@ export class RackModel {
   get asleep(): boolean {
     if (this.fly || this.#opening !== null || this.#tweens.zoom || this.#tweens.clear || this.tagIn > 0 || this.tagSeen < 1 || this.#lifted) return false;
     if (Math.abs(this.#vpan) > 0.05 || Math.abs(this.pan) > 0.02 || this.#aside !== Number(this.#waits)) return false;
-    const { p1, p2, vtw, mittens } = this.tag;
+    const { p0, p1, p2, vtw, mittens } = this.tag;
     if (Math.abs(p2.vx) > 0.3 || Math.abs(p1.vx) > 0.3 || Math.abs(vtw) > 0.002 || mittens.some((m) => Math.abs(m.v) > 0.004)) return false;
+    // At the end of a swing everything stands still as well, but not where it belongs.
+    if (Math.abs(p1.x - p0.x) > 0.1 || Math.abs(p2.x - p0.x) > 0.1) return false;
     return this.hang.every((h) => Math.abs(h.vx) < 0.05 && Math.abs(h.va) < 0.0008 && Math.abs(h.a) < 0.0006 && Math.abs(h.vth) < 0.002);
   }
 
@@ -635,7 +641,7 @@ export class RackModel {
   #putBack(): void {
     const { fly, k } = this;
     const next = this.hang[k + this.#d];
-    if (fly && this.#d && next && fly.i === k + this.#d) Object.assign(next, { cloth: true, a: fly.a, va: fly.va });
+    if (fly && this.#d && next && fly.i === k + this.#d) Object.assign(next, { cloth: true, th: fly.th, vth: 0, a: fly.a, va: fly.va });
     const h = this.hang[k];
     if (h) h.cloth = this.places[k]?.id != null && !this.worn;
     this.#tell(k);
@@ -655,6 +661,8 @@ export class RackModel {
       const h = this.hang[next]!;
       this.#launch(next, d, { rail: true, x: this.slot(d, next), th: h.th }, { rail: false, side: d > 0 ? -1 : 1 });
       h.cloth = false;
+      // Bare wood looks the same from behind, so it never has to turn its whole width past their eyes.
+      if (h.th < 0) h.th += Math.PI;
     } else if (this.worn) {
       // Nothing to put on, so the coat that is worn goes home.
       this.#launch(this.k, d, { rail: false, side: d }, { rail: true, x: this.slot(-d, this.k), th: this.#bankTurn(this.k, -d) });
@@ -720,7 +728,7 @@ export class RackModel {
         if (near && !h.cloth) this.#swivel(h, dt);
         else if (near) this.#turn(h, front.th, 14, 0.8, dt);
         else if (away) this.#turn(h, this.#bankTurn(i, -d), 14, 0.8, dt);
-        else this.#turn(h, h.cloth ? front.th : (fly?.th ?? front.th), 34, 0.9, dt);
+        else this.#turn(h, h.cloth ? front.th : STOP, 34, 0.9, dt);
       } else {
         const front = r === 0 ? this.#front(i, this.worn) : null;
         const target = front ? front.x : d ? lerp(this.slot(r, i), this.slot(r - d || r, i), Math.sign(r) === d ? early : late) : this.slot(r, i);
@@ -732,9 +740,10 @@ export class RackModel {
         if (front?.th === OPEN && !h.cloth) this.#swivel(h, dt);
         else this.#turn(h, front ? front.th : this.#bankTurn(i, r), 12, 0.8, dt);
       }
+      // Bare wood is no sail.
       const length = h.cloth ? 78 : 26;
       const gust = this.#wind.v * Math.exp(-(((h.x - this.#wind.x) / 34) ** 2));
-      h.va += (-(GRAVITY / length) * Math.sin(h.a) * (h.cloth ? 1 : 0.8) - (h.cloth ? 3.1 : 2.4) * h.va + (clamp(h.ax, -4600, 4600) / length) * (h.cloth ? 0.42 : 0.12) - (gust / length) * (h.cloth ? 0.75 : 0.5)) * dt;
+      h.va += (-(GRAVITY / length) * Math.sin(h.a) * (h.cloth ? 1 : 0.8) - (h.cloth ? 3.1 : 2.4) * h.va + (clamp(h.ax, -4600, 4600) / length) * (h.cloth ? 0.42 : 0.06) - (gust / length) * (h.cloth ? 0.75 : 0.2)) * dt;
       h.a = clamp(h.a + h.va * dt, -0.3, 0.3);
     });
 
@@ -794,7 +803,7 @@ export class RackModel {
         this.worn = place.worn;
         if (first) {
           // Its hanger is left behind, empty, and still turning.
-          Object.assign(h, { x: this.L.front, vx: 0, ax: 0, th: 20 * RAD, vth: 6, a: -0.12, va: 0 });
+          Object.assign(h, { x: this.L.front, vx: 0, ax: 0, th: STOP, vth: 0, a: -0.06, va: 0 });
         }
         if (this.worn) this.tagIn = 99;
         this.#events.show(this.k);
@@ -893,9 +902,8 @@ export class RackModel {
   #swivel(h: Hang, dt: number): void {
     h.vth = clamp(h.vth, -9, 7);
     this.#turn(h, OPEN, 8.2, 0.34, dt);
-    const stop = 73 * RAD;
-    if (h.th > stop) {
-      h.th = stop;
+    if (h.th > STOP) {
+      h.th = STOP;
       h.vth *= -0.35;
     }
   }
@@ -946,6 +954,15 @@ export class RackModel {
     // Two hangers may be near the opening. The tag is on the one that is nearer.
     const holds = d && next && Math.abs(next.x - L.front) < Math.abs(now.x - L.front) ? next : now;
     const p0 = this.notch(holds);
+    const [awayX, awayY] = [p0.x - tag.p0.x, p0.y - tag.p0.y];
+    if (Math.hypot(awayX, awayY) > ELSEWHERE * L.S) {
+      // Tied to something else now. Nobody pulls it there by its yarn.
+      for (const p of [tag.p0, tag.p1, tag.p2]) {
+        p.x += awayX;
+        p.y += awayY;
+      }
+      this.tagSeen = 0;
+    }
     const pace = 1 - Math.exp(-40 * dt);
     tag.p0 = { x: lerp(tag.p0.x, p0.x, pace), y: lerp(tag.p0.y, p0.y, pace) };
     tag.lean = lerp(tag.lean, this.#leans(holds), pace);

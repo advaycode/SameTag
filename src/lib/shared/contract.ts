@@ -331,6 +331,8 @@ export interface CounterResponse {
   counts: CountsDTO;
   /** Practice closet only: coats that can still be hung or handed in. */
   examples: ExampleDTO[];
+  /** Practice closet only: the picture that is wrong on purpose, and what somebody said about it. */
+  trick: { no: string; part: WrongPart; said: boolean | null } | null;
 }
 
 const noSchema = z.string().trim().regex(/^\d{1,4}$/);

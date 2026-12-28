@@ -13,7 +13,7 @@ import { MAX_SESSIONS } from "@/lib/server/session-store";
 import { toUiError } from "@/lib/shared/errors";
 import { TERMS_DATE, type AskedResponse, type ClosetResponse, type CounterDone, type FamilyDTO, type SmallResponse, type TagDTO, type TryOnResponse } from "@/lib/shared/contract";
 
-import { ScriptedProvider, Visitor, cm, fixture, labelled, makeHarness } from "../helpers/harness";
+import { ScriptedProvider, Visitor, cm, fixture, labelled, makeHarness, sessionOf } from "../helpers/harness";
 
 /** The coat swap as people live it, through the app's own addresses. */
 
@@ -162,6 +162,47 @@ describe("a practice closet", () => {
     expect(dressed.worn).toMatchObject({ picture: { url: `/api/practice/pictures/${volunteer}` }, ai: false, checked: null });
   });
 
+  it("gets one picture wrong on purpose, until somebody who checks has said so", async () => {
+    const { ctx, clock } = makeHarness();
+    const judge = new Visitor(ctx);
+    const right = (await judge.counter("practice")).coats;
+    const [parka, other] = [right.find((coat) => coat.no === "29")!, right.find((coat) => coat.no === "28")!];
+    const pictureOf = (file: string) => `/api/practice/pictures/${shaOf(readFileSync(path.join(process.cwd(), "public", file)))}`;
+    /** Dresses these coats and says which pictures came. */
+    const dress = async (...ids: string[]) => {
+      await judge.act({ act: "dress", ids }, "practice");
+      const { run, desk } = ctx.practice.known(sessionOf(judge))!;
+      for (let turn = 0; run.busy && turn < 400; turn += 1) {
+        await desk.tick();
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        clock.advance(500);
+      }
+      const { coats, trick } = await judge.counter("practice");
+      return { trick, urls: ids.map((id) => coats.find((coat) => coat.id === id)!.worn!.picture.url) };
+    };
+    const say = async (id: string, picture: string, wrong: string | null) => judge.act(wrong ? { act: "not-true", id, picture, wrong } : { act: "true", id, picture }, "practice");
+
+    // Nothing is wrong before anything is made: what is on the rail at the start was looked at.
+    expect((await judge.counter("practice")).trick).toBeNull();
+    const first = await dress(parka.id, other.id);
+    expect(first.urls).toEqual([pictureOf("/closet/worn/olive-parka-wrong.jpg"), pictureOf("/closet/worn/navy-peacoat.jpg")]);
+    expect(first.trick).toEqual({ no: "29", part: "colour", said: null });
+
+    // Whoever lets it pass hears about it, and gets the same one until they have seen it.
+    expect((await say(parka.id, first.urls[0]!, null)).state.trick).toEqual({ no: "29", part: "colour", said: true });
+    const second = await dress(parka.id);
+    expect(second.urls).toEqual([first.urls[0]]);
+
+    const caught = await say(parka.id, second.urls[0]!, "colour");
+    expect(caught.state.trick).toEqual({ no: "29", part: "colour", said: false });
+    expect(caught.state.coats.find((coat) => coat.id === parka.id)!.worn).toMatchObject({ checked: false, wrong: "colour" });
+    // It is off the rail for everybody who only looks.
+    expect((await judge.get<ClosetResponse>("/api/practice/rail")).coats.find((coat) => coat.id === parka.id)!.worn).toBeNull();
+
+    const third = await dress(parka.id);
+    expect(third).toEqual({ trick: null, urls: [pictureOf("/closet/worn/olive-parka.jpg")] });
+  });
+
   it("lets go of photos taken for it when it starts again or its visit ends, and of nobody else's", async () => {
     const { ctx, clock } = makeHarness();
     const [one, two] = [new Visitor(ctx), new Visitor(ctx)];
@@ -251,10 +292,6 @@ describe("a practice closet", () => {
 });
 
 /** Which visit a visitor's cookie belongs to. */
-function sessionOf(visitor: Visitor): string {
-  return visitor.cookie.slice(visitor.cookie.indexOf("=") + 1).split(".")[0]!;
-}
-
 describe("a coat swap in a real closet", () => {
   it("follows both halves of the tag", async () => {
     const t = await closet();

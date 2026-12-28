@@ -189,6 +189,13 @@
   transform: translateY(-2px);
 }
 
+/* It must not lift away from under the pointer at its edge, or it goes up and down for ever. */
+.go:hover:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+
 .go:active:not(:disabled) {
   transform: translateY(1px);
 }

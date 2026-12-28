@@ -367,6 +367,7 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
   const dressed = inHangingOrder(state.coats.filter((coat) => coat.worn !== null));
   const open = dressed.filter((coat) => coat.worn!.checked === null);
   const wrong = dressed.filter((coat) => coat.worn!.checked === false);
+  const { trick } = state;
   /** What is being compared. It stays in front until somebody has judged it, whatever else arrives meanwhile. */
   const [front, setFront] = useState(() => shownOf(open[0]));
   const coat = dressed.find((one) => one.id === again) ?? open.find((one) => one.id === front.id) ?? open[0] ?? null;
@@ -410,12 +411,19 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
           </p>
           {wrong.map((one) => (
             <CoatLine key={one.id} coat={one}>
-              <p>Not true: the {one.worn!.wrong}.</p>
+              <p>
+                Not true: the {one.worn!.wrong}.{trick?.no === one.no ? " That one was wrong on purpose." : ""}
+              </p>
               <button type="button" className={ui.inline} disabled={busy} onClick={() => void send((api) => api.act({ act: "dress", ids: [one.id] })).then((said) => said && (window.location.hash = "dress"))}>
                 Make its picture again{state.mode === "live" ? ", 1 credit" : ""}
               </button>
             </CoatLine>
           ))}
+          {trick?.said ? (
+            <p className={ui.text}>
+              One of them is wrong on purpose. Look at the {trick.part} of {trick.no} again.
+            </p>
+          ) : null}
           {dressed.length > 0 ? (
             <p className={`${ui.text} ${styles.numbers}`}>
               <span>Look again at</span>
@@ -454,7 +462,9 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
       <div className={ui.form}>
         <div className={styles.real}>
           <CoatPicture hung={coat.hung} title={`The real ${coat.title}`} color={coat.color} className={styles.beside} />
-          <p className={ui.text}>Hold the real coat next to the picture. Look at the {listOf(WRONG_PARTS)}. If one of them is wrong, it is not true.</p>
+          <p className={ui.text}>
+            Hold the real coat next to the picture. Look at the {listOf(WRONG_PARTS)}. If one of them is wrong, it is not true.{trick?.said === null ? " One of these pictures is wrong on purpose." : ""}
+          </p>
         </div>
         <Trouble error={error} />
         {asking ? (
