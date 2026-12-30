@@ -40,6 +40,9 @@ and Matplotlib. None of that is part of the app. `AGENTS.md` is written by Next.
 The two portraits in `art/people/` were made with **Z-Image-Turbo** by Tongyi-MAI (Apache-2.0), on 26
 December 2026. The model is not part of the app, and the app never asks it for anything.
 
+The voice in the film is a computer's: **Kokoro-82M** by hexgrad (Apache-2.0), run on our own computer. The
+film's music and sounds come out of a script of our own, without a recording by anybody.
+
 **Clothsy AI try-on API** (Celeby Private Limited, the company behind FabricVTON), under
 https://clothsyai.fabricvton.com/tos. Called from the server only. The name says what makes the
 pictures. No logo is used.

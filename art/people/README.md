@@ -15,8 +15,9 @@ these pictures**, and every page that shows one says that the people are AI-made
 | `layers.py` | Renders each coat once more, in layers: the whole coat, what lies in front of the neck, and its shadow on the wall |
 | `wear.py` | Puts it all together: wall, shadow, legs, coat, hands, head, collar |
 
-The coat is never touched: what a picture shows is the coat as it was sewn in 3D, at its own size. No
-child is in any of these pictures, and the children's coats are shown without anybody.
+The coat is never touched: what a picture shows is the coat as it was sewn in 3D, at its own size. One
+picture is wrong on purpose: `olive-parka-wrong` is dyed, for whoever practises checking. No child is in
+any of these pictures, and the children's coats are shown without anybody.
 
 ## The portraits
 

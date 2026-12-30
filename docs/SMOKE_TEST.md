@@ -26,10 +26,10 @@ first, on an iPhone and on an Android phone if you can get both.
    through its firewall, for private networks only.
 
 - [ ] The rail follows the finger, also when it rests on the coat first. The tag swings.
-- [ ] "See it on me", then the tag, then "I have a small coat": type 65. The keyboard goes away again,
-      and nothing stays pushed out of place.
-- [ ] "For a child": the way there goes through the hole in the tag. Type 58, "next", 44, "done".
-- [ ] "Be the volunteer", "A small coat came in": the keyboard's "next" key goes from box to box.
+- [ ] "See the coats", "See it on me", "Take it", "I'll take it", then "Measure a small coat": type 65. The keyboard
+      goes away again, and nothing stays pushed out of place.
+- [ ] "Kids' coats", in the bar at the bottom: the way there goes through the hole in the tag. Type 58, "next", 44, "done".
+- [ ] "Volunteers", in the same bar, then "A small coat came in": the keyboard's "next" key goes from box to box.
 
 ## Have ready
 
@@ -91,19 +91,19 @@ first, on an iPhone and on an Android phone if you can get both.
 2. **The volunteer:** tick "I have their signed release on paper", set the day it ends, pick the photo and
    press "This is our volunteer".
 3. **Hang a coat**, twice: pick the photo of the coat, say what it is, type the three lengths.
-4. **Dress the rail.** The coats hang there cut out: is all of each one there, and none of the floor? Then
-   press "Dress 2 coats" once. The first one goes alone, "1 being made, 1 waiting", with a running clock.
+4. **Make the pictures.** The coats hang there cut out: is all of each one there, and none of the floor? Then
+   press "Make 2 pictures" once. The first one goes alone, "1 being made, 1 waiting", with a running clock.
    The second starts when that one has worked.
 5. When both are done, write down the seconds and the credits before and after.
 
 "Clothsy is not working right now" above the coats means that it is still down. Nothing was charged. Press
-"Dress 2 coats" again another day.
+"Make 2 pictures" again another day.
 
 - [ ] Both pictures arrived. They are this person, in these coats.
 - [ ] Two credits fewer than before.
 - [ ] **Check the pictures:** hold each real coat next to its picture. Colour, length, collar, pockets,
-      fastening. Press "True", or "Not true" and what is wrong.
-- [ ] In a private window, http://localhost:3000 shows a picture only after "True".
+      fastening. Press "It matches", or "It doesn't" and what is wrong.
+- [ ] In a private window, http://localhost:3000 shows a picture only after "It matches".
 
 ## 2. A visitor in one of them (one credit)
 

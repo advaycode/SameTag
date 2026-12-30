@@ -1,12 +1,14 @@
 # SameTag
 
-**This coat costs a smaller one. Or nothing. Just take it.**
+**Take a coat. Bring a small one for a kid, if you have one.**
 
-SameTag is a coat rail for free clothing closets. One adult volunteer is photographed once, and
-the Clothsy AI try-on API shows every grown-up's coat on them, so that people may want those
-coats. The price of a coat is a small one that some kid has outgrown, in a size the closet is
-missing. The tag tears in two with the same number on both halves: one leaves with the big coat,
-the other goes on the small one. No small coat? Take the big one anyway.
+SameTag is a coat rail for places that give coats away. Every coat on it is free. Its tag asks for one
+thing back: a small coat that some kid has outgrown, in a size the closet is missing. The tag tears in
+two with the same number on both halves: one leaves with the big coat, the other goes on the small one.
+No small coat? Take the big one anyway.
+
+That works only if people want the big coats. So one adult volunteer is photographed once, and the
+Clothsy AI try-on API shows every one of them on a person, not on a hanger.
 
 An adult can also see a coat on themselves, with one photo and after a clear yes. The AI is only
 meant to see adults who said yes. A child is two numbers and a tape measure: no photo, no name, no
@@ -14,49 +16,56 @@ age, and nothing about a child is ever sent to the AI.
 
 Built for HackTheFashion Global '26, track **Fashion for Everyone**.
 
-![The rail in the practice closet](docs/screens/rail.jpg)
+![The first screen: Take a coat. Bring a small one. Four steps next to the paper tag of coat number 27](docs/screens/how.jpg)
 
 **[Try it in your browser: advaycode.github.io/SameTag](https://advaycode.github.io/SameTag/)**. That is the
-practice closet, all of it in your own browser. Nothing you do there is sent anywhere, and it cannot reach
-Clothsy.
+practice closet, all of it in your own browser. Nothing you do there is sent anywhere.
 
-> **Where this stands.** Everything here runs, and is tested, **in simulation**. The Clothsy side
-> is written against the published docs and tested with scripted answers, but **Clothsy has not made
-> a picture for it yet**. That takes a key and two consenting adults:
-> [docs/SMOKE_TEST.md](docs/SMOKE_TEST.md) is the first real run.
+**Status.** The calls to Clothsy are written against its published docs and tested with scripted answers. The
+demo pictures are stand-ins until its try-on API, down for every team since December, is back
+([the organizers' note](https://hackthefashion-global-26.devpost.com/updates/48457-important-update-hackthefashion-global-26-api-services-hackathon-extension)).
+Then a key and two consenting adults are all it takes: [docs/SMOKE_TEST.md](docs/SMOKE_TEST.md) is that first run.
 
 ## Try it in three minutes
 
 Open [the practice closet](https://advaycode.github.io/SameTag/), or [start it here](#run-it) and open
 http://localhost:3000/practice. Its coats are our own, sewn in 3D, and the two people who wear them
 [do not exist](art/people/README.md): AI made them. It needs no code, no photo and no key, every visitor
-gets a private copy, and every page of it says that it is practice. You can be everybody:
+gets a private copy, and every page of it says that it is practice. The first screen says the whole swap in
+four steps, and the menu is the same on every page: Coats, Kids' coats, How it works, Volunteers. You can be
+everybody:
 
-1. **The rail.** Push the coats along: finger, mouse, wheel or arrow keys. The coat you pushed is on the
+1. **Coats.** Press "See the coats". Push the coats along: finger, mouse, wheel or arrow keys. The coat you pushed is on the
    volunteer once it has passed. Tap the volunteer and the tag is out of the way for four seconds.
 2. **See it on me.** Press it on any coat. Somebody AI-made stands in for you and nothing is sent. The steps
    and the queue are those of a real picture, the seconds are not. Then press "How was this picture made?"
    under its name, only "How?" on a phone: the tag turns over and lists the calls that a live picture takes.
-3. **The tag.** On number 27 press "Costs a smaller coat. Or nothing.", then "I have a small coat".
-   Type a sleeve of 65 cm: the page holds it against the tag, and the number never leaves the device.
-   Press "Keep this one for me" and the tag tears. Then press "Open your half".
+   Picking a photo of your own, and the page that asks before anything is sent, are only in the version you
+   start yourself: open http://localhost:3000 there.
+3. **The tag.** On number 27 press "Take it", then "I'll take it": the coat is yours, and the tag tears. Only
+   now does the page ask for a small one. Press "Measure a small coat" and type a sleeve of 65 cm: the page
+   holds it against the tag, and the number never leaves the device. Then press "Done" and "Open your half".
 4. **The counter.** Now be the volunteer. On your half, "Open the practice counter" opens it in a new tab,
    with number 27 filled in. Pick the yellow puffer coat. "Was this coat already on its way to a charity?"
    keeps the count honest: only a "No" is a coat that the tag brought in. Press "Take it in". It fits a size
    somebody asked for, so two paper tags have to ask for another one now, and the counter says which. Press
    "They are here now", then "It fits".
 5. **The other half.** Look at your half again: "The other half went home. It fit."
-6. **For a child.** Go back to the coats and press "For a child". The way there goes through the hole
-   in the tag, and through the coats on the rail. Tape a coat that fits the child now and type a sleeve and
+6. **Kids' coats.** Go back to the coats and press "Kids' coats" in the menu. The way there goes through the
+   hole in the tag, and through the coats on the rail. Measure a jacket that fits the child now and type a sleeve and
    a width, such as 58 and 44: the yarn at each cuff shows how much of the arm a coat would leave bare. With
    80 and 60 nothing fits, and the page asks whether the closet should look for one.
-7. **A whole rail.** "Be the volunteer", at the top of the rail, leads to the same counter. "Dress all 7
-   once more", under "Dress the rail", shows the queue at work. Then press "Check the pictures" and answer
-   "True" or "Not true" for each: until somebody has, the rail shows the volunteer without that coat.
+7. **A whole rail.** "Volunteers", in the menu, leads to the same counter. "Make all 7 once more", under
+   "Make the pictures", shows the queue at work. Then press "Check the pictures" and answer
+   "It matches" or "It doesn't" for each: until somebody has, the rail shows the volunteer without that coat.
 
-| See it on me | For a child | True or not true |
-| --- | --- | --- |
-| ![Somebody AI-made in a charcoal coat, on a green wall](docs/screens/on-me.jpg) | ![Three children's coats that fit a sleeve of 58 cm, with mittens at the cuffs](docs/screens/for-a-child.jpg) | ![The volunteer in seven coats, each picture marked true](docs/screens/check.jpg) |
+| Pick a coat | See it on me |
+| --- | --- |
+| ![The volunteer, an AI-made person, in a camel overcoat between other coats on the rail](docs/screens/rail.jpg) | ![Somebody else AI-made in the same camel overcoat, on a green wall](docs/screens/on-me.jpg) |
+
+| Kids' coats | Does it match? |
+| --- | --- |
+| ![Three small coats that fit a sleeve of 58 cm, with mittens at the cuffs](docs/screens/for-a-child.jpg) | ![An olive parka that came out purple, and two buttons: It matches, It doesn't](docs/screens/check.jpg) |
 
 ## Run it
 
@@ -70,8 +79,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. With nothing configured it runs as a simulation, labelled on screen.
-Nothing is sent to Clothsy and no credit can be spent.
+Open http://localhost:3000. With nothing configured it runs as a simulation, labeled on screen, and no credit
+can be spent.
 
 | Command | What it does |
 | --- | --- |
@@ -100,11 +109,11 @@ on a real phone: that is the first page of [docs/SMOKE_TEST.md](docs/SMOKE_TEST.
    One button removes their photo and every picture of them.
 4. **Hang a coat:** a photo of it on a plain floor from straight above, and three lengths. The app
    cuts it out and hangs it to scale.
-5. **Dress the rail:** one try-on per coat. The first goes alone, so a photo the AI cannot use
+5. **Make the pictures:** one try-on per coat. The first goes alone, so a photo the AI cannot use
    costs one try and not twelve.
-6. **Check the pictures** against the real coats: colour, length, collar, pockets, fastening. If one of
-   them is wrong, the picture is "Not true". Nobody but volunteers sees a picture before somebody has said
-   that it is true.
+6. **Check the pictures** against the real coats: color, length, collar, pockets, fastening. If one of
+   them is wrong, the picture doesn't match. Nobody but volunteers sees a picture before somebody has said
+   that it matches.
 7. **We didn't have it:** a size somebody asked for. It goes on the next free tag, and the counter says
    what to write on the paper one.
 
@@ -166,7 +175,7 @@ disk. A serverless host, or two instances, will not work as it is.
   When judging opens, set it to 0, and `SAMETAG_GLOBAL_GENERATION_CAP` to at least the credits that are
   left. Its default of 40 counts every try-on since the server started, the rail's coats included.
 - Give judges the access code privately, in Devpost's testing notes. Everybody can use `/practice`
-  and see the real rail without it. Keep it working through **29 January 2027**: judging ends that day.
+  and see the real rail without it. Keep it working through **January 29, 2027**: judging ends that day.
 
 The version with a server has not been put online yet.
 
@@ -183,8 +192,8 @@ Pages `npm run site:publish` does that: it puts the files on the branch `gh-page
 
 ## Tests
 
-`npm run test` runs 637 unit and integration tests, and `npm run test:e2e` runs 274 browser tests
-on two screen sizes. `npm run test:site` takes 160 of them and of its own to the copy without a server. The
+`npm run test` runs 700 unit and integration tests, and `npm run test:e2e` runs 319 browser tests
+on two screen sizes. `npm run test:site` takes 188 of them and of its own to the copy without a server. The
 provider is scripted or simulated in all of them: no test can reach Clothsy or spend a credit. Three things
 they hold on to:
 
@@ -196,7 +205,7 @@ they hold on to:
 
 ```
 src/lib/closet/        which coat reaches which child: pure rules over tape lengths
-src/lib/measure/       lengths as whole micrometres, so cm and inches never drift
+src/lib/measure/       lengths as whole micrometers, so cm and inches never drift
 src/lib/tag/           the tag as one drawing: the paper one and the one on screen
 src/lib/client/        what the browser does: the photo, the consent, one try-on at a time
 src/lib/server/
@@ -206,9 +215,11 @@ src/lib/server/
   handlers/            one file per side of the counter
 src/components/home/   the rail: WebGL cloth, hangers and a tag on yarn, over ordinary HTML
 src/components/passage/ from the rail to the kids' coats, through the hole in the tag
-src/components/        small/ (for a child), counter/ (volunteers), half/ (a tag's private page)
+src/components/ui/     the menu, the four steps, and the rest that every page has
+src/components/        small/ (kids' coats), counter/ (volunteers), half/ (a tag's private page)
 art/                   how the practice coats were sewn and rendered in Blender, and who wears them
 site/                  the copy without a server: its pages, and stand-ins for what only a server has
+film/                  the demo film: its words, its scenes and its sound (film/NOTES.md says how it is made)
 ```
 
 Without WebGL the coats still hang there, flat. With reduced motion nothing swings, and every link just
@@ -226,7 +237,7 @@ opens its page.
 
 ## Whose work
 
-All code, drawings, renders and texts were made for this hackathon, starting 21 December 2026. See
+All code, drawings, renders and texts were made for this hackathon, starting December 21, 2026. See
 [docs/LICENSES.md](docs/LICENSES.md) for the packages, the font, the two AI-made people and the note on AI
 assistance.
 
