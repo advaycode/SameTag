@@ -1,0 +1,137 @@
+{
+  "voice": "af_heart",
+  "lines": [
+    {
+      "id": "hall1",
+      "text": "Let's say there's a yellow coat in your closet, and your kid has outgrown it."
+    },
+    {
+      "id": "hall2",
+      "text": "Across town, there's a girl it would fit. She doesn't have a winter coat."
+    },
+    {
+      "id": "sizes1",
+      "text": "Coat drives give winter coats away for free."
+    },
+    {
+      "id": "sizes2",
+      "text": "Early in November, a coat drive in Kansas had plenty for grown-ups, but not enough for kids."
+    },
+    {
+      "id": "sizes3",
+      "text": "So how does your yellow coat get to that girl?"
+    },
+    {
+      "id": "hole1",
+      "text": "With this tag."
+    },
+    {
+      "id": "hole2",
+      "text": "It hangs on a big coat at your local coat drive. You need a coat yourself, and this one is free."
+    },
+    {
+      "id": "hole3",
+      "text": "But its tag asks you to bring a small one, if you have one, in a size that's missing."
+    },
+    {
+      "id": "how1",
+      "text": "The tag is part of a website we built for coat drives."
+    },
+    {
+      "id": "how2",
+      "text": "It's called {SameTag|Same Tag}, and it has four steps."
+    },
+    {
+      "id": "rail1",
+      "text": "Step one: pick a coat."
+    },
+    {
+      "id": "rail2",
+      "text": "This only works if people want the big coats, so you see them on a volunteer, not a hanger."
+    },
+    {
+      "id": "photos1",
+      "text": "One volunteer has one photo taken."
+    },
+    {
+      "id": "photos2",
+      "text": "The website sends it to {Clothsy|Clothesy}, an AI try-on service, and asks for a picture of her in each coat."
+    },
+    {
+      "id": "check1",
+      "text": "AI makes mistakes. So a volunteer checks every picture against the real coat. If an olive coat comes out purple, it's out."
+    },
+    {
+      "id": "you1",
+      "text": "Step two: see it on you."
+    },
+    {
+      "id": "you2",
+      "text": "You add a photo of yourself."
+    },
+    {
+      "id": "you3",
+      "text": "The website tells you what {Clothsy|Clothesy} does with your photo."
+    },
+    {
+      "id": "you4",
+      "text": "You can say no, and still get the coat."
+    },
+    {
+      "id": "you5",
+      "text": "Say yes, and it asks {Clothsy|Clothesy} for a picture of you in this coat."
+    },
+    {
+      "id": "you6",
+      "text": "And there you are, in the coat you picked."
+    },
+    {
+      "id": "tear1",
+      "text": "Step three: take it. The coat is yours to keep."
+    },
+    {
+      "id": "tear2",
+      "text": "The tag tears in half, and you keep one half on your phone."
+    },
+    {
+      "id": "tear3",
+      "text": "The other half waits at the coat drive, with your coat."
+    },
+    {
+      "id": "door1",
+      "text": "Step four: when you pick it up, bring a small one. And you have one: the yellow coat."
+    },
+    {
+      "id": "door2",
+      "text": "A volunteer ties the other half of the tag to it."
+    },
+    {
+      "id": "filled1",
+      "text": "Now your coat drive has one in that girl's size."
+    },
+    {
+      "id": "kids1",
+      "text": "Her mom finds it on the same website."
+    },
+    {
+      "id": "kids2",
+      "text": "She types in two numbers from a tape measure, and no name or photo of her kid."
+    },
+    {
+      "id": "kids3",
+      "text": "The yellow coat fits, with room to grow."
+    },
+    {
+      "id": "fit1",
+      "text": "When the girl takes it home, the half on your phone tells you: it fit."
+    },
+    {
+      "id": "end1",
+      "text": "You have a warm coat, and so does she."
+    },
+    {
+      "id": "end2",
+      "text": "Each of you has half of the same tag. That's why it's called {SameTag|Same Tag}."
+    }
+  ]
+}

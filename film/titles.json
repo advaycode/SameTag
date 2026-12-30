@@ -1,0 +1,50 @@
+{
+  "small": {
+    "girl": {
+      "text": "Across town, a girl it would fit has no winter coat.",
+      "x": 96,
+      "bottom": 88,
+      "size": 60,
+      "light": true
+    },
+    "plenty": {
+      "text": "Plenty for grown-ups, not enough for kids.",
+      "x": 96,
+      "bottom": 136,
+      "size": 60,
+      "light": true
+    },
+    "sizes": {
+      "text": "Reported from Hutchinson, Kansas, November 4, 2026.",
+      "x": 98,
+      "bottom": 84,
+      "light": true
+    },
+    "clothsy": {
+      "text": "Clothsy",
+      "x": 742,
+      "top": 392,
+      "size": 208,
+      "name": true
+    },
+    "clothsy-what": {
+      "text": "The AI try-on service",
+      "x": 754,
+      "top": 610,
+      "size": 62
+    }
+  },
+  "card": {
+    "x": 872,
+    "y": 236,
+    "w": 1000,
+    "name": "SameTag",
+    "at": "advaycode.github.io/SameTag",
+    "do": "Found a small coat?\nA coat drive near you may need it.",
+    "what": [
+      "Simulated try-ons: AI-made people, our own 3D coats.",
+      "Built for the Clothsy try-on API.",
+      "Computer-made voice."
+    ]
+  }
+}
