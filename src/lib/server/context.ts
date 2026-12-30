@@ -1,6 +1,7 @@
 import "server-only";
 
 import { PracticeClosets, openCloset, type Closet, type OwnShelf } from "./closet/closet";
+import { practiceLook } from "./closet/practice";
 import { readConfig, type ServerConfig } from "./config";
 import { ClothsyProvider } from "./providers/clothsy";
 import { SimulationProvider } from "./providers/simulation";
@@ -48,12 +49,16 @@ export function createAppContext(overrides: ContextOverrides = {}): AppContext {
   const log: AppContext["log"] = overrides.log ?? ((event, data) => console.warn(`[sametag] ${event}`, data ?? {}));
   for (const name of config.unreadable) log("setting-not-a-whole-number", { name });
   let provider: TryOnProvider | null = null;
+  /** Whose photo it is: the volunteer's, or a visitor's. The closet knows, once it is open. */
+  let volunteer: () => string | undefined = () => undefined;
   if (overrides.provider !== undefined) provider = overrides.provider;
-  else if (config.mode === "simulation") provider = new SimulationProvider({ now, delayMs: config.simulationDelayMs, spread: 0.45 });
+  // It answers with the same AI-made people as in the practice closet, each in the coat that was asked for.
+  else if (config.mode === "simulation") provider = new SimulationProvider({ now, delayMs: config.simulationDelayMs, spread: 0.45, look: (title, person) => practiceLook(title, person === volunteer()) });
   else if (config.apiKey) provider = new ClothsyProvider({ apiKey: config.apiKey, resultHosts: config.resultHosts });
 
   const env = { config, now, log, deskTimers: overrides.deskTimers };
   const closet = openCloset({ ...env, provider });
+  volunteer = () => closet.store.model?.photo.sha;
   const practice = new PracticeClosets(env, undefined, overrides.shelf);
   const sessions = new SessionStore({
     now,

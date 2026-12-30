@@ -68,8 +68,8 @@ test("two tabs are the same closet", async ({ page, context }) => {
   await expect(page.getByRole("slider", { name: "Coats on the rail" })).not.toHaveAttribute("aria-valuetext", /Navy peacoat/);
   // And the other way round.
   await slideTo(page, "Camel wool overcoat");
-  await page.getByRole("button", { name: "Costs a smaller coat. Or nothing." }).click();
-  await page.getByRole("button", { name: "I’ll just take it" }).click();
+  await page.getByRole("button", { name: "Take it", exact: true }).click();
+  await page.getByRole("button", { name: "I’ll take it" }).click();
   await expect(page.getByRole("link", { name: "Open your half" })).toBeVisible();
   await other.goto("/practice/counter#over/27");
   await expect(other.getByRole("button", { name: "They are taking it" })).toBeVisible();
@@ -78,7 +78,7 @@ test("two tabs are the same closet", async ({ page, context }) => {
 test("a rail that is being dressed goes on when its page is closed, in the next one", async ({ page, context }) => {
   test.setTimeout(120_000);
   await page.goto("/practice/counter#dress");
-  await page.getByRole("button", { name: /^Dress all \d+ once more$/ }).click();
+  await page.getByRole("button", { name: /^Make all \d+ once more$/ }).click();
   await expect(page.getByRole("heading", { name: /^\d+ being made, \d+ waiting$/ })).toBeVisible();
   const next = await context.newPage();
   await next.goto("/practice/counter#dress");
@@ -92,7 +92,7 @@ test("whoever stands in for them comes and goes, and nothing of it is sent", asy
   await page.goto("/practice");
   watch(page, others);
   await page.getByRole("button", { name: "See it on me" }).click();
-  await expect(page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture/).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Practice: an AI-made stand-in for you.").first()).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Remove my picture" }).click();
   await expect(page.getByText(/^Practice: AI person, 3D coat/)).toBeVisible();
   expect(others).toEqual([]);

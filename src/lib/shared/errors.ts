@@ -99,7 +99,7 @@ const TEMPLATES = {
   NO_MODEL: ["There is no volunteer yet", "Add their photo first.", "none"],
   RELEASE_OLD: ["Clothsy's terms have changed", "The volunteer has to read the new ones and sign again. Nothing was sent.", "none"],
   NOTHING_TO_DRESS: ["Every coat has its picture", "Hang a new one first.", "none"],
-  RUN_BUSY: ["The rail is being dressed already", "Wait until it is done.", "none"],
+  RUN_BUSY: ["The pictures are being made already", "Wait until it is done.", "none"],
   ALREADY_DONE: ["Somebody was quicker", "This is how it is now.", "none"],
   CODE_UNKNOWN: ["No coat is kept under that code", "Check it with the family: three letters and three digits.", "none"],
 } as const satisfies Record<string, Template>;

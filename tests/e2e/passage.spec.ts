@@ -1,9 +1,9 @@
 import { CALM, atTheRail, expect, test, type Page } from "./help";
 
-/** "For a child" goes through the hole in the tag. Whatever happens on the way, it gets there. */
+/** "Kids’ coats" goes through the hole in the tag. Whatever happens on the way, it gets there. */
 
 const canvas = (page: Page) => page.locator("body > canvas");
-const child = (page: Page) => page.getByRole("link", { name: "For a child" });
+const child = (page: Page) => page.getByRole("link", { name: "Kids’ coats" });
 const heading = (page: Page) => page.getByRole("heading", { name: "Kids’ coats are free, always." });
 
 test("the way to the children’s coats leads through the hole, and leaves nothing behind", async ({ page }) => {

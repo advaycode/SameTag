@@ -1,4 +1,4 @@
-import { CALM, atTheRail, expect, flick, handOn, inFront, seenBefore, slideTo, test } from "./help";
+import { CALM, atTheRail, expect, flick, handOn, inFront, slideTo, test } from "./help";
 
 /** The practice closet: open to everybody, nothing in it is real, and it says so. */
 
@@ -9,13 +9,22 @@ test.describe("what happens", () => {
     await atTheRail(page, "/practice");
     await expect(page.getByText("Practice: AI person, 3D coat")).toBeVisible();
     await slideTo(page, "Camel wool overcoat");
-    await page.getByRole("button", { name: "Costs a smaller coat. Or nothing." }).click();
-    await page.getByRole("button", { name: "I have a small coat" }).click();
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
+    // The coat first. Nobody asks for anything before it is theirs.
+    const asks = page.getByRole("heading", { name: "Can you bring a small one?" });
+    await expect(page.getByRole("heading", { name: "Take it. It’s free." })).toBeVisible();
+    await expect(asks).toHaveCount(0);
+    await page.getByRole("button", { name: "I’ll take it" }).click();
+    const yours = page.getByRole("heading", { name: /^Kept for you until/ });
+    await expect(yours).toBeVisible();
+    await expect(asks).toBeVisible();
+    await page.getByRole("button", { name: "Measure a small coat" }).click();
     await page.getByLabel(/^Sleeve/).fill("65");
+    await expect(page.getByText("That is the size this tag asks for. Bring it with you.")).toBeVisible();
     await expect(page.getByText("The number stays on this device.")).toBeHidden();
     await shoot("practice-measure");
-    await page.getByRole("button", { name: "Keep this one for me" }).click();
-    await expect(page.getByRole("heading", { name: /^Yours until/ })).toBeVisible();
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect(yours).toBeVisible();
     await page.getByRole("link", { name: "Open your half" }).click();
     await expect(page).toHaveURL(/\/practice\/t\//);
 
@@ -45,7 +54,7 @@ test.describe("what happens", () => {
     await expect(news).toHaveText("The other half went home. It fit.", { timeout: 20_000 });
     await expect(page.getByText("Practice: nothing here is real.")).toBeVisible();
     // The paper in their hand still says what it said when it was torn.
-    await expect(page.getByRole("img", { name: "Your half of tag number 27. This coat costs a smaller one. Sleeve 62 to 68 cm. Or nothing. Just take it." })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Your half of tag number 27. This coat is free. Bring a small one if you have one: sleeve 62 to 68 cm." })).toBeVisible();
     await shoot("practice-home");
   });
 
@@ -55,7 +64,7 @@ test.describe("what happens", () => {
     await how.click();
     const turn = page.getByRole("button", { name: "Turn the tag round again" });
     await expect(turn).toBeVisible();
-    await expect(page.getByText("An AI-made person in our own 3D coat. On the real rail Clothsy’s AI makes the picture, with these calls:")).toBeVisible();
+    await expect(page.getByText("Practice: an AI-made person, our own 3D coat. A live picture takes these calls to Clothsy:")).toBeVisible();
     await expect(page.getByText("POST /images")).toHaveCount(2);
     await expect(page.getByText("POST /tryons")).toBeVisible();
     await expect(page.getByText("GET /tryons/{id}")).toBeVisible();
@@ -64,8 +73,8 @@ test.describe("what happens", () => {
     await shoot("practice-how");
     await page.getByRole("button", { name: "Back to the rail" }).click();
     await expect(how).toBeFocused();
-    // Picked up for what it costs, it has its front towards them again.
-    await page.getByRole("button", { name: "Costs a smaller coat. Or nothing." }).click();
+    // Picked up to take the coat, it has its front towards them again.
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
     await expect(page.getByRole("button", { name: "Back to the rail" })).toBeVisible();
     await expect(turn).toHaveCount(0);
   });
@@ -99,7 +108,7 @@ test.describe("what happens", () => {
       await route.continue();
     });
     await page.goto("/practice/counter#dress");
-    const again = page.getByRole("button", { name: /^Dress all \d+ once more$/ });
+    const again = page.getByRole("button", { name: /^Make all \d+ once more$/ });
     await expect(again).toBeVisible();
     const allThere = () => [...document.querySelectorAll<HTMLImageElement>("ol li img:first-child")].every((one) => one.complete && one.naturalWidth > 0);
     await expect.poll(() => page.evaluate(allThere)).toBe(true);
@@ -123,7 +132,7 @@ test.describe("what happens", () => {
     const seen = await page.evaluate(() => (window as unknown as { seen: { looks: number; empty: number } }).seen);
     expect(seen.looks).toBeGreaterThan(50);
     expect(seen.empty).toBe(0);
-    await expect(page.getByText("Clothsy made none of these.")).toBeVisible();
+    await expect(page.getByText("Practice closet: an AI-made person in our own 3D coats.")).toBeVisible();
     // The whole never took less than any of its parts.
     const inSeconds = (words: string) => Number(words.replace(/\ss$/, ""));
     const whole = inSeconds((await page.locator("time").textContent())!);
@@ -145,12 +154,12 @@ test.describe("what happens", () => {
       await expect(page.getByText(`${done} of ${parts.length}`, { exact: true })).toBeVisible();
       if ((await page.getByRole("heading", { level: 1 }).textContent())!.startsWith("29")) {
         await shoot("practice-wrong", { whole: true });
-        await page.getByRole("button", { name: "Not true" }).click();
-        await page.getByRole("button", { name: "The colour" }).click();
-      } else await page.getByRole("button", { name: "True", exact: true }).click();
+        await page.getByRole("button", { name: "It doesn’t" }).click();
+        await page.getByRole("button", { name: "The color" }).click();
+      } else await page.getByRole("button", { name: "It matches" }).click();
     }
-    await expect(page.getByRole("heading", { name: `${parts.length - 1} of ${parts.length} are true` })).toBeVisible();
-    await expect(page.getByText("Not true: the colour. That one was wrong on purpose.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${parts.length - 1} of ${parts.length} match` })).toBeVisible();
+    await expect(page.getByText("No match: the color. That one was wrong on purpose.")).toBeVisible();
     await shoot("practice-checked", { whole: true });
     await front.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect(front.getByText("Practice: AI person, 3D coat")).toBeVisible();
@@ -178,20 +187,24 @@ test.describe("what happens", () => {
   });
 });
 
-test.describe("how it moves", () => {
+test.describe("how it begins", () => {
+  test.use({ firstVisit: true });
+
   test("the page opens inside the tag once, and any key skips that", async ({ page }) => {
     await page.goto("/practice");
     await expect(page.locator("main[data-opening]")).toBeVisible();
     await page.keyboard.press("Space");
     await expect(page.locator("main[data-open]")).toBeVisible();
-    await expect(inFront(page)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Take a coat. Bring a small one." })).toBeVisible();
     await page.reload();
     await expect(page.locator("main[data-open]")).toBeVisible();
     await expect(page.locator("main[data-opening]")).toHaveCount(0);
   });
+});
+
+test.describe("how it moves", () => {
 
   test("a coat pushed along the rail is on the person once it has passed", async ({ page }) => {
-    await seenBefore(page);
     await atTheRail(page, "/practice");
     const before = (await inFront(page).textContent())!;
     await flick(page, await handOn(page), 1);
@@ -201,7 +214,6 @@ test.describe("how it moves", () => {
   });
 
   test("a short pull lets go again", async ({ page }) => {
-    await seenBefore(page);
     await atTheRail(page, "/practice");
     const before = (await inFront(page).textContent())!;
     const { width, height } = page.viewportSize()!;

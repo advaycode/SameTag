@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { askLine, day, listOf, placeLine, sizeLine } from "@/lib/closet/words";
+import { day, listOf, paperLine, placeLine, sizeLine } from "@/lib/closet/words";
 import { linkToHalf, pageAt } from "@/lib/client/address";
 import { onward } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
@@ -320,7 +320,7 @@ export const HandIn: Task = ({ counter, param }) => {
           onChange={setAlready}
         />
         {/* A family may read that it is here as soon as it is taken in. */}
-        <p className={ui.text}>First look: the zip works, there is no cord in the hood or the neck, the name label is cut out.</p>
+        <p className={ui.text}>First look: the zipper works, there is no cord in the hood or the neck, the name label is cut out.</p>
         <Trouble error={error} />
         <button className={ui.go} disabled={busy || photo.busy}>
           Take it in
@@ -508,7 +508,7 @@ export const Missing: Task = ({ counter: { api, state, send, busy, error } }) =>
   const [sleeve, width] = [useLength("sleeveReach"), useLength("flatWidth")];
   const [done, setDone] = useState<(Kind<"missing"> & { show: boolean }) | null>(null);
   const unit = useUnit();
-  const title = <Title>We didn’t have it</Title>;
+  const title = <Title>We didn’t have their size</Title>;
 
   if (done) {
     const link = `${window.location.origin}${pageAt(`${api.where === "practice" ? "/practice" : ""}/small`)}#k=${done.key}`;
@@ -528,7 +528,7 @@ export const Missing: Task = ({ counter: { api, state, send, busy, error } }) =>
             We can’t reach them, so without it they have to ask.
           </TheirPage>
           {done.show && !here ? (
-            <p className={ui.text}>{asks?.ask ? `Write this on the paper ${nos.length === 1 ? "tag" : "tags"} of ${nos.join(", ")}: This coat costs a smaller one. ${askLine(asks.ask, unit)}` : "Every tag is asking for another size right now. A coat you hang later will ask for this one."}</p>
+            <p className={ui.text}>{asks?.ask ? `Write this on the paper ${nos.length === 1 ? "tag" : "tags"} of ${nos.join(", ")}: ${paperLine(asks.ask, unit)}` : "Every tag is asking for another size right now. A coat you hang later will ask for this one."}</p>
           ) : null}
           {here ? (
             <Pair label="Do they try it on?">

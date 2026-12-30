@@ -139,6 +139,24 @@ describe.each([
     expect(farthest).toBeLessThan(40 * DEGREE);
   });
 
+  it("ties the tag to bare wood, and it never slips off", () => {
+    for (const act of [(m: RackModel) => m.push(1), (m: RackModel) => m.push(-1), (m: RackModel) => m.goTo(6), (m: RackModel) => m.goTo(1)]) {
+      const { model } = run(L, rail(7), 4);
+      act(model);
+      for (let t = 0; t < 4; t += STEP) {
+        model.step(STEP);
+        const { fly, tag } = model;
+        const holder = model.holder!;
+        const at = model.notch(holder);
+        // Behind the coat that goes by it changes hangers.
+        if (fly && Math.abs(fly.xs - at.x) < 17 * L.S) continue;
+        expect(holder.cloth).toBe(false);
+        expect(Math.hypot(at.x - tag.p0.x, at.y - tag.p0.y)).toBeLessThan(0.5 * L.S);
+      }
+      expect(model.holder).toBe(model.hang[model.k]);
+    }
+  });
+
   it("keeps the bare hanger beside their face, not across it", () => {
     for (const act of [(m: RackModel) => m.push(1), (m: RackModel) => m.push(-1), (m: RackModel) => m.goTo(6), (m: RackModel) => m.goTo(1)]) {
       const { model } = run(L, rail(7), 4);
@@ -332,6 +350,18 @@ describe.each([
     expect(shown[0]!.open).toBeGreaterThan(0.97);
     expect(model).toMatchObject({ k: 2, worn: true, picture: "/c2" });
     expect(model.hang[2]!.cloth).toBe(false);
+  });
+
+  it.each([["a wide screen", DESKTOP, 1.2], ["a phone", PHONE, 0.3]] as const)("leaves its bare hanger beside their face on %s", (_, L, room) => {
+    const { model } = run(L, waiting(), 2);
+    model.update(rail(4), 2);
+    let nearest = Infinity;
+    for (let t = 0; t < 14 && !model.asleep; t += STEP) {
+      model.step(STEP);
+      if (model.worn && !model.hang[2]!.cloth) nearest = Math.min(nearest, model.notch(model.hang[2]!).x);
+    }
+    // In centimetres, and the end of its near arm: on a phone there is half a centimetre between that and their ear.
+    expect((model.notch(model.hang[2]!).x - nearest) / L.S).toBeLessThan(room);
   });
 
   it("has the yarn of its tag lead to its hook on a phone, and bends it over there without a jump", () => {
@@ -577,6 +607,25 @@ describe("how it moves", () => {
     expect(quick.model.zoom).toBe(0);
     expect(quick.model.skip()).toBe(false);
   });
+
+  it("ends with the tag held close where that is what there is to read, a third of the way in", () => {
+    const slow = run();
+    slow.model.open(1);
+    expect(slow.model.zoom).toBe(2);
+    slow.go(8);
+    expect(slow.model.zoom).toBe(1);
+    expect(slow.model.opening).toBe(false);
+    slow.model.look(0, 0.3);
+    slow.go(2);
+    expect(slow.model.zoom).toBe(0);
+
+    const quick = run();
+    quick.model.open(1);
+    quick.go(0.3);
+    expect(quick.model.skip()).toBe(true);
+    quick.go(0.4);
+    expect(quick.model.zoom).toBe(1);
+  });
 });
 
 describe("where things are", () => {
@@ -607,16 +656,40 @@ describe("where things are", () => {
     }
   });
 
-  it("the picture leaves room for both buttons on a phone with its bars out, and is as big as ever on a tall one", () => {
+  it("the picture leaves room for both buttons and two lines about it on a phone with its bars out, and is as big as ever on a tall one", () => {
     const wordsFrom = ({ picture }: ReturnType<typeof layout>) => picture.y + picture.h * 0.89;
-    for (const [W, H] of [[390, 664], [375, 635], [412, 720], [360, 640]] as const) expect(H - wordsFrom(layout(W, H, 0.75))).toBeGreaterThanOrEqual(315);
-    expect(PHONE.picture.h).toBeCloseTo(844 * 0.61, 5);
+    for (const [W, H] of [[390, 664], [375, 635], [412, 720], [360, 640]] as const) expect(H - wordsFrom(layout(W, H, 0.75))).toBeGreaterThanOrEqual(339);
+    expect(layout(412, 915, 0.75).picture.h).toBeCloseTo(915 * 0.61, 5);
     // The tag gets smaller with it, and what is behind the hole in it is still the coat.
     const low = layout(390, 664, 0.75);
     expect((low.k * 180) / low.picture.w).toBeLessThan(((PHONE.k * 180) / PHONE.picture.w) * 1.1);
     expect((low.tagX - low.personX) / low.picture.h).toBeCloseTo((PHONE.tagX - PHONE.personX) / PHONE.picture.h, 2);
     // Larger letters take more of the screen, and the picture gives it to them.
-    expect(844 - wordsFrom(layout(390, 844, 0.75, { rem: 24 }))).toBeGreaterThanOrEqual(19.75 * 24 - 0.1);
+    expect(844 - wordsFrom(layout(390, 844, 0.75, { rem: 24 }))).toBeGreaterThanOrEqual(21.25 * 24 - 0.1);
+  });
+
+  it("begins below the menu, and what is held close stays clear of it", () => {
+    for (const [W, H] of [[1440, 900], [1280, 720], [1024, 768]] as const) {
+      const [bare, below] = [layout(W, H, 0.75), layout(W, H, 0.75, { bar: 60 })];
+      expect(below.railY).toBeGreaterThan(60 + 2 * below.S);
+      expect(below.picture.y).toBeGreaterThan(below.railY);
+      expect(below.picture.y + below.picture.h).toBeGreaterThanOrEqual(H);
+      expect(below.S).toBeLessThan(bare.S);
+      expect(below.tagAt.y - 130 * below.mm).toBeGreaterThan(60);
+      expect(below.tagAt.y + 130 * below.mm).toBeLessThan(H);
+    }
+  });
+
+  it("the tag in the hand leaves room for the question and both answers on a low phone, and is no smaller than it has to be", () => {
+    // 60 of them belong to the menu, which is at the bottom there.
+    for (const [W, H] of [[390, 664], [360, 640], [375, 667]] as const) {
+      const L = layout(W, H - 60, 0.75);
+      expect(H - 60 - (L.tagAt.y + 130 * L.mm)).toBeGreaterThan(275);
+      expect(L.mm * 180).toBeGreaterThan(W * 0.44);
+    }
+    expect(layout(390, 844 - 60, 0.75).mm).toBeCloseTo(784 * 0.002, 5);
+    // Whoever reads large letters can scroll. The tag does not shrink to a stamp.
+    expect(layout(390, 784, 0.75, { rem: 32 }).mm * 180).toBeGreaterThan(180);
   });
 
   it("in a small window the coats on the left make room for the words beside the picture", () => {

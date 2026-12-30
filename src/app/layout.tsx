@@ -9,7 +9,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "SameTag", template: "%s, SameTag" },
-  description: "This coat costs a smaller one. Or nothing. Just take it. A coat swap for free clothing closets.",
+  description: "Take a free coat. Bring a small one for a kid, if you have one. A coat swap for free clothing closets.",
   robots: { index: false, follow: false },
 };
 

@@ -37,6 +37,12 @@ docs/film-read-through.mp4
 # a film of the practice closet on a screen. No real person, coat or AI picture is in it
 docs/app-tour.mp4
 
+# the film: what is on the way to it. film/out/ is left out by out/ above
+film/voice/try/
+film/voice/draft*/
+film/voice/jobs.json
+__pycache__/
+
 # local scratch
 .DS_Store
 Thumbs.db

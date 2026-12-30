@@ -59,7 +59,7 @@ test.describe("at the counter", () => {
     }
     await takeIn.click();
     await expect(page.getByText("It fits someone who asked.")).toBeVisible();
-    await page.getByRole("link", { name: "Counter" }).click();
+    await page.getByRole("link", { name: "Back to the counter" }).click();
     await expect(page.getByText("0 big coats went home. 1 small coat came in, 0 went home with a child.")).toBeVisible();
   });
 
@@ -72,7 +72,7 @@ test.describe("at the counter", () => {
     await expect(page.getByRole("link", { name: "Open their page" })).toHaveAttribute("href", /\/practice\/t\/\w+/);
     await pressesTwice(page, lose, "Wrong coat? Put number 28 back", names(page, "Navy peacoat, number 28, has gone home."));
     await expect(page.getByText("Number 28 is back.")).toBeVisible();
-    await page.getByRole("link", { name: "Counter" }).click();
+    await page.getByRole("link", { name: "Back to the counter" }).click();
     await expect(page.getByText(/ went home\. /)).toHaveCount(0);
   });
 
@@ -187,10 +187,10 @@ test.describe("at the counter", () => {
     await expect(dropped(page)).toHaveCount(0);
   });
 
-  test("the rail is dressed once, and nobody says of a picture they have not looked at that it is true", { tag: "@server" }, async ({ page }) => {
+  test("the rail is dressed once, and nobody says of a picture they have not looked at that it matches", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await at(page, "dress");
-    await pressesTwice(page, lose, (await page.getByRole("button", { name: /^Dress all \d+ once more$/ }).textContent())!, async () => undefined);
+    await pressesTwice(page, lose, (await page.getByRole("button", { name: /^Make all \d+ once more$/ }).textContent())!, async () => undefined);
     // Whoever watches the pictures come goes on watching them, also when nobody answers.
     const stop = page.getByRole("button", { name: "Stop after the ones being made" });
     lose();
@@ -205,9 +205,9 @@ test.describe("at the counter", () => {
     const title = page.getByRole("heading", { level: 1 });
     await expect(title).toHaveText(/^\d\d /);
     const first = (await title.textContent())!;
-    await pressesTwice(page, lose, "True", async () => expect(title).toHaveText(first));
+    await pressesTwice(page, lose, "It matches", async () => expect(title).toHaveText(first));
     await expect(title).not.toHaveText(first);
-    await expect(page.getByRole("button", { name: "True", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "It matches" })).toBeVisible();
     await expect(page.getByText(/^2 of \d$/)).toBeVisible();
   });
 });
@@ -279,16 +279,16 @@ test.describe("for a grown-up", () => {
     const lose = await loses(page);
     await atTheRail(page, "/practice");
     await slideTo(page, "Navy peacoat");
-    const price = page.getByRole("button", { name: /^Costs a smaller coat/ });
-    await price.click();
-    const take = page.getByRole("button", { name: "I’ll just take it" });
+    const offer = page.getByRole("button", { name: "Take it", exact: true });
+    await offer.click();
+    const take = page.getByRole("button", { name: "I’ll take it" });
     /** What the page reads aloud. */
     const news = page.getByRole("status");
     lose();
     await take.click();
-    await expect(page.getByRole("heading", { name: /^Yours until/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Kept for you until/ })).toBeVisible();
     await expect(dropped(page)).toHaveCount(0);
-    await expect(news).toHaveText(/^Number 28 is yours until .+\.$/);
+    await expect(news).toHaveText(/^Number 28 is kept for you until .+\.$/);
     lose();
     await page.getByRole("button", { name: "Change my mind" }).click();
     await expect(take).toBeVisible();
@@ -306,16 +306,16 @@ test.describe("for a grown-up", () => {
     onlyLost(troubles, /status of 404/);
     await page.getByRole("link", { name: "Back to the coats" }).click();
     await expect(inFront(page)).toHaveText("Navy peacoat");
-    await expect(price).toBeVisible();
+    await expect(offer).toBeVisible();
   });
 
   test("a coat that was given back on the page of its half can be taken again, and is really kept", { tag: "@server" }, async ({ page }) => {
     const lose = await loses(page);
     await atTheRail(page, "/practice");
     await slideTo(page, "Navy peacoat");
-    const take = page.getByRole("button", { name: "I’ll just take it" });
-    const yours = page.getByRole("heading", { name: /^Yours until/ });
-    await page.getByRole("button", { name: /^Costs a smaller coat/ }).click();
+    const take = page.getByRole("button", { name: "I’ll take it" });
+    const yours = page.getByRole("heading", { name: /^Kept for you until/ });
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
     lose();
     await take.click();
     await expect(yours).toBeVisible();
@@ -324,7 +324,7 @@ test.describe("for a grown-up", () => {
     await page.getByRole("button", { name: "Change my mind" }).click();
     await expect(page.getByRole("heading", { name: "Back on the rail." })).toBeVisible();
     await page.getByRole("link", { name: "Back to the coats" }).click();
-    await page.getByRole("button", { name: /^Costs a smaller coat/ }).click();
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
     await take.click();
     await expect(yours).toBeVisible();
     const kept = await page.evaluate(async () => ((await (await fetch("/api/practice/rail")).json()) as { yours: unknown[] }).yours.length);
@@ -334,9 +334,9 @@ test.describe("for a grown-up", () => {
   test("going back from their half shows what is theirs at once, also when the line is slow", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page, "/practice");
     await slideTo(page, "Navy peacoat");
-    await page.getByRole("button", { name: /^Costs a smaller coat/ }).click();
-    await page.getByRole("button", { name: "I’ll just take it" }).click();
-    const yours = page.getByRole("heading", { name: /^Yours until/ });
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
+    await page.getByRole("button", { name: "I’ll take it" }).click();
+    const yours = page.getByRole("heading", { name: /^Kept for you until/ });
     await expect(yours).toBeVisible();
     await page.getByRole("link", { name: "Open your half" }).click();
     await expect(page).toHaveURL(/\/practice\/t\//);
@@ -345,14 +345,14 @@ test.describe("for a grown-up", () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/practice\/?#tag$/);
     await expect(yours).toBeVisible();
-    await expect(page.getByRole("button", { name: "I’ll just take it" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "I’ll take it" })).toHaveCount(0);
   });
 
   test("when it did not work either, the button is still there and does it", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page, "/practice");
     await slideTo(page, "Navy peacoat");
-    await page.getByRole("button", { name: /^Costs a smaller coat/ }).click();
-    const take = page.getByRole("button", { name: "I’ll just take it" });
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
+    const take = page.getByRole("button", { name: "I’ll take it" });
     // This time the server has heard nothing at all.
     await page.route("**/api/practice/coats/*/take", (route) => route.abort("connectionreset"), { times: 1 });
     await take.click();
@@ -360,7 +360,7 @@ test.describe("for a grown-up", () => {
     await page.waitForTimeout(400);
     await expect(dropped(page)).toBeVisible();
     await take.click();
-    await expect(page.getByRole("heading", { name: /^Yours until/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Kept for you until/ })).toBeVisible();
     await expect(dropped(page)).toHaveCount(0);
   });
 });

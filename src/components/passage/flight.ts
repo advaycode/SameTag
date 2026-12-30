@@ -91,6 +91,9 @@ export const landing = ({ W, H }: Pick<Way, "W" | "H">): Point => ({ x: W / 2, y
 export const filling = ({ W, H }: Pick<Way, "W" | "H">, { x, y }: Point): number =>
   Math.max(Math.max(x, W - x) / FREE.side, y / FREE.up, (H - y) / FREE.down);
 
+/** How much there still is of the last card and its shadow. Its edges are in the corners of the screen when the way ends. */
+export const remains = (time: number): number => 1 - smooth(0.8, 1, time);
+
 /** Slow at the hole. At the end the page already stands still, and only the last card still goes past. */
 const travel = (t: number) => t * t * (2.35 - 1.35 * t);
 

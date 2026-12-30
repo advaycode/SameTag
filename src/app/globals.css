@@ -21,6 +21,26 @@
   --lift: 0 1px 1px rgb(21 23 26 / 0.16), 0 10px 22px -8px rgb(21 23 26 / 0.42);
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: light;
+
+  /* From the edge of the screen to anything that is written on the wall. */
+  --edge: clamp(1.25rem, 3.4vw, 3rem);
+  /* The menu: a line at the top. On a phone, and wherever else a window is upright, a bar at the bottom. */
+  --bar: 3.75rem;
+  --tabs: 0px;
+}
+
+@media (max-aspect-ratio: 102 / 100), (width < 40rem) {
+  :root {
+    --bar: 0px;
+    --tabs: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* At 400% a window is as low as a letter box. There it is only words. */
+@media (max-aspect-ratio: 102 / 100) and (height < 26rem), (width < 40rem) and (height < 26rem) {
+  :root {
+    --tabs: 2.5rem;
+  }
 }
 
 *,
@@ -34,6 +54,8 @@ html {
   font-size: max(100%, min(1.778svh, 1.111vw));
   -webkit-text-size-adjust: 100%;
   background: var(--wall);
+  /* What the keyboard goes to is not left behind the menu of a phone. */
+  scroll-padding-bottom: var(--tabs);
 }
 
 body {

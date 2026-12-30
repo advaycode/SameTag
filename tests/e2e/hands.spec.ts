@@ -1,4 +1,4 @@
-import { CALM, SOMEBODY, atTheRail, expect, inFront, openTheCounter, seenBefore, slideTo, statement, test, type Locator, type Page } from "./help";
+import { CALM, SOMEBODY, atTheRail, expect, inFront, openTheCounter, slideTo, statement, test, type Locator, type Page } from "./help";
 
 /** Hands as they are: they press everything twice, and a finger is 44 pixels wide. */
 
@@ -27,27 +27,26 @@ test.describe("a double press does once what it says, and nothing else:", () => 
   test("See it on me", async ({ page }) => {
     await atTheRail(page, "/practice");
     await twice(page, page.getByRole("button", { name: "See it on me" }));
-    // On a wide screen "For a child" moves to where that button was.
-    await expect(page.getByText(/From tap to picture [\d.]+\ss/).first()).toBeVisible();
+    // "Take it" moves to where that button was.
+    await expect(page.getByText("Practice: an AI-made stand-in for you.").first()).toBeVisible();
     await expect(page).toHaveURL(/\/practice\/?$/);
     await expect(page.getByRole("button", { name: "Remove my picture" })).toBeVisible();
   });
 
-  test("the price, and then the coat", async ({ page, isMobile }) => {
-    // Held sideways, "I’ll just take it" comes up where the price was.
+  test("Take it, and then the coat", async ({ page, isMobile }) => {
+    // Held sideways, "I’ll take it" comes up where that button was.
     for (const size of isMobile ? [{ width: 390, height: 844 }, { width: 844, height: 390 }] : [{ width: 1440, height: 900 }, { width: 1366, height: 650 }]) {
       await page.setViewportSize(size);
       await atTheRail(page, "/practice");
       const taken = page.waitForRequest((request) => request.url().endsWith("/take"), { timeout: 1500 }).then(() => "taken", () => "not taken");
-      await twice(page, page.getByRole("button", { name: "Costs a smaller coat. Or nothing." }));
+      await twice(page, page.getByRole("button", { name: "Take it", exact: true }));
       const tag = page.locator("[data-for=tag]");
-      await expect(tag.getByRole("button", { name: "I have a small coat" })).toBeVisible();
-      await expect(tag.getByRole("button", { name: "I’ll just take it" })).toBeVisible();
+      await expect(tag.getByRole("button", { name: "I’ll take it" })).toBeVisible();
       expect(await taken, `${size.width}x${size.height}`).toBe("not taken");
     }
 
-    await twice(page, page.getByRole("button", { name: "I’ll just take it" }));
-    const kept = page.getByText(/^Yours until/).first();
+    await twice(page, page.getByRole("button", { name: "I’ll take it" }));
+    const kept = page.getByText(/^Kept for you until/).first();
     await expect(kept).toBeVisible();
     await page.waitForTimeout(700);
     await expect(kept).toBeVisible();
@@ -57,7 +56,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await expect(page).toHaveURL(/\/practice\/t\//);
     await expect(page.getByRole("button", { name: "Change my mind" })).toBeVisible();
     await page.waitForTimeout(700);
-    await expect(page.getByText(/^Yours until/).first()).toBeVisible();
+    await expect(page.getByText(/^Kept for you until/).first()).toBeVisible();
   });
 
   test("Use this one", { tag: "@server" }, async ({ page }) => {
@@ -77,10 +76,10 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     expect(sent).toEqual([]);
   });
 
-  test("For a child, and back", async ({ page }) => {
+  test("Kids’ coats, and back", async ({ page }) => {
     await atTheRail(page, "/practice");
     const coat = await inFront(page).textContent();
-    await twice(page, page.getByRole("link", { name: "For a child" }));
+    await twice(page, page.getByRole("link", { name: "Kids’ coats" }));
     await expect(page).toHaveURL(/\/practice\/small\/?$/);
     await expect(page.getByRole("heading", { name: "Kids’ coats are free, always." })).toBeVisible();
     await page.goBack();
@@ -99,7 +98,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
   test("back from a tag that was opened here", async ({ page }) => {
     await page.goto("/practice/small");
     await atTheRail(page, "/practice");
-    await page.getByRole("button", { name: "Costs a smaller coat. Or nothing." }).click();
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
     await twice(page, page.getByRole("button", { name: "Back to the rail" }), 60);
     await expect(page.locator("main[data-view=rail]")).toBeVisible();
     await page.waitForTimeout(700);
@@ -107,11 +106,11 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await expect(page).toHaveURL(/\/practice\/?$/);
   });
 
-  test("Dress the rail, in the counter’s menu", { tag: "@server" }, async ({ page }) => {
+  test("Make the pictures, in the counter’s menu", { tag: "@server" }, async ({ page }) => {
     const orders: string[] = [];
     page.on("request", (request) => request.method() === "POST" && orders.push(request.postData() ?? ""));
     await page.goto("/practice/counter");
-    await twice(page, page.getByRole("link", { name: "Dress the rail" }));
+    await twice(page, page.getByRole("link", { name: "Make the pictures" }));
     await expect(page).toHaveURL(/#dress$/);
     await page.waitForTimeout(700);
     expect(orders).toEqual([]);
@@ -148,7 +147,9 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     });
 
     await page.goto("/practice/counter#over");
-    await twice(page, page.getByRole("link", { name: "Counter", exact: true }));
+    // The last screen had such a link too, further up or down.
+    await expect(page.getByRole("heading", { name: "Someone is taking a coat" })).toBeVisible();
+    await twice(page, page.getByRole("link", { name: "Back to the counter" }));
     await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
     await page.waitForTimeout(700);
     await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
@@ -173,7 +174,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await page.goto("/practice/small");
     await twice(page, page.getByRole("button", { name: "Use inches" }));
     await page.waitForTimeout(700);
-    await expect(page.getByRole("button", { name: "Use centimetres" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Use centimeters" })).toBeVisible();
 
     await page.goto("/practice/counter#sizes");
     await twice(page, page.getByRole("button", { name: "Filled another way" }).first());
@@ -181,7 +182,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await expect(page.getByRole("button", { name: "Yes, it is filled" })).toBeVisible();
 
     await atTheRail(page, "/practice");
-    await page.getByRole("button", { name: /^Costs a smaller coat/ }).click();
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
     await twice(page, page.locator("[data-for=tag]").getByRole("button", { name: "How was this picture made?" }));
     await page.waitForTimeout(700);
     await expect(page.getByRole("button", { name: "Turn the tag round again" })).toBeVisible();
@@ -189,7 +190,6 @@ test.describe("a double press does once what it says, and nothing else:", () => 
 });
 
 test("everything that can be pressed is as tall as a finger", { tag: "@server" }, async ({ page, troubles }) => {
-  await seenBefore(page);
   const low = () =>
     page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("a, button, summary, select, label:has([type=radio]), input:not([type=file], [type=range], [type=checkbox], [type=radio])")]

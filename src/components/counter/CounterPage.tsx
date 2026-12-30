@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { count, day, extraLine } from "@/lib/closet/words";
-import { NO_SERVER, pageAt } from "@/lib/client/address";
+import { pageAt } from "@/lib/client/address";
 import { explain, type Where } from "@/lib/client/api";
 import { useHash } from "@/lib/client/hash";
 import { keepPlace } from "@/lib/client/place";
@@ -11,6 +11,7 @@ import { onWall } from "@/lib/client/wall";
 import type { CounterResponse } from "@/lib/shared/contract";
 import type { UiError } from "@/lib/shared/errors";
 
+import { Places } from "../ui/Places";
 import { SayProvider, useSay } from "../ui/Say";
 import { Trouble } from "../ui/Trouble";
 import ui from "../ui/ui.module.css";
@@ -22,8 +23,9 @@ import { Check, Dress, Hang, Off, Sizes, Volunteer, runLine } from "./rail";
 import { useCounter, type Counter } from "./useCounter";
 
 /**
- * The counter. Volunteers change every week, so every screen is one thing
- * that just happened at the closet, in the words somebody would use for it.
+ * The counter, where the volunteers are. They change every week, so every
+ * screen is one thing that just happened at the closet, in the words somebody
+ * would use for it.
  */
 
 const PLAIN_WALL = "#dfe3e5";
@@ -43,18 +45,31 @@ function checkLine({ coats }: CounterResponse): string {
   return judged.length > 0 ? `${judged.filter((coat) => coat.worn!.checked).length} of ${judged.length} true` : "";
 }
 
-const TASKS: ReadonlyArray<{ id: string; verb: string; task: Task; line?: (state: CounterResponse) => string; end?: true }> = [
+interface Verb {
+  id: string;
+  verb: string;
+  task: Task;
+  line?: (state: CounterResponse) => string;
+}
+
+/** With somebody in front of you. */
+const NOW: readonly Verb[] = [
   { id: "over", verb: "Someone is taking a coat", task: HandOver, line: ({ coats }) => some(coats.filter((coat) => coat.state === "aside").length, "kept") },
   { id: "small", verb: "A small coat came in", task: HandIn },
   { id: "collect", verb: "A child is collecting a coat", task: Collect, line: ({ waiting }) => some(waiting.filter((size) => size.status === "ready").length, "kept") },
-  { id: "missing", verb: "We didn’t have it", task: Missing, end: true },
+  { id: "missing", verb: "We didn’t have their size", task: Missing },
+];
+
+/** Whenever there is time. */
+const LATER: readonly Verb[] = [
   { id: "hang", verb: "Hang a coat", task: Hang, line: ({ nextNo }) => `next is ${nextNo}` },
-  { id: "dress", verb: "Dress the rail", task: Dress, line: runLine },
+  { id: "dress", verb: "Make the pictures", task: Dress, line: runLine },
   { id: "check", verb: "Check the pictures", task: Check, line: checkLine },
-  { id: "volunteer", verb: "The volunteer", task: Volunteer, line: ({ model }) => (model ? `until ${day(model.until, { year: true })}` : "nobody yet") },
+  { id: "volunteer", verb: "The volunteer’s photo", task: Volunteer, line: ({ model }) => (model ? `until ${day(model.until, { year: true })}` : "nobody yet") },
   { id: "sizes", verb: "Sizes we are looking for", task: Sizes, line: sizesLine },
   { id: "off", verb: "Take something off a rail", task: Off },
 ];
+const TASKS = [...NOW, ...LATER];
 
 export function CounterPage({ where }: { where: Where }) {
   return (
@@ -91,10 +106,11 @@ function Room({ where }: { where: Where }) {
   if (!state) {
     return (
       <main className={styles.page} style={colours}>
+        <Places where={where} here="volunteers" />
         <div className={styles.task}>
           <p className={styles.where}>
-            <a href={pageAt(where === "practice" ? "/practice" : "/")}>SameTag</a>
-            {where === "closet" ? <a href={pageAt("/practice/counter")}>Not a volunteer? Try the practice counter</a> : null}
+            <span>For the volunteers at the counter.</span>
+            {where === "closet" ? <a href={pageAt("/practice/counter")}>Not one of them? Try the practice counter</a> : null}
           </p>
           <Title>Counter</Title>
           {shut?.action === "code" ? <Gate open={load} send={(code) => api.volunteer(code)} /> : shut ? <Trouble error={shut} /> : null}
@@ -107,12 +123,14 @@ function Room({ where }: { where: Where }) {
   const checking = id === "check" && state.coats.some((coat) => coat.worn?.checked === null);
   const wide = id === "dress" || (id === "check" && !checking);
   return (
-    <main className={styles.page} style={colours} data-wide={wide ? "" : undefined} onClickCapture={() => keepPlace()()}>
+    // The menu too: the name of the site comes up where "Back to the counter" was.
+    <main className={styles.page} style={colours} data-wide={wide ? "" : undefined} data-fresh={fresh} onClickCapture={() => keepPlace()()}>
+      <Places where={where} here="volunteers" />
       {!wide && !checking && state.model ? <Figure picture={state.model.picture} /> : null}
-      <div className={styles.task} data-fresh={fresh}>
+      <div className={styles.task}>
         <p className={styles.where}>
-          {chosen ? <a href="#">Counter</a> : <a href={pageAt(where === "practice" ? "/practice" : "/")}>SameTag</a>}
-          <span>{state.practice ? `Practice closet. Nothing here is real.${NO_SERVER ? " It is all in this browser, and nothing is sent." : ""}` : state.name}</span>
+          {chosen ? <a href="#">Back to the counter</a> : <span>For the volunteers at the counter.</span>}
+          <span>{state.practice ? "This is a practice closet with made-up coats." : state.name}</span>
         </p>
         {locked ? (
           <>
@@ -137,24 +155,30 @@ function Room({ where }: { where: Where }) {
 function Menu({ state, paper }: { state: CounterResponse; paper: Pick<Counter, "rewrite" | "written"> }) {
   return (
     <>
-      <Title>What just happened?</Title>
+      <Title small>What just happened?</Title>
       <WriteAgain counter={paper} />
       <nav aria-label="Counter">
-        <ul className={styles.verbs}>
-          {TASKS.map(({ id, verb, line, end }) => (
-            <li key={id} data-end={end ? "" : undefined}>
-              <a href={`#${id}`}>
-                <span>{verb}</span>
-                <small>{line?.(state)}</small>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <Verbs of={NOW} state={state} />
+        <h2 className={styles.later}>When nobody is waiting</h2>
+        <Verbs of={LATER} state={state} />
       </nav>
       <Score state={state} />
     </>
   );
 }
+
+const Verbs = ({ of, state }: { of: readonly Verb[]; state: CounterResponse }) => (
+  <ul className={styles.verbs}>
+    {of.map(({ id, verb, line }) => (
+      <li key={id}>
+        <a href={`#${id}`}>
+          <span>{verb}</span>
+          <small>{line?.(state)}</small>
+        </a>
+      </li>
+    ))}
+  </ul>
+);
 
 /** What has really happened, counted by the closet itself. */
 function Score({ state: { counts } }: { state: CounterResponse }) {

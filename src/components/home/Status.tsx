@@ -28,7 +28,7 @@ const STEPS: Record<Step, string> = {
 const stepsIn = ({ practice, tryOn }: ClosetResponse): Record<Step, string> => ({
   ...STEPS,
   ...(practice ? { sending: "Sending their photo" } : {}),
-  ...(tryOn.mode === "simulation" ? { again: "It wasn’t taken. Trying again", making: "A simulation is making it" } : {}),
+  ...(tryOn.mode === "simulation" ? { again: "It wasn’t taken. Trying again", making: "Making the picture" } : {}),
 });
 
 const DO: Record<Recovery, string> = {

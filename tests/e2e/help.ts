@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { test as base, expect, type Browser, type Locator, type Page } from "@playwright/test";
+import { test as base, expect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
 
 import { contrast } from "../../src/lib/client/wall";
@@ -64,6 +64,18 @@ export const placed = (url: string): string => {
 /** What a browser writes down by itself when a server says no. In the copy nobody is asked over a network, so there it writes nothing. */
 export const noted = (status: number) => (FOLDER === undefined ? [expect.stringContaining(`status of ${status}`)] : []);
 
+/** A front page that somebody opens for the first time says how it all works before it shows its coats. Not here. */
+export const notTheFirstVisit = (context: BrowserContext) =>
+  context.addInitScript(() => {
+    // An empty page has no such storage, and says so.
+    if (window.location.origin !== "null") sessionStorage.setItem("sametag:opened", "1");
+  });
+
+interface Settings {
+  /** Nobody has been here before in this browser. Most tests are about what comes after that. */
+  firstVisit: boolean;
+}
+
 interface Extras {
   /** What the page complained about. A test that expects a complaint empties this. */
   troubles: string[];
@@ -71,8 +83,10 @@ interface Extras {
   shoot: (name: string, options?: { page?: Page; whole?: boolean }) => Promise<void>;
 }
 
-export const test = base.extend<Extras>({
-  context: async ({ context }, hand) => {
+export const test = base.extend<Extras & Settings>({
+  firstVisit: [false, { option: true }],
+  context: async ({ context, firstVisit }, hand) => {
+    if (!firstVisit) await notTheFirstVisit(context);
     context.on("page", (page) => {
       const goto = page.goto.bind(page);
       page.goto = (url, options) => goto(placed(url), options);
@@ -132,6 +146,7 @@ export async function openTheCounter(page: Page): Promise<void> {
 /** Somebody else, in a browser of their own. */
 export async function somebody(browser: Browser, work: (page: Page) => Promise<void>): Promise<void> {
   const context = await browser.newContext({ ...CALM.contextOptions, viewport: { width: 1280, height: 860 } });
+  await notTheFirstVisit(context);
   try {
     await work(await context.newPage());
   } finally {
@@ -148,9 +163,6 @@ export async function atTheRail(page: Page, path = "/"): Promise<void> {
 export const inFront = (page: Page) => page.getByRole("heading", { level: 2 });
 export const slider = (page: Page) => page.getByRole("slider", { name: "Coats on the rail" });
 export const place = async (page: Page) => Number(await slider(page).inputValue());
-
-/** The page has been here before, so it does not begin inside the tag. */
-export const seenBefore = (page: Page) => page.addInitScript(() => sessionStorage.setItem("sametag:opened", "1"));
 
 /** Until no coat is on its way any more. */
 export async function atRest(page: Page): Promise<void> {
@@ -222,7 +234,8 @@ export async function flick(page: Page, hand: Hand, by: 1 | -1): Promise<void> {
  * that is the colour there is most of.
  */
 export async function readable(words: Locator): Promise<number> {
-  await words.scrollIntoViewIfNeeded();
+  // Not only onto the screen: on a phone the menu lies over the last bit of it.
+  await words.evaluate((element) => element.scrollIntoView({ block: "center" }));
   const ink = await words.evaluate((element) => {
     const canvas = document.createElement("canvas").getContext("2d")!;
     canvas.fillStyle = getComputedStyle(element).color;
@@ -242,7 +255,9 @@ export async function readable(words: Locator): Promise<number> {
 /**
  * Lines that are written over each other, and what is wider than the screen.
  * Letters are measured, not the air around them. The paper of a tag hangs at
- * an angle, where the boxes round its lines say nothing.
+ * an angle, where the boxes round its lines say nothing. What has scrolled
+ * behind the white menu of a phone is hidden, not written over: that all of
+ * it can come out again is another test's business (places.spec.ts).
  */
 export const touching = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
@@ -255,6 +270,8 @@ export const touching = (page: Page): Promise<string[]> =>
       bottom: number;
     }
     const lines: Line[] = [];
+    const menu = document.querySelector("nav[aria-label=SameTag]");
+    const shut = menu && getComputedStyle(menu).position === "fixed" ? menu.getBoundingClientRect().top : Infinity;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const text = walker.currentNode as Text;
@@ -265,7 +282,8 @@ export const touching = (page: Page): Promise<string[]> =>
       const range = document.createRange();
       range.selectNodeContents(text);
       for (const { left, right, top, bottom, width } of range.getClientRects()) {
-        if (width > 2) lines.push({ of, text: text.data.trim().slice(0, 40), left, right, top: top + size * 0.17, bottom: bottom - size * 0.02 });
+        const end = menu?.contains(of) ? Infinity : shut;
+        if (width > 2 && top < end) lines.push({ of, text: text.data.trim().slice(0, 40), left, right, top: top + size * 0.17, bottom: Math.min(end, bottom - size * 0.02) });
       }
     }
     const found = new Set<string>();
@@ -336,11 +354,11 @@ export async function picks(page: Page, photo: string | Picked = SOMEBODY): Prom
   await page.getByRole("button", { name: "Use this one" }).click();
 }
 /** What they agree to. */
-export const statement = (page: Page) => page.getByRole("heading", { name: /^Clothsy, the AI company, keeps your photo/ });
+export const statement = (page: Page) => page.getByRole("heading", { name: /^Clothsy, the AI service, keeps your photo/ });
 /** The yes, and the wait until they are in the picture. */
 export async function agrees(page: Page): Promise<void> {
   await page.getByRole("button", { name: "I am 18 or older and I agree" }).click();
-  await expect(page.getByRole("img", { name: /: you in / })).toBeVisible();
+  await expect(page.getByRole("img", { name: /\byou in / })).toBeVisible();
 }
 
 /** Something on the page has the keyboard, so nobody starts at its top again. */

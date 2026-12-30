@@ -468,7 +468,7 @@ export class RackPainter {
 
   /** From the hanger, twice round its arm, down to the ring of the tag. */
   #yarnTo(m: RackModel, shadow: boolean): void {
-    const { L, tag, k, hang } = m;
+    const { L, tag, holder } = m;
     const { p0, p1, lean } = tag;
     const S = L.S * 1.1;
     const across = YARN.tall * S * (shadow ? 2.6 : 1) * m.tagSeen;
@@ -502,14 +502,11 @@ export class RackPainter {
       }
       strand(points, side * 40);
     }
-    const holder = hang[k];
-    if (!shadow && holder && !holder.cloth && m.direction === 0) {
-      // The turns round the wood.
-      for (const n of [-1, 0, 1]) {
-        const x = p0.x + n * 0.5 * S;
-        const lean = 0.22 * S;
-        strand([[x - lean, p0.y - 2 * S], [x - lean * 0.4, p0.y - 1 * S], [x + lean * 0.4, p0.y + 0.6 * S], [x + lean, p0.y + 1.75 * S]], n * 11);
-      }
+    if (!shadow && holder && !holder.cloth) {
+      // The turns round the wood. They swing with it.
+      const [cos, sin] = [Math.cos(holder.a), Math.sin(holder.a)];
+      const at = (x: number, y: number) => [p0.x + (x * cos - y * sin) * S, p0.y + (y * cos + x * sin) * S] as const;
+      for (const x of [-0.5, 0, 0.5]) strand([at(x - 0.22, -2), at(x - 0.09, -1), at(x + 0.09, 0.6), at(x + 0.22, 1.75)], x * 22);
     }
     const gl = this.#gl;
     for (const strip of strips) this.#sheetOf(strip, shadow ? 2 : 0, shadow ? 0.16 : 0, this.#yarnTexture!, gl.TRIANGLE_STRIP);

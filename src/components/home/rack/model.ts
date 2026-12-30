@@ -50,8 +50,8 @@ const FOLLOW_SECONDS = 0.45;
 const SIDE = 62 * RAD;
 /** Centimetres. Further than a hanger moves in a moment: then the tag hangs on another one. */
 const ELSEWHERE = 4;
-/** What the words need, in rem: beside the picture, and on a phone below it, down to the buttons. */
-const WORDS = { beside: 13.75, below: 19.75 } as const;
+/** What the words need, in rem: beside the picture, and on a phone below it, down to the buttons. What is said about a picture of Clothsy's takes two lines there. */
+const WORDS = { beside: 13.75, below: 21.25 } as const;
 const TAG_WIDE = 180;
 const RING = 14;
 
@@ -103,20 +103,23 @@ export interface Layout {
 
 /**
  * `aspect`: width by height of the person's picture. `upright`: the words
- * stand below it. The stylesheet decides that, and has the same sums.
+ * stand below it. `bar`: how high the menu above the rail is, in pixels. The
+ * stylesheet decides both, and has the same sums.
  */
-export function layout(W: number, H: number, aspect: number, { upright = W <= H * 1.02, rem = 16 }: { upright?: boolean; rem?: number } = {}): Layout {
+export function layout(W: number, H: number, aspect: number, { upright = W <= H * 1.02, rem = 16, bar = 0 }: { upright?: boolean; rem?: number; bar?: number } = {}): Layout {
   const wide = !upright;
-  const S = wide ? Math.min(H / 104.5, W / 150) : Math.min(H / 104, W / 52);
-  const railY = (wide ? 5.5 : 5.3) * S;
+  /** What the menu leaves. */
+  const free = H - bar;
+  const S = wide ? Math.min(free / 104.5, W / 150) : Math.min(free / 104, W / 52);
+  const railY = bar + (wide ? 5.5 : 5.3) * S;
   const P = wide ? 122 : 136;
   const cx = wide ? W * 0.475 : W / 2;
-  const cy = H / 2;
+  const cy = bar + free / 2;
 
   const shape = clamp(aspect, 0.5, 0.8);
   const top = railY + 1.4 * S;
   // On a phone both buttons are on the first screen.
-  const h = wide ? (H - top) * 1.03 : Math.min(H * 0.61, (W * 1.16) / shape, Math.max(H * 0.42, (H - WORDS.below * rem - top) / 0.89));
+  const h = wide ? (H - top) * 1.03 : Math.min(free * 0.61, (W * 1.16) / shape, Math.max(free * 0.36, (H - WORDS.below * rem - top) / 0.89));
   const personX = wide ? W * 0.552 : W * 0.48;
   // The words come first. In a small window the coats to their left step aside.
   const bankL = wide ? clamp(personX - 0.21 * h - WORDS.beside * rem, W * 0.06, W * 0.183) : W * 0.07;
@@ -132,13 +135,14 @@ export function layout(W: number, H: number, aspect: number, { upright = W <= H 
   const armZ = HANGER.arm * Math.sin(OPEN);
   const f = P / (P - armZ);
   // A tag that covers more of a smaller picture would be in its way.
-  const k = (S / 10) * f * (wide ? 1.04 : 0.86 * clamp(h / (H * 0.61), 0.76));
-  const tagX = personX + (wide ? H * 0.074 : Math.min(W * 0.15, h * 0.1136));
+  const k = (S / 10) * f * (wide ? 1.04 : 0.86 * clamp(h / (free * 0.61), 0.76));
+  const tagX = personX + (wide ? free * 0.074 : Math.min(W * 0.15, h * 0.1136));
   const front = (tagX - cx) / S / f + HANGER.arm * Math.cos(OPEN);
   const tagTop = picture.y + picture.h * (wide ? 0.355 : 0.36);
   const knot = cy + (railY + HANGER.drop * S - cy) * f;
 
-  const mm = wide ? Math.min(H * 0.0031, W * 0.002) : Math.min((W * 0.86) / 180, (H * 0.545) / 260);
+  // On a low phone the tag is smaller, so that the buttons below it are on the screen.
+  const mm = wide ? Math.min(free * 0.0031, W * 0.002) : Math.min((W * 0.86) / 180, Math.max(free * 0.00135, Math.min(free * 0.002, (free - 20.5 * rem) / 260)));
   // The tag hangs on the coat that waits. All of it should be on the screen.
   const inside = (W - 6 - (TAG_WIDE / 2) * k - cx) / S / (P / (P - COLLAR.z)) - COLLAR.upright;
   const near = 0.235 * P;
@@ -160,7 +164,7 @@ export function layout(W: number, H: number, aspect: number, { upright = W <= H 
     mm,
     tagX,
     tagTop,
-    tagAt: wide ? { x: W * 0.665, y: H * 0.525 } : { x: W / 2, y: Math.max(H * 0.045, 26) + 130 * mm },
+    tagAt: wide ? { x: W * 0.665, y: bar + free * 0.525 } : { x: W / 2, y: Math.max(railY + 0.6 * S, bar + free * 0.066) + 130 * mm },
     tight: wide ? Math.max(H / 72, W / 126) : Math.max(W / 47, H / 112),
     slotR,
     slotL,
@@ -304,6 +308,8 @@ export class RackModel {
   #vpan = 0;
   #tweens: { zoom: Tween | null; clear: Tween | null } = { zoom: null, clear: null };
   #opening: number | null = null;
+  /** Where the way in ends: 1 at the tag, 0 with the whole room. */
+  #stop: 0 | 1 = 0;
 
   constructor(L: Layout, places: Place[], at: number, events: Events) {
     this.L = L;
@@ -355,6 +361,12 @@ export class RackModel {
     const y = dy * Math.cos(h.a) + dx * Math.sin(h.a);
     const f = L.P / (L.P - dz);
     return { x: L.cx + x * L.S * f, y: L.cy + (L.railY + y * L.S - L.cy) * f };
+  }
+
+  /** What the tag hangs from. Two hangers may be near the opening: then it is on the one that is nearer. */
+  get holder(): Hang | undefined {
+    const [now, next] = [this.hang[this.k], this.hang[this.k + this.#d]];
+    return this.#d && now && next && Math.abs(next.x - this.L.front) < Math.abs(now.x - this.L.front) ? next : now;
   }
 
   /** The coat in front is still on its hanger, with its tag. */
@@ -571,9 +583,10 @@ export class RackModel {
     if (seconds <= 0) this.clear = clear;
   }
 
-  /** From inside the hole, past the words, back to the whole room. */
-  open(): void {
+  /** From inside the hole back to the tag, and past its words to the whole room. `stop` 1: only as far as the tag. */
+  open(stop: 0 | 1 = 0): void {
     this.#opening = 0;
+    this.#stop = stop;
     this.zoom = 2;
   }
   get opening(): boolean {
@@ -581,7 +594,7 @@ export class RackModel {
   }
   skip(): boolean {
     if (this.#opening === null) return false;
-    this.look(0, 0.3);
+    this.look(this.#stop, 0.3);
     return true;
   }
 
@@ -614,10 +627,10 @@ export class RackModel {
     const n2 = at(hole, middle, s2);
     const near = zoom <= 1 ? along(none, n1, (s - 1) / (s1 - 1)) : along(n1, n2, (s - s1) / (s2 - s1));
 
-    // Further off, so it grows less. The cloth stays behind the hole.
+    // Further off, so it grows less. The cloth stays behind the hole, and the face is above the picture, not cut in half by its edge.
     const far = (scale: number) => scale ** (L.wide ? 0.56 : 0.6);
     const [f, f1, f2] = [far(s), far(s1), far(s2)];
-    const cloth = { x: L.personX, y: L.picture.y + L.picture.h * 0.43 };
+    const cloth = { x: L.personX, y: L.picture.y + L.picture.h * (L.wide ? 0.475 : 0.43) };
     const w1 = at(cloth, { x: L.tagAt.x, y: L.tagAt.y - 52 * L.mm }, f1);
     const w2 = at(cloth, middle, f2);
     const wide = zoom <= 1 ? along(none, w1, (f - 1) / (f1 - 1)) : along(w1, w2, (f - f1) / (f2 - f1));
@@ -803,7 +816,7 @@ export class RackModel {
         this.worn = place.worn;
         if (first) {
           // Its hanger is left behind, empty, and still turning.
-          Object.assign(h, { x: this.L.front, vx: 0, ax: 0, th: STOP, vth: 0, a: -0.06, va: 0 });
+          Object.assign(h, { x: this.L.front, vx: 0, ax: 0, th: STOP, vth: 0, a: this.L.wide ? -0.06 : -0.025, va: 0 });
         }
         if (this.worn) this.tagIn = 99;
         this.#events.show(this.k);
@@ -898,10 +911,13 @@ export class RackModel {
     h.th += h.vth * dt;
   }
 
-  /** An empty hanger wobbles to rest, but the yarn never lets it get edge on. */
+  /**
+   * An empty hanger wobbles to rest, but the yarn never lets it get edge on. On a phone their face is right beside it,
+   * so there it comes to rest without a wobble.
+   */
   #swivel(h: Hang, dt: number): void {
     h.vth = clamp(h.vth, -9, 7);
-    this.#turn(h, OPEN, 8.2, 0.34, dt);
+    this.#turn(h, OPEN, 8.2, this.L.wide ? 0.34 : 0.92, dt);
     if (h.th > STOP) {
       h.th = STOP;
       h.vth *= -0.35;
@@ -948,12 +964,9 @@ export class RackModel {
       this.tagIn = LOOK_SECONDS;
       return;
     }
-    const d = this.#d;
-    const [now, next] = [this.hang[this.k], this.hang[this.k + d]];
-    if (!now) return;
-    // Two hangers may be near the opening. The tag is on the one that is nearer.
-    const holds = d && next && Math.abs(next.x - L.front) < Math.abs(now.x - L.front) ? next : now;
-    const p0 = this.notch(holds);
+    const { holder } = this;
+    if (!holder) return;
+    const p0 = this.notch(holder);
     const [awayX, awayY] = [p0.x - tag.p0.x, p0.y - tag.p0.y];
     if (Math.hypot(awayX, awayY) > ELSEWHERE * L.S) {
       // Tied to something else now. Nobody pulls it there by its yarn.
@@ -965,7 +978,7 @@ export class RackModel {
     }
     const pace = 1 - Math.exp(-40 * dt);
     tag.p0 = { x: lerp(tag.p0.x, p0.x, pace), y: lerp(tag.p0.y, p0.y, pace) };
-    tag.lean = lerp(tag.lean, this.#leans(holds), pace);
+    tag.lean = lerp(tag.lean, this.#leans(holder), pace);
 
     const wind = this.#wind;
     const windX = L.cx + wind.x * L.S;
@@ -1029,8 +1042,8 @@ export class RackModel {
       this.#opening += dt;
       const t = clamp(this.#opening / OPENING_SECONDS);
       // Long enough in the middle to read five short lines.
-      this.zoom = Math.max(0, 2 - swell(t / 0.36) - swell((t - 0.62) / 0.38));
-      if (t >= 1) this.#opening = null;
+      this.zoom = Math.max(this.#stop, 2 - swell(t / TO_THE_TAG) - swell((t - 0.62) / 0.38));
+      if (t >= (this.#stop ? TO_THE_TAG : 1)) this.#opening = null;
     }
     for (const name of ["zoom", "clear"] as const) {
       const tween = this.#tweens[name];
@@ -1055,6 +1068,8 @@ interface Tween {
 }
 
 export const OPENING_SECONDS = 3.5;
+/** How much of that it takes to get out of the hole. */
+const TO_THE_TAG = 0.36;
 const swell = (t: number) => {
   const v = clamp(t);
   return v * v * v * (v * (v * 6 - 15) + 10);

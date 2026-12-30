@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filling, FREE, GATE, landing, moment, type Way } from "@/components/passage/flight";
+import { filling, FREE, GATE, landing, moment, remains, type Way } from "@/components/passage/flight";
 import { FIELD, holeDistances, MIDDLE } from "@/lib/tag/distance";
 import { COAT_CUFF, COAT_SIZE, coatEdge } from "@/lib/tag/shape";
 
@@ -94,6 +94,14 @@ describe("the way through the hole", () => {
       const { k, open } = sheets.at(-1)!;
       expect(k * open).toBeLessThan(filling(way, middle) * 0.75);
     }
+  });
+
+  it("lets the last card go little by little, and not before the next page is there", () => {
+    expect(remains(0)).toBe(1);
+    expect(remains(GATE)).toBe(1);
+    expect(remains(1)).toBe(0);
+    // One picture of a slow screen is a fiftieth of the way.
+    for (let t = 0; t <= 1; t += 0.01) expect(remains(t) - remains(t + 0.02)).toBeLessThan(0.16);
   });
 
   it("cuts a hole first where there was none", () => {

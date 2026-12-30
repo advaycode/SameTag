@@ -199,9 +199,9 @@ describe("wording", () => {
     expect(seconds(151_000)).toBe("2\u00a0min 31\u00a0s");
     expect(clock(47_900)).toBe("0:47");
     expect(clock(91_000)).toBe("1:31");
-    expect(day("2026-12-26T18:05:00")).toBe("Sat 26 Dec");
-    expect(day("2026-12-26T18:05:00", { time: true })).toBe("Sat 26 Dec, 6:05 pm");
-    expect(day("2027-01-31T00:00:00", { year: true })).toBe("31 Jan 2027");
+    expect(day("2026-12-26T18:05:00")).toBe("Sat, Dec\u00a026");
+    expect(day("2026-12-26T18:05:00", { time: true })).toBe("Sat, Dec\u00a026, 6:05\u00a0pm");
+    expect(day("2027-01-31T00:00:00", { year: true })).toBe("Jan\u00a031, 2027");
     expect(count(1, "coat")).toBe("1 coat");
     expect(count(3, "person", "people")).toBe("3 people");
   });

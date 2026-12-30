@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bringLine, day, extraLine, halved, reasonsOf } from "@/lib/closet/words";
+import { bringLine, day, extraLine, halved, reasonsOf, wantedLine } from "@/lib/closet/words";
 import { TERMS_DATE } from "@/lib/shared/contract";
 import { priceLine, tagLines } from "@/lib/tag/shape";
 
@@ -10,7 +10,7 @@ describe("dates", () => {
     try {
       for (const zone of ["America/Los_Angeles", "America/New_York", "UTC", "Asia/Tokyo"]) {
         process.env.TZ = zone;
-        expect(day(TERMS_DATE, { year: true }), zone).toBe("24 Dec 2026");
+        expect(day(TERMS_DATE, { year: true }), zone).toBe("Dec\u00a024, 2026");
       }
     } finally {
       process.env.TZ = was;
@@ -19,8 +19,8 @@ describe("dates", () => {
 
   it("says a moment in the reader's own time", () => {
     const at = new Date(2026, 11, 26, 18, 5).toISOString();
-    expect(day(at, { time: true })).toBe("Sat 26 Dec, 6:05 pm");
-    expect(day(new Date(2026, 11, 26, 0, 0).toISOString(), { time: true })).toBe("Sat 26 Dec, 12 am");
+    expect(day(at, { time: true })).toBe("Sat, Dec\u00a026, 6:05\u00a0pm");
+    expect(day(new Date(2026, 11, 26, 0, 0).toISOString(), { time: true })).toBe("Sat, Dec\u00a026, 12\u00a0am");
   });
 });
 
@@ -67,8 +67,8 @@ describe("which small coat would help", () => {
   const [size, other] = [{ from: 62, to: 68 }, { from: 70, to: 76 }];
 
   it("is the one on their half, and none is fine too", () => {
-    expect(bringLine({ printed: size, ask: size }, "cm")).toBe("Bring a small coat if you have one. Sleeve 62 to 68\u00a0cm. If not, come anyway.");
-    expect(bringLine({ printed: null, ask: size }, "cm")).toBe("Bring a small coat if you have one. Sleeve 62 to 68\u00a0cm. If not, come anyway.");
+    expect(bringLine({ printed: size, ask: size }, "cm")).toBe("Bring a small coat if you have one: sleeve 62 to 68\u00a0cm. If not, come anyway.");
+    expect(bringLine({ printed: null, ask: size }, "cm")).toBe("Bring a small coat if you have one: sleeve 62 to 68\u00a0cm. If not, come anyway.");
   });
 
   it("is another one when somebody was quicker", () => {
@@ -79,12 +79,25 @@ describe("which small coat would help", () => {
   it("is nothing when nothing was asked", () => {
     expect(bringLine({ printed: null, ask: null }, "cm")).toBe("");
   });
+
+  it("with the tag right there, says what it is for instead of its size", () => {
+    for (const printed of [size, null]) {
+      expect(wantedLine({ printed, ask: size }, "cm", false)).toBe("There is no coat here yet for a kid this size. If you have none, come anyway.");
+      // Nobody waits in the practice closet, and it does not say so.
+      expect(wantedLine({ printed, ask: size }, "cm", true)).toBe("In a real closet, a kid this size is waiting for a coat. If you have none, come anyway.");
+    }
+    // What the tag says is not true any more. Then the size is what matters.
+    for (const practice of [true, false]) {
+      expect(wantedLine({ printed: size, ask: other }, "cm", practice)).toBe(bringLine({ printed: size, ask: other }, "cm"));
+      expect(wantedLine({ printed: size, ask: null }, "cm", practice)).toBe(bringLine({ printed: size, ask: null }, "cm"));
+    }
+  });
 });
 
 describe("what a tag says", () => {
-  it("costs a smaller coat or nothing, and both are said together", () => {
-    expect(tagLines({ from: 62, to: 68 })).toEqual(["This coat costs", "a smaller one.", "Sleeve 62 to 68 cm.", "Or nothing.", "Just take it."]);
-    expect(priceLine({ from: 62, to: 68 })).toBe("Costs a smaller coat. Or nothing.");
+  it("is free, and asks for a smaller coat if there is one", () => {
+    expect(tagLines({ from: 62, to: 68 })).toEqual(["This coat is free.", "Bring a small one", "if you have one:", "sleeve 62 to 68 cm."]);
+    expect(priceLine({ from: 62, to: 68 })).toBe("Free. Bring a small one for a kid, if you have one.");
   });
 
   it("asks for nothing when nothing is missing", () => {

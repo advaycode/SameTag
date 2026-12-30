@@ -1,7 +1,7 @@
 /**
  * Runs the rail: measures the screen, listens to fingers, mouse and wheel,
  * moves what has to move, and sleeps as soon as nothing does. It knows
- * nothing about coats beyond their pictures. What a coat costs, whose it is
+ * nothing about coats beyond their pictures. What a coat asks for, whose it is
  * and what may be sent where is decided elsewhere.
  */
 
@@ -12,7 +12,9 @@ import type { Hole, View } from "../../passage/flight";
 import { RackPainter, type RailCoat } from "./draw";
 import { clamp, layout, LOOK_SECONDS, RackModel, type Layout, type Place } from "./model";
 
-export type RoomView = "rail" | "tag" | "photo";
+export type RoomView = "rail" | "how" | "tag" | "photo";
+/** With these the tag is held close, and there are words beside it. */
+const CLOSE: ReadonlySet<RoomView> = new Set(["how", "tag"]);
 
 export interface RoomParts {
   /** Gets the sizes everything else is laid out with, and the fingers. */
@@ -83,14 +85,19 @@ export class Room {
   /** Without motion nothing counts the seconds without the tag. */
   #untilTag: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(parts: RoomParts, events: RoomEvents, { places, coats, at, aspect, opening }: { places: Place[]; coats: readonly RailCoat[]; at: number; aspect: number; opening: boolean }) {
+  constructor(parts: RoomParts, events: RoomEvents, { places, coats, at, aspect, view, opening }: { places: Place[]; coats: readonly RailCoat[]; at: number; aspect: number; view: RoomView; opening: boolean }) {
     this.#parts = parts;
     this.#events = events;
     this.#aspect = aspect;
+    this.#view = view;
     this.#coats = coats;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.#calm = calm.matches;
     this.#model = new RackModel(this.#layout(), places, at, events);
+    // Whoever comes for what is open finds it open.
+    this.#model.look(CLOSE.has(view) ? 1 : 0, 0);
+    this.#model.makeRoom(view === "rail" ? 0 : 1, 0);
+    this.#model.rest(at);
     this.#painter = RackPainter.on(parts.rack);
     if (!this.#painter) events.flat();
     this.#measure();
@@ -146,7 +153,7 @@ export class Room {
     this.#view = name;
     if (name !== "rail") this.#bring();
     const seconds = this.#calm ? 0 : ZOOM_SECONDS;
-    this.#model.look(name === "tag" ? 1 : 0, seconds);
+    this.#model.look(CLOSE.has(name) ? 1 : 0, seconds);
     this.#model.makeRoom(name === "rail" ? 0 : 1, seconds);
     if (this.#calm) this.#model.arrive();
     this.#wake();
@@ -243,7 +250,7 @@ export class Room {
     if (this.#off.signal.aborted) return;
     set.dataset.ready = "";
     if (opening && first !== late) {
-      this.#model.open();
+      this.#model.open(CLOSE.has(this.#view) ? 1 : 0);
       this.#opening = true;
       root.dataset.opening = "";
     } else this.#events.opened();
@@ -289,9 +296,12 @@ export class Room {
 
   #layout(): Layout {
     const { root, set } = this.#parts;
-    const upright = getComputedStyle(root).getPropertyValue("--upright").trim() === "1";
+    const said = getComputedStyle(root);
+    const upright = said.getPropertyValue("--upright").trim() === "1";
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    return layout(Math.max(1, set.clientWidth), Math.max(1, set.clientHeight), this.#aspect, { upright, rem });
+    // "3.75rem" or "0px".
+    const bar = said.getPropertyValue("--bar").trim();
+    return layout(Math.max(1, set.clientWidth), Math.max(1, set.clientHeight), this.#aspect, { upright, rem, bar: (parseFloat(bar) || 0) * (bar.endsWith("rem") ? rem : 1) });
   }
 
   #measure(): void {
@@ -321,8 +331,8 @@ export class Room {
   #reach(): boolean {
     const { root } = this.#parts;
     const { W, H, wide } = this.#model.L;
-    // No coat hangs lower than twice that, however long the words are.
-    const depth = clamp(root.clientHeight, H, 2 * H);
+    // Down to the menu of a phone. No coat hangs lower than twice the screen, however long the words are.
+    const depth = clamp(root.clientHeight - parseFloat(getComputedStyle(root).paddingBottom), H, 2 * H);
     if (depth === this.#depth) return false;
     this.#depth = depth;
     root.style.setProperty("--down", `${depth.toFixed(2)}px`);
@@ -394,7 +404,7 @@ export class Room {
 
     const on = this.#tagged && model.tagIn === 0;
     // While it is open the keyboard is on it. For the moment that it is gone it only cannot be seen.
-    const kept = on || (this.#tagged && this.#view === "tag");
+    const kept = on || (this.#tagged && CLOSE.has(this.#view));
     tag.style.visibility = kept ? "visible" : "hidden";
     tag.style.opacity = !on ? "0" : model.tagSeen < 1 ? model.tagSeen.toFixed(3) : "";
     // Tied to a coat that is still on its hanger, it hangs in front of that coat.

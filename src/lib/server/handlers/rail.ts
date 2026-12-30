@@ -47,8 +47,8 @@ export async function handleRail(ctx: AppContext, request: Request, where: Where
 }
 
 /**
- * Keep a coat. This is the whole request: the page has two buttons, "I have a
- * small coat" and "I'll just take it", and which one was pressed is not sent.
+ * Keep a coat. This is the whole request. The page asks for a small coat only
+ * after that, when this one is theirs, and what they answer is not sent.
  */
 export async function handleTake(ctx: AppContext, request: Request, where: Where, id: string): Promise<Response> {
   const blocked = guardWrite(ctx, request);

@@ -92,5 +92,5 @@ export function formatForInput(um: number, unit: Unit): string {
 }
 
 export function unitLabel(unit: Unit): string {
-  return unit === "cm" ? "centimetres" : "inches";
+  return unit === "cm" ? "centimeters" : "inches";
 }

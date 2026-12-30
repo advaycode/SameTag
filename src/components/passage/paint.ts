@@ -34,7 +34,7 @@ precision highp float;
 precision highp int;
 precision highp sampler2DArray;
 uniform vec2 uSize, uAt;
-uniform float uTurn, uVeil, uBare;
+uniform float uTurn, uVeil, uBare, uLeft;
 uniform vec3 uWall;
 uniform int uFirst, uLast;
 uniform float uK[${MOST}], uOpen[${MOST}], uDim[${MOST}], uLayer[${MOST}];
@@ -89,7 +89,7 @@ void main() {
 
     vec4 next;
     if (i < uLast) next = vec4(sheet(i + 1, px) * (1. - dark), 1.);
-    else { dark *= .55; next = vec4(uWall * (1. - dark) * uBare, uBare + (1. - uBare) * dark); }
+    else { dark *= .55 * uLeft; next = vec4(uWall * (1. - dark) * uBare, uBare + (1. - uBare) * dark); }
 
     float thick = cloth ? 1.7 : .85;
     if (d > -thick - one) {
@@ -101,10 +101,11 @@ void main() {
     }
     done = mix(done, next, inside);
   }
-  color = uFirst == 0 ? done * uVeil : done;
+  // The last edges go while they are still in the corners of the screen, and not all at once.
+  color = (uFirst == 0 ? done * uVeil : done) * smoothstep(0., .4, uLeft);
 }`;
 
-const NAMES = ["uSize", "uAt", "uTurn", "uVeil", "uBare", "uWall", "uFirst", "uLast", "uK", "uOpen", "uDim", "uLayer", "uTone", "uField", "uCloth"] as const;
+const NAMES = ["uSize", "uAt", "uTurn", "uVeil", "uBare", "uLeft", "uWall", "uFirst", "uLast", "uK", "uOpen", "uDim", "uLayer", "uTone", "uField", "uCloth"] as const;
 type Places = Record<(typeof NAMES)[number], WebGLUniformLocation | null>;
 
 export class HolePainter {
@@ -169,8 +170,9 @@ export class HolePainter {
   /**
    * One frame. `veil` 0 to 1: the cloth behind the tag comes out of the page.
    * `bare` 1: behind the last hole is only the wall. 0: the page itself.
+   * `left` 1 to 0: how much there still is of the last card and its shadow.
    */
-  draw({ at, turn, sheets, first }: Moment, looks: readonly Look[], { ratio, veil, bare, wall }: { ratio: number; veil: number; bare: number; wall: Rgb }): void {
+  draw({ at, turn, sheets, first }: Moment, looks: readonly Look[], { ratio, veil, bare, left, wall }: { ratio: number; veil: number; bare: number; left: number; wall: Rgb }): void {
     const gl = this.#gl;
     const to = this.#at;
     if (!to) return;
@@ -185,6 +187,7 @@ export class HolePainter {
     gl.uniform1f(to.uTurn, turn);
     gl.uniform1f(to.uVeil, veil);
     gl.uniform1f(to.uBare, bare);
+    gl.uniform1f(to.uLeft, left);
     gl.uniform3f(to.uWall, ...(wall as [number, number, number]));
     gl.uniform1i(to.uFirst, first);
     gl.uniform1i(to.uLast, sheets.length - 1);

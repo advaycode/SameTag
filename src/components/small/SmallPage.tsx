@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
 import type { Need } from "@/lib/closet/match";
@@ -17,6 +16,7 @@ import type { FamilyDTO, SmallCoatDTO, SmallResponse } from "@/lib/shared/contra
 import { EmptyFor, HungCoat, MITTEN_LENGTH, Mitten, Rail, cuffs, extent } from "../things/Hung";
 import { UnitSwitch, isEmpty, useLength, widest, type Length } from "../ui/Length";
 import { Pair } from "../ui/Pair";
+import { Places } from "../ui/Places";
 import { PracticeNote } from "../ui/PracticeNote";
 import { SayProvider, useSay } from "../ui/Say";
 import { Trouble } from "../ui/Trouble";
@@ -46,21 +46,13 @@ export function SmallPage(props: SmallPageProps) {
 
 function Door({ where, wall, data }: SmallPageProps) {
   const small = useSmall(where, data);
-  const home = where === "practice" ? "/practice" : "/";
   const { behind } = small;
   // Somebody may be on the way here through the hole in a tag.
   const page = useRef<HTMLElement>(null);
   useEffect(() => arrived(page.current!), []);
   return (
     <main ref={page} onClickCapture={() => keepPlace()()} className={styles.page} data-view={behind.at === "rail" ? "rail" : "family"} style={{ "--wall": wall, "--on-wall": onWall(wall) } as CSSProperties}>
-      <header className={styles.top}>
-        <Link className={styles.brand} href={home}>
-          SameTag
-        </Link>
-        <Link className={styles.other} href={home}>
-          For a grown-up
-        </Link>
-      </header>
+      <Places where={where} here="kids" className={styles.top} />
       {behind.at === "rail" ? (
         <OnTheRail small={small} />
       ) : behind.at === "family" ? (
@@ -124,7 +116,7 @@ function OnTheRail({ small }: { small: Small }) {
       </h1>
       <form className={styles.sizes} style={widest([sleeve, width])} onInput={small.clear} onSubmit={(event) => event.preventDefault()} onKeyDown={onward}>
         <div className={styles.how}>
-          <p>Tape a coat that fits them now.</p>
+          <p>Measure a jacket that fits them now.</p>
           <UnitSwitch />
         </div>
         <Size dimension="sleeveReach" length={sleeve} how="Middle of the back of the neck to the cuff." />
@@ -158,7 +150,7 @@ function OnTheRail({ small }: { small: Small }) {
       </div>
       <div className={styles.after} data-none={none || undefined}>
         <Trouble error={none ? null : small.error} />
-        {practice && <p>Practice: these coats are our own 3D renders. Nothing here is real.</p>}
+        {practice && <p>Practice: these coats are our own 3D renders. There is nothing to pick up.</p>}
       </div>
     </>
   );

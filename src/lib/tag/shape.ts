@@ -99,14 +99,14 @@ export function tagHoles(coat: boolean): string {
   return `${ring(TAG.eyelet)}${ring(TAG.lowerEyelet)}${coat ? tagHole() : ""}`;
 }
 
-/** The words, one line each, all the same size. */
-/** The same in one line, for next to it. */
+/** What the tag says, in one line, for next to it: nobody there has read the tag yet. */
 export function priceLine(sleeve: { from: number; to: number } | null): string {
-  return sleeve ? "Costs a smaller coat. Or nothing." : "Free. Just take it.";
+  return sleeve ? "Free. Bring a small one for a kid, if you have one." : "Free. Just take it.";
 }
 
+/** The words on it, one line each, all the same size. */
 export function tagLines(sleeve: { from: number; to: number } | null): string[] {
   return sleeve
-    ? ["This coat costs", "a smaller one.", `Sleeve ${sleeve.from} to ${sleeve.to} cm.`, "Or nothing.", "Just take it."]
+    ? ["This coat is free.", "Bring a small one", "if you have one:", `sleeve ${sleeve.from} to ${sleeve.to} cm.`]
     : ["This one is free.", "Just take it."];
 }

@@ -17,7 +17,7 @@ export type Forgotten = "gone" | "never-sent" | "unreached";
 
 /** Everything the front page knows and can do. How it looks is somebody else's job. */
 
-export type View = "rail" | "tag" | "photo";
+export type View = "rail" | "how" | "tag" | "photo";
 
 export interface Home {
   api: Api;
@@ -228,7 +228,8 @@ export function useHome(where: Where, page: ClosetResponse): Home {
   const [seen, setSeen] = useState<{ id: string; no: string; key: string | null } | null>(null);
   if (coat && coat.id === front.id && (coat.id !== seen?.id || (tag?.key ?? null) !== seen.key)) setSeen({ id: coat.id, no: coat.no, key: tag?.key ?? null });
   const gone = front.id !== null && found === 0;
-  const view: View = coat && !gone && opened ? hash : "rail";
+  // How it all works can be read without a coat.
+  const view: View = hash === "how" ? "how" : coat && !gone && opened ? hash : "rail";
   useEffect(() => {
     if (!gone) return;
     if (seen && (opened || seen.key)) {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 
-import { asset, halfOf, pageAt } from "@/lib/client/address";
+import { halfOf, pageAt } from "@/lib/client/address";
 import type { Where } from "@/lib/client/api";
 import { holdPlace } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
@@ -16,10 +16,13 @@ import { priceLine, tagLines } from "@/lib/tag/shape";
 
 import { passage } from "../passage/passage";
 import { LooseMitten, Tag, TagBack, TagShadow } from "../things/Tag";
+import { Places } from "../ui/Places";
 import { SayProvider, useSay } from "../ui/Say";
+import { Step } from "../ui/Step";
 import ui from "../ui/ui.module.css";
 import { useFresh } from "../ui/useFresh";
 import styles from "./home.module.css";
+import { HowView } from "./HowView";
 import { PhotoView } from "./PhotoView";
 import type { RailCoat } from "./rack/draw";
 import type { Place } from "./rack/model";
@@ -31,7 +34,7 @@ import { Wall } from "./Wall";
 
 /**
  * The front page. Somebody stands behind a clothes rail. Slide a coat past
- * them and they are wearing it. Its tag says what it costs.
+ * them and they are wearing it. Its tag says what it asks for.
  */
 
 interface HomePageProps {
@@ -68,7 +71,6 @@ function Front({ where, wall, data }: HomePageProps) {
   const home = useHome(where, data);
   const { closet, view, at } = home;
   const say = useSay();
-  const base = where === "practice" ? "/practice" : "";
 
   /** What is on the screen. A coat has to pass by before it can be anything else. */
   const [shown, setShown] = useState<{ at: number; stage: Stage }>(() => ({ at: home.at, stage: home.stage }));
@@ -121,7 +123,8 @@ function Front({ where, wall, data }: HomePageProps) {
           }
         },
       },
-      { places: placesOf(now), coats: railOf(now.closet.coats), at: now.at, aspect: bare ? bare.width / bare.height : 0.75, opening },
+      // On its first pass this page does not know yet what is open.
+      { places: placesOf(now), coats: railOf(now.closet.coats), at: now.at, aspect: bare ? bare.width / bare.height : 0.75, view: window.location.hash === "#how" ? "how" : now.view, opening },
     );
     room.current = one;
     return () => {
@@ -233,8 +236,8 @@ function Front({ where, wall, data }: HomePageProps) {
   const about = home.standing(worded);
   /** Nobody is wearing it, so it hangs beside them. On a phone that is in front of the words. */
   const beside = about.coat !== null && !about.stage.worn;
-  // Behind a visitor is the wall of their own photo. A room may have another wall on its right, and the links stand there.
-  const [behind, besides] = (stage.who === "me" ? stage.picture : closet.bare)?.wall ?? [wall, wall];
+  // Behind a visitor is the wall of their own photo. A room may have another wall on its right, but nothing is written there.
+  const [behind] = (stage.who === "me" ? stage.picture : closet.bare)?.wall ?? [wall];
   const said = coat ? `Tag number ${coat.no}. ${tagLines(coat.ask).join(" ")}` : "";
 
   return (
@@ -305,13 +308,7 @@ function Front({ where, wall, data }: HomePageProps) {
         <canvas ref={rack} className={styles.rack} aria-hidden="true" />
       </div>
 
-      <header className={styles.top}>
-        <h1 className={styles.brand}>SameTag</h1>
-        <nav style={{ "--on-wall": onWall(besides) } as CSSProperties}>
-          {!closet.practice && <Link href="/practice">Practice</Link>}
-          <Link href={`${base}/counter`}>{closet.practice ? "Be the volunteer" : "Counter"}</Link>
-        </nav>
-      </header>
+      <Places where={where} here={view === "how" ? "how" : "coats"} front={{ coats: close, how: () => home.open("how"), kids: goThrough }} className={styles.top} />
       <input
         ref={slider}
         className={styles.slider}
@@ -330,8 +327,6 @@ function Front({ where, wall, data }: HomePageProps) {
         <Words
           home={home}
           at={worded}
-          base={base}
-          onChild={goThrough}
           onHow={() => {
             setBackFirst(true);
             home.open("tag");
@@ -340,8 +335,10 @@ function Front({ where, wall, data }: HomePageProps) {
       </section>
 
       {view !== "rail" && (
-        <section ref={panel} className={styles.reading} data-for={view} data-words="" data-beside={beside || undefined} tabIndex={-1} aria-label={view === "tag" ? said : "See it on me"}>
-          {view === "tag" ? (
+        <section ref={panel} className={styles.reading} data-for={view} data-words="" data-beside={beside || undefined} tabIndex={-1} aria-label={view === "how" ? "How it works" : view === "tag" ? said : "See it on me"}>
+          {view === "how" ? (
+            <HowView practice={closet.practice} close={close} />
+          ) : view === "tag" ? (
             <>
               <TakeView
                 home={home}
@@ -390,19 +387,17 @@ function Card({ coat, torn }: { coat: CoatDTO; torn: boolean }) {
 interface WordsProps {
   home: Home;
   at: number;
-  base: string;
-  onChild: (event: MouseEvent<HTMLAnchorElement>, href: string) => void;
   onHow: () => void;
 }
 
-function Words({ home, at, base, onChild, onHow }: WordsProps) {
+function Words({ home, at, onHow }: WordsProps) {
   const { closet, seeing, see } = home;
   const { coat, look, stage } = home.standing(at);
   const unit = useUnit();
   const say = useSay();
   const [removed, setRemoved] = useState<Forgotten | null>(null);
   const removedLine = (what: Forgotten) =>
-    closet.practice ? "The picture is gone." : what === "gone" && closet.tryOn.mode === "simulation" ? "Gone from this page and from this server. Clothsy never got it." : REMOVED_LINE[what];
+    closet.practice ? "The picture is gone." : what === "gone" && closet.tryOn.mode === "simulation" ? "Gone from this page and from this server." : REMOVED_LINE[what];
   const forget = () =>
     void seeing.forget().then((what) => {
       setRemoved(what);
@@ -419,7 +414,7 @@ function Words({ home, at, base, onChild, onHow }: WordsProps) {
 
   return (
     <>
-      <p className={styles.what}>A free coat closet. Take one. Bring one a kid has outgrown, if you can.</p>
+      <Step no={me || waiting ? 2 : 1} className={styles.what} />
       {home.lost && (
         <p role="status" className={styles.lost}>
           {home.lost.theirs ? (
@@ -437,11 +432,7 @@ function Words({ home, at, base, onChild, onHow }: WordsProps) {
       <h2 className={styles.name} style={{ "--longest": longest, "--two": halved(title) } as CSSProperties}>
         {title}
       </h2>
-      {coat && (
-        <button type="button" className={`${ui.plain} ${styles.price}`} onClick={() => home.open("tag")}>
-          {coat.state === "mine" ? mineLine(home, coat) : coat.state === "aside" ? "Someone is coming for this one." : priceLine(coat.ask)}
-        </button>
-      )}
+      {coat && <p className={styles.price}>{coat.state === "mine" ? mineLine(home, coat) : coat.state === "aside" ? "Someone is coming for this one." : priceLine(coat.ask)}</p>}
       <p className={styles.size}>{coat ? sizeLine(coat.lengths, unit) : closet.coats.length > 0 ? "Slide a coat in front of them." : "Nothing hangs here right now."}</p>
       <p className={styles.note}>
         {stage.note}
@@ -474,16 +465,11 @@ function Words({ home, at, base, onChild, onHow }: WordsProps) {
             {look?.phase === "ready" ? "Show me again" : "See it on me"}
           </button>
         )}
-        {coat && me && look?.phase === "ready" && (
+        {coat && coat.state !== "aside" && (
           <button type="button" className={ui.go} onClick={() => home.open("tag")}>
             {coat.state === "mine" ? "Your tag" : "Take it"}
           </button>
         )}
-        <Link href={`${base}/small`} className={`${ui.go} ${styles.child}`} onClick={(event) => onChild(event, `${base}/small`)}>
-          For a child
-          <Mitten side="left" />
-          <Mitten side="right" />
-        </Link>
       </div>
       {(holds || removed) && (
         // These are about the visitor and not about the coat in front, so they do not hold the rail.
@@ -512,19 +498,10 @@ function Words({ home, at, base, onChild, onHow }: WordsProps) {
 
 const REMOVED_LINE: Record<Forgotten, string> = {
   gone: REMOVED,
-  "never-sent": "Gone. Clothsy never got it.",
+  "never-sent": "Gone. It was never sent.",
   unreached: "Gone from this page. The server could not be reached, so it may still have it.",
 };
 
 function mineLine({ tag }: Home, coat: CoatDTO): string {
-  return tag?.until && tag.no === coat.no ? `Yours until ${day(tag.until, { time: true })}.` : "Kept for you.";
-}
-
-/** The two on the way to the children's coats. */
-function Mitten({ side }: { side: "left" | "right" }) {
-  return (
-    <i className={styles.hangs} data-side={side} aria-hidden="true">
-      <img src={asset(`/closet/props/mitten-${side === "left" ? "l" : "r"}.webp`)} alt="" width={side === "left" ? 279 : 295} height={side === "left" ? 431 : 429} draggable={false} />
-    </i>
-  );
+  return tag?.until && tag.no === coat.no ? `Kept for you until ${day(tag.until, { time: true })}.` : "Kept for you.";
 }

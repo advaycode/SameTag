@@ -3,6 +3,7 @@
 .page {
   position: relative;
   min-height: 100dvh;
+  padding-bottom: var(--tabs);
   overflow-x: clip;
   background: var(--wall);
   color: var(--on-wall);
@@ -10,12 +11,12 @@
 
 .task {
   --gap: clamp(1.75rem, 1rem + 1.6vw, 2.5rem);
-  --gutter: clamp(1.25rem, 0.4rem + 3.6vw, 4rem);
+  --gutter: var(--edge);
   position: relative;
   display: grid;
   gap: var(--gap);
   max-width: 58rem;
-  padding: clamp(1rem, 0.6rem + 1.6vw, 2.25rem) var(--gutter) 5rem;
+  padding: clamp(0.25rem, 1.4svh, 1rem) var(--gutter) 5rem;
 }
 
 .page[data-wide] .task {
@@ -69,6 +70,12 @@
   max-width: none;
 }
 
+/* Above ten more lines to read. */
+.title[data-small] {
+  max-width: none;
+  font-size: clamp(2.125rem, 1.2rem + 2.6vw, 3.5rem);
+}
+
 .figure {
   position: fixed;
   top: 0;
@@ -115,9 +122,12 @@
   letter-spacing: 0;
 }
 
-/* What happens with somebody in front of you, and what can wait. */
-.verbs li[data-end] {
-  margin-bottom: 1.25rem;
+/* What happens with somebody in front of you comes first. The rest can wait. */
+.later {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 640;
+  font-stretch: 108%;
 }
 
 .score {
@@ -331,6 +341,8 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 20%;
+  /* These photos are shown at a fifth of their size. Only on a layer of its own does Chrome shrink one smoothly. */
+  will-change: transform;
 }
 
 .sheet li[data-state="done"] .body {
@@ -462,7 +474,7 @@
     --columns: 2;
   }
 
-  /* A number and "not true" fit on one line, on the smallest phone too. */
+  /* A number and "no match" fit on one line, on the smallest phone too. */
   .sheet li > p {
     inset: 0.25rem 0.5rem auto;
     gap: 0 0.25rem;

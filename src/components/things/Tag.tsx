@@ -171,6 +171,16 @@ export function TagBack({ ask, className }: { ask: boolean; className?: string }
   );
 }
 
+/** "No." first, like on the paper one. A bare number on a price tag is read as a price. */
+function TagNumber({ no, y }: { no: string; y: number }) {
+  return (
+    <text className={styles.no} x="14" y={y}>
+      <tspan className={styles.sign}>No.</tspan>
+      <tspan dx="3">{no}</tspan>
+    </text>
+  );
+}
+
 interface TagProps {
   no: string;
   ask: AskDTO | null;
@@ -228,19 +238,13 @@ export function Tag({ no, ask, half = "both", mittens = true, className, label, 
         <Ring {...eyelet} />
         <Ring {...lowerEyelet} />
         {half === "both" && <path className={styles.tear} d={`M0 ${tear}H${W}`} />}
-        {upper && (
-          <text className={styles.no} x="14" y={tear - 7}>
-            {no}
-          </text>
-        )}
+        {upper && <TagNumber no={no} y={tear - 5} />}
         {lower && (
           <>
-            <text className={styles.no} x="14" y={tear + 18}>
-              {no}
-            </text>
+            <TagNumber no={no} y={tear + 18} />
             {children ??
               lines.map((line, index) => (
-                <text key={line} className={styles.words} x="14" y={tear + 36 + index * 15}>
+                <text key={line} className={styles.words} x="14" y={tear + 38 + index * 16}>
                   {line}
                 </text>
               ))}

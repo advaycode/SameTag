@@ -15,8 +15,10 @@ import { tagLines } from "@/lib/tag/shape";
 
 import { HungCoat, Rail } from "../things/Hung";
 import { Tag } from "../things/Tag";
+import { Places } from "../ui/Places";
 import { PracticeNote } from "../ui/PracticeNote";
 import { SayProvider, useSay } from "../ui/Say";
+import { Step } from "../ui/Step";
 import { Trouble } from "../ui/Trouble";
 import ui from "../ui/ui.module.css";
 import { useFresh } from "../ui/useFresh";
@@ -53,7 +55,7 @@ const HEADS: Record<TagDTO["other"], string> = {
 export function headOf(tag: TagDTO | null): string {
   if (!tag) return "Nothing is being kept under this link.";
   if (tag.other !== "closet") return HEADS[tag.other];
-  if (tag.status === "aside") return tag.until ? `Yours until ${day(tag.until, { time: true })}.` : "This one is yours.";
+  if (tag.status === "aside") return tag.until ? `Kept for you until ${day(tag.until, { time: true })}.` : "Kept for you.";
   // Nobody asked for a small coat, so there is nothing to wait for.
   return tag.ask ? HEADS.closet : "It is yours. Wear it.";
 }
@@ -140,9 +142,7 @@ function Half({ where, wall, tagKey, data }: HalfPageProps) {
 
   return (
     <main className={styles.page} style={{ "--wall": wall, "--on-wall": onWall(wall) } as CSSProperties} data-empty={tag ? undefined : ""} data-fresh={fresh}>
-      <Link className={styles.brand} href={home}>
-        SameTag
-      </Link>
+      <Places where={where} here={null} className={styles.top} />
       {tag && <Rail className={styles.rail} />}
       {tag && (
         <div className={styles.things}>
@@ -156,6 +156,8 @@ function Half({ where, wall, tagKey, data }: HalfPageProps) {
         </div>
       )}
       <div className={styles.words}>
+        {/* The last of the four, for as long as somebody can still bring one. */}
+        {tag?.other === "closet" && tag.ask && <Step no={4}>Bring a small one, if you have one.</Step>}
         <h1>{head}</h1>
         {tag && <Next tag={here ? tag : { ...tag, until: null }} bring={bringLine(tag, unit)} />}
         {tag && hasNews(tag) && <p>This page is private. Its link is the only way back here, so keep it.</p>}
@@ -185,7 +187,7 @@ function Next({ tag, bring }: { tag: TagDTO; bring: string }): ReactNode {
     return (
       <p className={ui.text}>
         {/* The headline says until when, for as long as it has no better news. */}
-        Say {tag.no} at the counter. {tag.other === "closet" ? bring : tag.until ? `Your coat is kept until ${day(tag.until, { time: true })}.` : null}
+        When you pick it up, say {tag.no}. {tag.other === "closet" ? bring : tag.until ? `Your coat is kept until ${day(tag.until, { time: true })}.` : null}
       </p>
     );
   }

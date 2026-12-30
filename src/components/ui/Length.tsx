@@ -150,7 +150,7 @@ export function UnitSwitch() {
   return (
     <span data-fresh={useFresh(unit)}>
       <button type="button" className={styles.inline} onClick={() => setUnit(other)}>
-        Use {other === "cm" ? "centimetres" : "inches"}
+        Use {other === "cm" ? "centimeters" : "inches"}
       </button>
     </span>
   );

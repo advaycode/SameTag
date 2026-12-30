@@ -46,7 +46,7 @@ describe("what the big picture is, in words", () => {
       stageOf({ ...base, closet: practice, coat: null }),
     ]) {
       expect(`${stage.note} ${stage.alt}`).not.toMatch(/AI-generated/);
-      expect(stage.note).toMatch(/no AI|AI-made|AI person, 3D coat/);
+      expect(stage.note).toMatch(/^(Practice|Simulation): .*(AI-made|AI person, 3D coat)/);
     }
   });
 
@@ -61,8 +61,20 @@ describe("what the big picture is, in words", () => {
     expect(stageOf({ ...base, closet: practice, photo, look: ready(false) })).toMatchObject({
       who: "me",
       picture: { url: "https://result", wall: ["#111111", "#222222"] },
-      note: "Practice: an AI-made stand-in. Nothing went to Clothsy. From tap to picture 19.2\u00a0s.",
+      note: "Practice: an AI-made stand-in for you.",
       alt: "Practice picture: the AI-made person who stands in for you in Coat 27",
+    });
+  });
+
+  it("says of a simulation on the real rail that nobody in it is real", () => {
+    const simulated = coat("27", { worn: { ...coat("27").worn!, ai: false } });
+    expect(stageOf({ ...base, coat: simulated })).toMatchObject({
+      note: "Simulation: AI person, 3D coat",
+      alt: "Simulated picture: an AI-made volunteer in Coat 27",
+    });
+    expect(stageOf({ ...base, photo, look: ready(false) })).toMatchObject({
+      note: "Simulation: an AI-made stand-in for you.",
+      alt: "Simulated picture: the AI-made person who stands in for you in Coat 27",
     });
   });
 

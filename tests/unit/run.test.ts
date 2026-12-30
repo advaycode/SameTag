@@ -343,7 +343,7 @@ describe("a new key only when Clothsy is finished with the old one", () => {
     };
     t.run.start(null);
     await t.dress();
-    expect(message(t)).toBe(`${why} Dress the rail again to collect it. It is not paid for twice.`);
+    expect(message(t)).toBe(`${why} Make the pictures again to collect it. It is not paid for twice.`);
     expect(message(t)).not.toContain("came back");
     expect(key(t)).toBe(before);
 
@@ -359,7 +359,7 @@ describe("a new key only when Clothsy is finished with the old one", () => {
     const before = key(t);
     t.run.start(null);
     await t.dress();
-    expect(message(t)).toBe("Not ready after ten minutes. Dress the rail again to collect it. It is not paid for twice.");
+    expect(message(t)).toBe("Not ready after ten minutes. Make the pictures again to collect it. It is not paid for twice.");
     expect(key(t)).toBe(before);
   });
 
@@ -405,7 +405,7 @@ describe("a new key only when Clothsy is finished with the old one", () => {
     // It was made, and it is not here. That is not "not sent".
     expect(states(t.run)).toEqual(["failed"]);
     expect([...t.run.paid()]).toEqual(t.ids);
-    expect(message(t)).toBe("This coat was off the rail when its picture came. Dress the rail again to collect it. It is not paid for twice.");
+    expect(message(t)).toBe("This coat was off the rail when its picture came. Make the pictures again to collect it. It is not paid for twice.");
     expect(key(t)).toBe(before);
     t.run.start(null);
     await t.dress();
@@ -458,7 +458,7 @@ describe("a new key only when Clothsy is finished with the old one", () => {
     t.run.start(null);
     await t.dress();
     expect(states(t.run)).toEqual(["failed", "stopped", "stopped"]);
-    expect(messages(t.run)).toEqual(Array(3).fill("Clothsy is not working right now. Dress the rail again later. It is not paid for twice."));
+    expect(messages(t.run)).toEqual(Array(3).fill("Clothsy is not working right now. Make the pictures again later. It is not paid for twice."));
     expect(new Set(t.provider.creates.map((one) => one.key))).toEqual(new Set([before]));
     expect(t.provider.credits).toBe(20);
 
@@ -478,7 +478,7 @@ describe("a new key only when Clothsy is finished with the old one", () => {
     };
     t.run.start(null);
     await t.dress();
-    expect(message(t)).toBe("This one could not be started. Dress the rail again. It is not paid for twice.");
+    expect(message(t)).toBe("This one could not be started. Make the pictures again. It is not paid for twice.");
     expect(key(t)).toBe(before);
 
     t.provider.onCreate = create;

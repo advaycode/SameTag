@@ -7,7 +7,7 @@
 import { expect } from "@/lib/client/door";
 import type { HungDTO } from "@/lib/shared/contract";
 
-import { GATE, moment, SECONDS, type Hole, type View, type Way } from "./flight";
+import { GATE, moment, remains, SECONDS, type Hole, type View, type Way } from "./flight";
 import { CARD, CLOTH, HolePainter, MOST, type Look, type Rgb } from "./paint";
 
 export interface Coat {
@@ -108,7 +108,7 @@ const nap = () => new Promise<void>((resolve) => ("requestIdleCallback" in windo
 /** The first picture is always slow. So it is made now, one pixel big, where nobody sees it. */
 function warm(painter: HolePainter | null): HolePainter | null {
   const is = moment({ W: 1, H: 1, from: { x: 0, y: 0, k: 1, turn: 0, open: true }, cloths: 1 }, 0.05);
-  painter?.draw(is, [CARD, { ...CARD, layer: 0 }, CARD], { ratio: 1, veil: 1, bare: 1, wall: [0, 0, 0] });
+  painter?.draw(is, [CARD, { ...CARD, layer: 0 }, CARD], { ratio: 1, veil: 1, bare: 1, left: 1, wall: [0, 0, 0] });
   return painter;
 }
 
@@ -179,6 +179,8 @@ class Passage {
     trip.page = page;
     page.style.transformOrigin = "0 0";
     page.style.willChange = "transform";
+    // What is fixed to the screen would move with it.
+    page.dataset.landing = "";
     const pictures = [...page.querySelectorAll("img")].filter(({ loading }) => loading !== "lazy").map((one) => one.decode().catch(() => undefined));
     void Promise.race([Promise.all(pictures), new Promise((resolve) => setTimeout(resolve, PICTURES_MS))]).then(() => (trip.ready = true));
   }
@@ -216,7 +218,7 @@ class Passage {
       trip.gone = Infinity;
       window.location.assign(trip.leaving.href);
     }
-    this.#painter?.draw(is, trip.looks, { ratio: trip.ratio, veil: Math.min(1, trip.t / 0.07), bare: trip.bare, wall: trip.wall });
+    this.#painter?.draw(is, trip.looks, { ratio: trip.ratio, veil: Math.min(1, trip.t / 0.07), bare: trip.bare, left: remains(trip.t), wall: trip.wall });
     if (trip.t >= 1 && trip.bare === 0) this.#over(trip);
     else requestAnimationFrame(this.#tick);
   };
@@ -225,7 +227,10 @@ class Passage {
     this.#trip = null;
     expect(null);
     trip.off.abort();
-    if (trip.page) for (const name of ["transform", "transform-origin", "will-change"]) trip.page.style.removeProperty(name);
+    if (trip.page) {
+      for (const name of ["transform", "transform-origin", "will-change"]) trip.page.style.removeProperty(name);
+      delete trip.page.dataset.landing;
+    }
     document.documentElement.style.removeProperty("--wall");
     const canvas = this.#painter?.canvas;
     canvas?.remove();

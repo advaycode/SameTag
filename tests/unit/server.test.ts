@@ -8,6 +8,7 @@ import { createAppContext } from "@/lib/server/context";
 import { BARE_PICTURE, SimulationProvider, isPracticePicture } from "@/lib/server/providers/simulation";
 import { RateLimiter } from "@/lib/server/rate-limit";
 import { SessionStore } from "@/lib/server/session-store";
+import { TERMS_DATE } from "@/lib/shared/contract";
 
 import { Clock } from "../helpers/harness";
 
@@ -261,6 +262,30 @@ describe("simulation provider", () => {
     const job = await alone.createTryOn({ ...input, personImageId: person.id, garmentImageId: garment.id }, "key-aaaaaaaa");
     expect((await alone.getTryOn(job.id)).resultUrl).toBe(BARE_PICTURE);
     expect(BARE_PICTURE).toBe(practice.bare.file);
+  });
+
+  it("answers on the real rail as it does in the practice closet: the volunteer is one person, a visitor another", async () => {
+    const clock = new Clock();
+    const ctx = createAppContext({ config: { ...readConfig({ NODE_ENV: "test" }), simulationDelayMs: 1000 }, now: clock.read, deskTimers: false });
+    const { provider, store } = ctx.closet;
+    const [volunteer, visitor] = [new Uint8Array([1, 2, 3]), new Uint8Array([4, 5, 6])];
+    const garment = await provider!.uploadImage(new Uint8Array(10), "image/png");
+    const camel = practice.garments.find((one) => one.title === input.title)!;
+    let n = 0;
+    const seen = async (bytes: Uint8Array, title = input.title) => {
+      const person = await provider!.uploadImage(bytes, "image/jpeg");
+      const job = await provider!.createTryOn({ ...input, title, personImageId: person.id, garmentImageId: garment.id }, `key-aaaaaaa${(n += 1)}`);
+      clock.advance(2000);
+      return (await provider!.getTryOn(job.id)).resultUrl;
+    };
+    // Nobody has said yes to being the volunteer yet.
+    expect(await seen(volunteer)).toBe(camel.you!.file);
+    const photo = { sha: shaOf(volunteer), file: `${shaOf(volunteer)}.jpg`, type: "image/jpeg" as const, width: 3, height: 4, wall: ["#ffffff", "#ffffff"] as [string, string] };
+    store.setModel({ photo, terms: TERMS_DATE, until: clock.now + 1e9 });
+    expect(await seen(volunteer)).toBe(camel.worn!.file);
+    expect(await seen(visitor)).toBe(camel.you!.file);
+    // A coat of theirs that this app has no picture of is on nobody.
+    expect(await seen(visitor, "A coat somebody hung today")).toBe(practice.you.file);
   });
 
   it("only ever names files that this app ships", () => {

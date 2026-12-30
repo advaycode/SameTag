@@ -17,7 +17,7 @@ export type Task = (props: { counter: Counter; param: string | null }) => ReactN
 let opened = false;
 
 /** What this screen is, as large as it gets. */
-export function Title({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+export function Title({ children, aside, small }: { children: ReactNode; aside?: ReactNode; small?: true }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (opened) ref.current?.focus({ preventScroll: true });
@@ -25,7 +25,7 @@ export function Title({ children, aside }: { children: ReactNode; aside?: ReactN
   }, []);
   return (
     <div className={styles.head}>
-      <h1 ref={ref} tabIndex={-1} className={styles.title}>
+      <h1 ref={ref} tabIndex={-1} className={styles.title} data-small={small && ""}>
         {children}
       </h1>
       {aside}
@@ -155,7 +155,7 @@ export interface Frame {
   picture: PictureDTO;
   alt: string;
   hung: HungDTO | null;
-  /** "12 s", "waiting", "not true": in the corner beside the number, so no longer than that. On a phone there are 114 pixels for both. */
+  /** "12 s", "waiting", "no match": in the corner beside the number, so no longer than that. On a phone there are 114 pixels for both. */
   said: string | null;
 }
 

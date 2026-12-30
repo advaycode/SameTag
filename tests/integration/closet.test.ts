@@ -291,7 +291,6 @@ describe("a practice closet", () => {
   });
 });
 
-/** Which visit a visitor's cookie belongs to. */
 describe("a coat swap in a real closet", () => {
   it("follows both halves of the tag", async () => {
     const t = await closet();

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { askLine, clock, count, day, listOf, placeLine, reasonsOf, seconds, sizeLine } from "@/lib/closet/words";
+import { PARTS, clock, count, day, listOf, paperLine, partName, placeLine, reasonsOf, seconds, sizeLine } from "@/lib/closet/words";
 import { useNow } from "@/lib/client/clock";
 import { onward } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
@@ -59,15 +59,15 @@ export const Hang: Task = ({ counter: { state, send, busy, error } }) => {
             {done.title} is number {done.no}.
           </Said>
           <p className={ui.text}>
-            {done.ask ? `Write this on its paper tag: This coat costs a smaller one. ${askLine(done.ask, unit)}` : "It asks for nothing. Whoever wants it can just take it."}
+            {done.ask ? `Write this on its paper tag: ${paperLine(done.ask, unit)}` : "It asks for nothing. Whoever wants it can just take it."}
           </p>
-          {done.cut ? null : <p className={ui.text}>We couldn’t tell the coat from the floor in that photo, so it hangs there without a picture. It can still be tried on. A floor in another colour helps.</p>}
+          {done.cut ? null : <p className={ui.text}>We couldn’t tell the coat from the floor in that photo, so it hangs there without a picture. It can still be tried on. A floor in another color helps.</p>}
           <Pair>
             <a className={ui.go} href={`#hang/${Number(done.no) + 1}`}>
               Hang another
             </a>
             <a className={ui.go} href="#dress">
-              Dress the rail
+              Make the pictures
             </a>
           </Pair>
         </div>
@@ -175,10 +175,10 @@ export function runLine({ run, coats }: CounterResponse): string {
   }
   const without = coats.filter((coat) => coat.photographed && !coat.worn).length;
   if (coats.length === 0) return "no coats yet";
-  return without > 0 ? `${without} without a picture` : "all dressed";
+  return without > 0 ? `${without} without a picture` : "all there";
 }
 
-const altOf = (coat: { title: string }, live: boolean) => `${live ? "AI-generated picture" : "Simulated picture"}: the volunteer in ${coat.title}`;
+const altOf = (coat: { title: string }, live: boolean) => (live ? `AI-generated picture: the volunteer in ${coat.title}` : `Simulated picture: an AI-made volunteer in ${coat.title}`);
 
 export const Dress: Task = ({ counter: { state, heardAt, send, busy, error, clear } }) => {
   const say = useSay();
@@ -205,7 +205,7 @@ export const Dress: Task = ({ counter: { state, heardAt, send, busy, error, clea
   if (!model) {
     return (
       <>
-        <Title>Dress the rail</Title>
+        <Title>Make the pictures</Title>
         <div className={ui.form}>
           <p className={ui.text}>One adult who agreed is photographed once. Then the whole rail can be shown on them.</p>
           <a className={ui.go} href="#volunteer">
@@ -222,12 +222,12 @@ export const Dress: Task = ({ counter: { state, heardAt, send, busy, error, clea
   const start = async (ids: string[] | null, offered?: number) => {
     if (!(await send((api) => api.act({ act: "dress", ids, offered })))) return;
     window.scrollTo({ top: 0 });
-    say("The rail is being dressed.");
+    say("The pictures are being made.");
   };
   // In practice there is nothing left to dress, so doing it again is what there is to see.
   const play = state.practice && !running && state.tryOnReady && photographed.length > 0 && photographed.every((coat) => coat.worn !== null && coat.worn.checked !== null);
   const price = (all: readonly StaffCoatDTO[]) => {
-    if (!live) return `${count(all.length, "try-on")}. A simulation: no AI is asked and no credit is used.`;
+    if (!live) return `${count(all.length, "try-on")}. ${state.practice ? "Practice" : "A simulation"} uses no credits.`;
     const paid = all.filter((coat) => coat.paid).length;
     if (paid === all.length) return `${paid === 1 ? "It is" : "They are"} paid for already, so this uses no new credit.`;
     return `${count(all.length, "try-on")}, ${count(all.length - paid, "credit")}${state.credits === null ? "" : ` of ${state.credits}`}.${paid > 0 ? ` ${paid} of them ${paid === 1 ? "is" : "are"} paid for already.` : ""}`;
@@ -247,7 +247,7 @@ export const Dress: Task = ({ counter: { state, heardAt, send, busy, error, clea
   return (
     <>
       <Title aside={run ? <time className={styles.clock}>{running ? clock(run.elapsedMs + since) : seconds(run.elapsedMs)}</time> : null}>
-        {!run ? "Dress the rail" : running ? `${how(run).making} being made, ${how(run).waiting} waiting` : `${how(run).done} of ${run.items.length} made`}
+        {!run ? "Make the pictures" : running ? `${how(run).making} being made, ${how(run).waiting} waiting` : `${how(run).done} of ${run.items.length} made`}
       </Title>
       {run ? <Under run={run} live={live} /> : null}
       <div role="status" className={styles.reasons}>
@@ -262,7 +262,7 @@ export const Dress: Task = ({ counter: { state, heardAt, send, busy, error, clea
       {play ? (
         <div className={ui.form}>
           <button className={ui.go} disabled={busy} onClick={() => void start(photographed.map((coat) => coat.id))}>
-            Dress all {photographed.length} once more
+            Make all {photographed.length} once more
           </button>
           <p className={ui.text}>{price(photographed)}</p>
           <Trouble error={error} />
@@ -273,21 +273,21 @@ export const Dress: Task = ({ counter: { state, heardAt, send, busy, error, clea
           <a className={ui.go} href="#check">
             Check the pictures
           </a>
-          <p className={ui.text}>Nobody sees a picture on the rail before somebody here has said that it is true.</p>
+          <p className={ui.text}>Nobody sees a picture on the rail before somebody here has said that it matches the coat.</p>
         </div>
       ) : null}
       {frames.length > 0 ? <Frames frames={frames} /> : null}
       <div className={ui.form} data-fresh={fresh}>
         <p className={ui.text}>
           {frames.length === 0
-            ? "There is nothing on the rail to dress yet."
+            ? "There is nothing on the rail to make pictures of yet."
             : live
               ? frames.some((frame) => frame.state === "done")
                 ? "AI-generated pictures of one volunteer, all from one photo."
                 : "The volunteer’s own photo. No picture has been made yet."
               : state.practice
-                ? "Practice closet: an AI-made person in our own 3D coats. Clothsy made none of these."
-                : "Simulation. Clothsy was not asked for these pictures."}
+                ? "Practice closet: an AI-made person in our own 3D coats."
+                : "Simulation: AI person, 3D coats."}
         </p>
         {play ? null : <Trouble error={error} />}
         {running ? (
@@ -303,7 +303,7 @@ export const Dress: Task = ({ counter: { state, heardAt, send, busy, error, clea
         ) : without.length > 0 ? (
           <>
             <button className={ui.go} disabled={busy} onClick={() => void start(null, without.length)}>
-              Dress {count(without.length, "coat")}
+              Make {count(without.length, "picture")}
             </button>
             <p className={ui.text}>{price(without)}</p>
           </>
@@ -354,7 +354,7 @@ function Under({ run, live }: { run: RunDTO; live: boolean }) {
   );
 }
 
-/* --------------------------- true or not true --------------------------- */
+/* -------------------------- it matches, or not -------------------------- */
 
 const shownOf = (coat: StaffCoatDTO | null | undefined) => ({ id: coat?.id ?? null, url: coat?.worn?.picture.url ?? null });
 
@@ -386,7 +386,7 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
   if (!coat?.worn) {
     return (
       <>
-        <Title>{dressed.length === 0 ? "There are no pictures yet" : `${dressed.length - wrong.length} of ${dressed.length} are true`}</Title>
+        <Title>{dressed.length === 0 ? "There are no pictures yet" : `${dressed.length - wrong.length} of ${dressed.length} ${dressed.length - wrong.length === 1 ? "matches" : "match"}`}</Title>
         {dressed.length > 0 ? (
           <Frames
             frames={dressed.map((one) => ({
@@ -397,22 +397,22 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
               picture: one.worn!.picture,
               alt: altOf(one, one.worn!.ai),
               hung: one.hung,
-              said: one.worn!.checked ? "true" : "not true",
+              said: one.worn!.checked ? "matches" : "no match",
             }))}
           />
         ) : null}
         <div className={ui.form}>
           <p className={ui.text}>
             {dressed.length === 0
-              ? "Dress the rail first."
+              ? "Make the pictures first."
               : state.practice
-                ? "Practice closet: an AI-made person in our own 3D coats. Clothsy made none of these."
-                : `Checked by hand, against the real coat: ${listOf(WRONG_PARTS)}. If one of them is wrong, the picture is not true, and it stays off the rail.`}
+                ? "Practice closet: an AI-made person in our own 3D coats."
+                : `Checked by hand, against the real coat: ${listOf(PARTS)}. If one of them is wrong, the picture stays off the rail.`}
           </p>
           {wrong.map((one) => (
             <CoatLine key={one.id} coat={one}>
               <p>
-                Not true: the {one.worn!.wrong}.{trick?.no === one.no ? " That one was wrong on purpose." : ""}
+                No match: the {partName(one.worn!.wrong!)}.{trick?.no === one.no ? " That one was wrong on purpose." : ""}
               </p>
               <button type="button" className={ui.inline} disabled={busy} onClick={() => void send((api) => api.act({ act: "dress", ids: [one.id] })).then((said) => said && (window.location.hash = "dress"))}>
                 Make its picture again{state.mode === "live" ? ", 1 credit" : ""}
@@ -436,7 +436,7 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
           ) : null}
           <Trouble error={error} />
           <a className={ui.go} href={dressed.length === 0 ? "#dress" : "#"}>
-            {dressed.length === 0 ? "Dress the rail" : "Done"}
+            {dressed.length === 0 ? "Make the pictures" : "Done"}
           </a>
         </div>
       </>
@@ -457,13 +457,13 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
       </Title>
       <figure className={styles.proof}>
         <Figure key={worn.picture.url} picture={worn.picture} alt={altOf(coat, worn.ai)} />
-        <figcaption>{worn.ai ? "AI-generated picture" : state.practice ? "AI-made person, our own 3D coat" : "Simulated picture, no AI request"}</figcaption>
+        <figcaption>{worn.ai ? "AI-generated picture" : state.practice ? "AI-made person, our own 3D coat" : "Simulation: AI person, 3D coat"}</figcaption>
       </figure>
       <div className={ui.form}>
         <div className={styles.real}>
           <CoatPicture hung={coat.hung} title={`The real ${coat.title}`} color={coat.color} className={styles.beside} />
           <p className={ui.text}>
-            Hold the real coat next to the picture. Look at the {listOf(WRONG_PARTS)}. If one of them is wrong, it is not true.{trick?.said === null ? " One of these pictures is wrong on purpose." : ""}
+            Hold the real coat next to the picture. Look at the {listOf(PARTS)}. If one of them is wrong, it doesn’t match.{trick?.said === null ? " One of these pictures is wrong on purpose." : ""}
           </p>
         </div>
         <Trouble error={error} />
@@ -471,8 +471,8 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
           <div className={styles.picks} role="group" aria-label="What is wrong?">
             <p className={ui.name}>What is wrong?</p>
             {WRONG_PARTS.map((part) => (
-              <button key={part} type="button" disabled={busy} onClick={() => void judge((api) => api.act({ act: "not-true", id: coat.id, picture: worn.picture.url, wrong: part }), "Not true. It is off the rail.")}>
-                The {part}
+              <button key={part} type="button" disabled={busy} onClick={() => void judge((api) => api.act({ act: "not-true", id: coat.id, picture: worn.picture.url, wrong: part }), "No match. It is off the rail.")}>
+                The {partName(part)}
               </button>
             ))}
             <button type="button" onClick={() => setAsking(false)}>
@@ -480,12 +480,12 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
             </button>
           </div>
         ) : (
-          <Pair label="Is the picture true?">
-            <button type="button" className={ui.go} disabled={busy || fresh} onClick={() => void judge((api) => api.act({ act: "true", id: coat.id, picture: worn.picture.url }), "True.")}>
-              True
+          <Pair label="Does the picture match the coat?">
+            <button type="button" className={ui.go} disabled={busy || fresh} onClick={() => void judge((api) => api.act({ act: "true", id: coat.id, picture: worn.picture.url }), "It matches.")}>
+              It matches
             </button>
             <button type="button" className={ui.go} disabled={busy || fresh} onClick={() => setAsking(true)}>
-              Not true
+              It doesn’t
             </button>
           </Pair>
         )}
@@ -572,7 +572,7 @@ export const Volunteer: Task = ({ counter: { state, send, busy, error, clear } }
           )}
           {state.practice ? null : (
             <p className={ui.text}>
-              That empties this server. {state.mode === "live" ? `Clothsy keeps its own copies for up to 90 days. Write to ${SUPPORT_EMAIL} to have them deleted sooner.` : "This is a simulation: it sends nothing to Clothsy."}
+              That empties this server.{state.mode === "live" ? ` Clothsy keeps its own copies for up to 90 days. Write to ${SUPPORT_EMAIL} to have them deleted sooner.` : null}
             </p>
           )}
         </div>

@@ -35,7 +35,8 @@ export const herePath = (): string => plain(window.location.pathname);
 export const isHere = (path: string): boolean => herePath() === plain(path);
 
 /**
- * The front page starts inside the hole of a tag, once per visit. That has to
- * be known before the first picture is painted, so it cannot wait for React.
+ * Once per visit the front page first says how it all works, and it starts
+ * inside the hole of a tag. That has to be known before the first picture is
+ * painted, so it cannot wait for React.
  */
-export const WAY_IN = `try{if(${JSON.stringify(["/", "/practice", "/practice/"].map(asset))}.includes(location.pathname)&&!location.hash&&!sessionStorage.getItem("sametag:opened")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.opening=""}catch{}`;
+export const WAY_IN = `try{if(${JSON.stringify(["/", "/practice", "/practice/"].map(asset))}.includes(location.pathname)&&!location.hash&&!sessionStorage.getItem("sametag:opened")){history.replaceState(history.state,"","#how");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.opening=""}}catch{}`;

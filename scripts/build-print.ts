@@ -65,11 +65,10 @@ function tagSvg(): string {
     <line x1="0" y1="${tear}" x2="${width}" y2="${tear}" stroke="#15171a" stroke-width=".45" stroke-dasharray="2.4 1.8"/>
     <text x="14" y="${tear + 16}" class="no">No.</text>${blank(35, tear + 17, 40)}
     ${ring(lowerEyelet)}
-    ${line("This coat costs", tear + 36)}
-    ${line("a smaller one.", tear + 51)}
-    ${line("Sleeve", tear + 66, `${blank(71, tear + 67, 24)}<text x="98" y="${tear + 66}" class="words">to</text>${blank(116, tear + 67, 24)}<text x="143" y="${tear + 66}" class="words">cm.</text>`)}
-    ${line("Or nothing.", tear + 81)}
-    ${line("Just take it.", tear + 96)}
+    ${line("This coat is free.", tear + 38)}
+    ${line("Bring a small one", tear + 54)}
+    ${line("if you have one:", tear + 70)}
+    ${line("sleeve", tear + 86, `${blank(71, tear + 87, 24)}<text x="98" y="${tear + 86}" class="words">to</text>${blank(116, tear + 87, 24)}<text x="143" y="${tear + 86}" class="words">cm.</text>`)}
   </g>
   <!-- outside the cut line: a check that the printer did not shrink the page -->
   <g transform="translate(8 90)"><line x1="0" y1="0" x2="0" y2="50" stroke="#15171a" stroke-width=".4"/><line x1="-1.5" y1="0" x2="1.5" y2="0" stroke="#15171a" stroke-width=".4"/><line x1="-1.5" y1="50" x2="1.5" y2="50" stroke="#15171a" stroke-width=".4"/>
@@ -81,7 +80,7 @@ const STEPS: Array<[string, string]> = [
   ["Glue each one to stiff white card.", "Let it dry flat under a book, or it curls."],
   ["Cut the outline and the coat shape.", "Use a craft knife and a ruler, on something you don't mind scratching."],
   ["Punch the two red rings.", "The top one holds the yarn. The lower one keeps the bottom half on the big coat after the tear."],
-  ["Prick the dashed line.", "A row of pin holes about 2 mm apart, so it tears clean. Practise on a spare."],
+  ["Prick the dashed line.", "A row of pin holes about 2 mm apart, so it tears clean. Practice on a spare."],
   ["Write the number twice.", "The same number above and below the dashed line. In the app, type that number when you hang the coat."],
   ["Write the sleeve range.", "The size a child is waiting for, then 6 cm more. For a 62 cm sleeve: 62 to 68."],
   ["Hang it on red yarn.", "On the front of the coat, so its cloth shows through the hole. Only tag coats the closet can spare."],
@@ -147,16 +146,16 @@ async function releaseHtml(): Promise<string> {
   <div class="tick"><i></i><div><b>All of it being shown in public:</b> in the contest video on YouTube, on the SameTag website and on the project's Devpost page.</div></div>
 
   <h2>What Clothsy AI does with my photo</h2>
-  <p>It keeps my photo, the picture of the coat and the result for 90 days. Its staff can see them, to check quality and safety, and it uses them to train its AI. That includes tries that fail. It may keep an uploaded photo it never used for up to 35 days. Deleting a picture later does not undo what its AI has already learned. To ask for earlier deletion: support@fabricvton.com. Terms: clothsyai.fabricvton.com/tos (as of 24 December 2026).</p>
+  <p>It keeps my photo, the picture of the coat and the result for 90 days. Its staff can see them, to check quality and safety, and it uses them to train its AI. That includes tries that fail. It may keep an uploaded photo it never used for up to 35 days. Deleting a picture later does not undo what its AI has already learned. To ask for earlier deletion: support@fabricvton.com. Terms: clothsyai.fabricvton.com/tos (as of December 24, 2026).</p>
 
   <h2>What the contest may do</h2>
-  <p>Its rules let the organiser and Devpost promote the project, and use the names, likenesses and voices in it, in contest materials for 3 years after the contest. The winners are due around 31 January 2027.</p>
+  <p>Its rules let the organizer and Devpost promote the project, and use the names, likenesses and voices in it, in contest materials for 3 years after the contest. The winners are due around January 31, 2027.</p>
 
   <h2>When it ends</h2>
   <p>SameTag stops showing me on ______________________ (date). I can ask for that sooner, at any time and without giving a reason, by contacting ________________________________________. My pictures and the film then come off the website and YouTube within 7 days. Nobody can take back copies other people made, or what Clothsy AI and the contest may do, described above.</p>
 
   <h2>What SameTag promises</h2>
-  <p>Every AI picture of me is labelled “AI-generated”. I'm shown only in coats, and never to sell anything, mislead anyone or make fun of me. My name isn't shown, unless I write one here: ______________________________</p>
+  <p>Every AI picture of me is labeled “AI-generated”. I'm shown only in coats, and never to sell anything, mislead anyone or make fun of me. My name isn't shown, unless I write one here: ______________________________</p>
 
   <h2>I confirm</h2>
   <p>I am 18 or older. I am saying yes freely. I am not being paid, and saying no would not have stopped me from getting a coat.</p>

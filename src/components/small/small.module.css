@@ -5,7 +5,6 @@
  */
 
 .page {
-  --edge: clamp(1.25rem, 3.4vw, 3rem);
   --cm: 4px;
   /* Three of them fit beside each other. */
   --least: min(14.25rem, 24.5vw);
@@ -14,34 +13,14 @@
   grid-template-rows: auto auto auto auto 1fr;
   gap: 0 3rem;
   min-height: 100dvh;
+  padding-bottom: var(--tabs);
   overflow: clip;
   background: var(--wall);
   color: var(--on-wall);
 }
 
 .top {
-  display: flex;
   grid-column: 1 / -1;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 1.5rem var(--edge) 1.25rem;
-}
-
-.brand {
-  padding-block: 0.75rem;
-  margin-block: -0.75rem;
-  font-size: var(--t-2);
-  font-weight: 800;
-  font-stretch: 120%;
-  line-height: 1;
-  text-decoration: none;
-}
-
-.other {
-  padding-block: 0.75rem;
-  margin-block: -0.75rem;
-  font-weight: 680;
-  font-stretch: 110%;
 }
 
 /* ------------------------------- the rail ------------------------------- */
@@ -321,10 +300,6 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto auto auto 1fr;
     gap: 0;
-  }
-
-  .top {
-    padding-block: 1.25rem 0.75rem;
   }
 
   .head {

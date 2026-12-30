@@ -1,10 +1,11 @@
 .page {
   --cm: min(0.74dvh, 0.68vw);
-  --rail: calc(5 * var(--cm));
+  --rail: calc(var(--bar) + 5 * var(--cm));
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100dvh;
+  padding-bottom: var(--tabs);
   overflow: clip;
   background: var(--wall);
   color: var(--on-wall);
@@ -14,21 +15,11 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.page[data-empty] .brand {
-  top: 0;
-}
-
-.brand {
+.page > .top {
   position: absolute;
-  z-index: 2;
-  top: calc(9 * var(--cm));
+  top: 0;
   right: 0;
-  padding: 1.25rem clamp(1.25rem, 3.4vw, 3rem);
-  font-size: var(--t-2);
-  font-weight: 800;
-  font-stretch: 120%;
-  line-height: 1;
-  text-decoration: none;
+  left: 0;
 }
 
 .things {
@@ -71,11 +62,11 @@
   display: grid;
   align-content: center;
   gap: 1.75rem;
-  padding: 6rem clamp(1.25rem, 3.4vw, 3rem) 4rem 0;
+  padding: calc(var(--bar) + 3rem) var(--edge) 4rem 0;
 }
 
 .page[data-empty] .words {
-  padding-left: clamp(1.25rem, 3.4vw, 3rem);
+  padding-left: var(--edge);
 }
 
 .words h1 {
@@ -111,15 +102,10 @@
     grid-template-rows: 1fr;
   }
 
-  /* Above the rail: next to the coat there is no wall left to write on. */
-  .brand {
-    top: 0;
-    right: auto;
-    left: 0;
-  }
-
+  /* In front of the fade below it. */
   .half {
     --wide: min(38dvh, 78vw);
+    z-index: 1;
     top: calc(38 * var(--cm));
     left: calc(var(--wide) * -0.6);
   }
@@ -129,5 +115,17 @@
     padding: 1.5rem 1.25rem 2.5rem;
     background: var(--wall);
     position: relative;
+  }
+
+  /* The coat is longer than its place. It fades out there, and is gone before the tag in front of it ends. */
+  .words::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 9rem;
+    background: linear-gradient(transparent, var(--wall) 66%);
+    content: "";
+    pointer-events: none;
   }
 }

@@ -303,7 +303,7 @@ export class RailRun {
       }
       // Clothsy never said that it failed. The same key gets the same picture next time.
       const why = job.error.code === "TIMEOUT" ? "Not ready after ten minutes." : job.error.code === "INVALID_API_KEY" ? "Clothsy did not accept this server's key." : "Clothsy did not answer about this one.";
-      this.#close(run, item, "failed", `${why} Dress the rail again to collect it. It is not paid for twice.`);
+      this.#close(run, item, "failed", `${why} Make the pictures again to collect it. It is not paid for twice.`);
       return STOPS_EVERYTHING.has(job.error.code) ? { worked: false, rest: why } : NEXT;
     }
 
@@ -319,7 +319,7 @@ export class RailRun {
     try {
       const bytes = await provider!.fetchResult(job.resultUrl!);
       if (provider!.kind === "live" && this.#o.requireLabel && !hasAiLabel(bytes)) {
-        this.#close(run, item, "failed", "The file came without Clothsy's AI label, so it was not kept. Dressing it again fetches the same file, at no cost.");
+        this.#close(run, item, "failed", "The file came without Clothsy's AI label, so it was not kept. Making it again fetches the same file, at no cost.");
         return { worked: false, rest: NOT_SENT };
       }
       const picture = await keepPicture(pictures, bytes);
@@ -333,7 +333,7 @@ export class RailRun {
         // The coat left, or the volunteer withdrew, while it was being made. If it is put
         // back, the same key gets this same picture: it is paid for already.
         if (!store.usedPictures().has(picture.sha)) pictures.remove([picture.sha]);
-        if (store.model?.photo.sha === run.model) this.#close(run, item, "failed", "This coat was off the rail when its picture came. Dress the rail again to collect it. It is not paid for twice.");
+        if (store.model?.photo.sha === run.model) this.#close(run, item, "failed", "This coat was off the rail when its picture came. Make the pictures again to collect it. It is not paid for twice.");
         else this.#close(run, item, "stopped", null);
         return NEXT;
       }
@@ -396,19 +396,19 @@ function refusedBecause(job: DeskJob): string {
     case "INVALID_API_KEY":
       return "Clothsy did not accept this server's key.";
     case "RATE_LIMITED":
-      return "Clothsy asked us to slow down. Dress the rail again in a minute.";
+      return "Clothsy asked us to slow down. Make the pictures again in a minute.";
     case "UNAVAILABLE":
-      return "Clothsy is not working right now. Dress the rail again later. It is not paid for twice.";
+      return "Clothsy is not working right now. Make the pictures again later. It is not paid for twice.";
     case "IMAGE_REJECTED":
     case "UNSUPPORTED_IMAGE":
     case "IMAGE_TOO_LARGE":
       return "Clothsy could not use one of the two photos. Look at the photo of this coat first.";
     case "INVALID_IMAGE_ID":
-      return "An upload had expired. Dress the rail again and it is sent once more.";
+      return "An upload had expired. Make the pictures again and it is sent once more.";
     case "CONSENT_REQUIRED":
       return "Clothsy did not accept the consent this server sent. Nothing was charged.";
     default:
       // The answer may be all that got lost. The same key finds the same picture.
-      return "This one could not be started. Dress the rail again. It is not paid for twice.";
+      return "This one could not be started. Make the pictures again. It is not paid for twice.";
   }
 }

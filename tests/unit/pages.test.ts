@@ -37,7 +37,7 @@ describe("what a grown-up's half of the tag says", () => {
   });
 
   it("says how long a coat is kept, and that an unknown link keeps nothing", () => {
-    expect(headOf(tag({ status: "aside", until: "2026-12-26T17:39:00Z" }))).toMatch(/^Yours until \w{3} \d+ \w+, .+\.$/);
+    expect(headOf(tag({ status: "aside", until: "2026-12-26T17:39:00Z" }))).toMatch(/^Kept for you until \w{3}, \w{3}\u00a0\d+, .+\.$/);
     expect(headOf(null)).toBe("Nothing is being kept under this link.");
   });
 
@@ -62,21 +62,21 @@ describe("what a grown-up's half of the tag says", () => {
     }
   });
 
-  it("says what to say at the counter for as long as the coat is kept, whatever became of the other half", () => {
+  it("says what to say when it is picked up for as long as the coat is kept, whatever became of the other half", () => {
     const read = (data: TagDTO) => renderToStaticMarkup(createElement(HalfPage, { where: "closet", wall: "#dfe3e5", tagKey: "k", data })).replace(/<[^>]+>/g, "");
     const until = "2026-12-26T17:39:00Z";
     for (const other of ["small-coat", "home"] as const) {
       const text = read(tag({ status: "aside", until, other }));
-      expect(text).toContain("Say 27 at the counter.");
+      expect(text).toContain("When you pick it up, say 27.");
       // There are two coats on this page now, so the button says which one.
       expect(text).toContain("Let the big coat go");
       // The hour is the reader's own, and the server does not know it.
-      expect(text).not.toMatch(/kept until/);
+      expect(text).not.toMatch(/kept (for you )?until/i);
     }
     const text = read(tag({ status: "aside", until }));
-    expect(text).toContain("Say 27 at the counter.");
+    expect(text).toContain("When you pick it up, say 27.");
     expect(text).toContain("Change my mind");
-    expect(read(tag({ other: "home" }))).not.toContain("at the counter");
+    expect(read(tag({ other: "home" }))).not.toContain("pick it up");
   });
 });
 

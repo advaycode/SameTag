@@ -83,7 +83,7 @@ test("Back finds the private page again, with the words to say at the counter", 
   await page.getByRole("button", { name: "Copy this page’s link" }).click();
   await expect(page.getByRole("button", { name: "Copy it from the address bar" })).toBeVisible();
 
-  for (const way of ["SameTag", "For a grown-up"]) {
+  for (const way of ["SameTag", "Coats"]) {
     await page.getByRole("link", { name: way, exact: true }).click();
     await expect(page).toHaveURL(/\/practice\/?$/);
     await expect(page.getByRole("slider", { name: "Coats on the rail" })).toBeVisible();
@@ -117,7 +117,7 @@ test("the coats are one step on from their page, and Back takes every step once"
   await expect(rail).toBeVisible();
   await expect(page).toHaveURL(/\/practice\/small\/?$/);
   await keepsThePlace(page);
-  await page.getByRole("link", { name: "For a grown-up" }).click();
+  await page.getByRole("link", { name: "Coats", exact: true }).click();
   await expect(slider(page)).toBeVisible();
   await page.goBack();
   await expect(rail).toBeVisible();
@@ -127,7 +127,7 @@ test("the coats are one step on from their page, and Back takes every step once"
 
 test("an answer that comes after they went back still leads to what is kept for them", { tag: "@server" }, async ({ page }) => {
   await atTheRail(page, "/practice");
-  await page.getByRole("link", { name: "For a child" }).click();
+  await page.getByRole("link", { name: "Kids’ coats" }).click();
   await expect(page).toHaveURL(/\/practice\/small\/?$/);
   await fits(page);
   let answer = () => {};

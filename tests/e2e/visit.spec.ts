@@ -25,7 +25,7 @@ test("nothing leaves the device before a yes, and one button takes it all away a
   await page.getByRole("button", { name: "Use this one" }).click();
 
   // What they agree to, in the headline and not behind a link.
-  await expect(page.getByRole("heading", { name: "Clothsy, the AI company, keeps your photo, the coat’s photo and the picture for 90 days, even if it fails, and trains its AI on them." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Clothsy, the AI service, keeps your photo, the coat’s photo and the picture for 90 days, even if it fails, and trains its AI on them." })).toBeVisible();
   for (const said of ["Clothsy’s staff can see what it keeps, to check quality and safety.", "The link to your picture stops after 24 hours, their copies stay.", "support@fabricvton.com"]) await expect(page.getByText(said)).toBeVisible();
   await expect(page.getByRole("link", { name: "Clothsy’s terms" })).toHaveAttribute("href", "https://clothsyai.fabricvton.com/tos");
   await shoot("consent");
@@ -37,7 +37,7 @@ test("nothing leaves the device before a yes, and one button takes it all away a
   const me = page.getByRole("img", { name: /you in Camel wool overcoat/i });
   await expect(me).toBeVisible();
   await expect(me).toHaveAccessibleName(/simulat|render/i);
-  await expect(page.getByText(/^Simulation, no AI request\. From tap to picture [\d.]+\ss\./)).toBeVisible();
+  await expect(page.getByText("Simulation: an AI-made stand-in for you.")).toBeVisible();
   await shoot("me");
   expect(sent.filter((one) => one.endsWith("/photo"))).toHaveLength(1);
   expect(sent.filter((one) => one.endsWith("/tryons"))).toHaveLength(1);
@@ -55,8 +55,7 @@ test("nothing leaves the device before a yes, and one button takes it all away a
     await turnTheTag();
     await expect(page.getByText("Person photo, sent once.")).toBeVisible();
     await expect(page.getByText("GET /tryons/{id}")).toBeVisible();
-    await expect(page.getByText("Simulation: nothing was sent. A live picture takes these calls:")).toBeVisible();
-    await expect(page.getByText(/^Clothsy’s AI was not asked\./)).toBeVisible();
+    await expect(page.getByText("Simulation. A live picture takes these calls to Clothsy:")).toBeVisible();
     await shoot("back-of-the-tag");
     await putItDown();
   });
@@ -78,7 +77,7 @@ test("nothing leaves the device before a yes, and one button takes it all away a
   // On the wall for everybody, and said once to whoever listens to the page.
   await expect(page.getByRole("main").getByText(/^Gone from this page and from this server\./)).toBeVisible();
   // Nothing was ever sent here, so nobody is told to write to Clothsy about it.
-  await expect(page.getByRole("status")).toHaveText("Gone from this page and from this server. Clothsy never got it.");
+  await expect(page.getByRole("status")).toHaveText("Gone from this page and from this server.");
   await expect(page.getByRole("img", { name: /you in/i })).toHaveCount(0);
   await shoot("removed");
   // The next picture starts with a photo and a yes again.
@@ -95,7 +94,7 @@ test("a no keeps the volunteer, and sends nothing", { tag: "@server" }, async ({
   await page.getByRole("button", { name: "See it on me" }).click();
   await page.locator("input[type=file]").setInputFiles(SOMEBODY);
   await page.getByRole("button", { name: "Use this one" }).click();
-  await page.getByRole("button", { name: "No, keep the volunteer" }).click();
+  await page.getByRole("button", { name: "No, skip this" }).click();
   await expect(page.getByRole("button", { name: "See it on me" })).toBeVisible();
   await page.waitForTimeout(400);
   expect(sent).toEqual([]);
@@ -105,37 +104,32 @@ test("a coat is kept with one tap, looks taken to others, and can go back", { ta
   const title = info.project.name === "phone" ? "Green and navy check coat" : "Navy peacoat";
   await atTheRail(page);
   await slideTo(page, title);
-  await page.getByRole("button", { name: /Costs a smaller coat\. Or nothing\.|Free\. Just take it\./ }).click();
+  await page.getByRole("button", { name: "Take it", exact: true }).click();
   await shoot("tag");
 
-  const just = page.getByRole("button", { name: /^I’ll (just )?take it$/ });
-  const small = page.getByRole("button", { name: "I have a small coat" });
-  if (await small.isVisible()) {
-    // Two answers of the same size, side by side.
-    const [a, b] = [(await small.boundingBox())!, (await just.boundingBox())!];
-    expect(Math.abs(a.width - b.width)).toBeLessThan(1);
-    expect(Math.abs(a.height - b.height)).toBeLessThan(1);
-  }
-  await just.click();
-  await expect(page.getByRole("heading", { name: /^Yours until/ })).toBeVisible();
+  // It is offered without a condition, and there is one answer to that.
+  await expect(page.getByRole("heading", { name: "Take it. It’s free." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Can you bring a small one?" })).toHaveCount(0);
+  await page.getByRole("button", { name: "I’ll take it" }).click();
+  await expect(page.getByRole("heading", { name: /^Kept for you until/ })).toBeVisible();
   await shoot("torn");
 
   await somebody(browser, async (other) => {
     await atTheRail(other);
     await slideTo(other, title);
-    await expect(other.getByRole("button", { name: "Someone is coming for this one." })).toBeVisible();
+    await expect(other.getByText("Someone is coming for this one.", { exact: true }).first()).toBeVisible();
     await shoot("taken-by-someone", { page: other });
   });
 
   await page.getByRole("link", { name: "Open your half" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Yours until/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Kept for you until/);
   await expect(page.getByRole("img", { name: /^Your half of tag number \d+\./ })).toBeVisible();
   await shoot("half");
   await page.getByRole("button", { name: "Change my mind" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Back on the rail.");
 });
 
-test("a coat whose picture was not true hangs there without one", { tag: "@server" }, async ({ page, shoot }) => {
+test("a coat whose picture did not match hangs there without one", { tag: "@server" }, async ({ page, shoot }) => {
   await atTheRail(page);
   await slideTo(page, "Denim jacket with sherpa collar");
   await expect(page.getByRole("img", { name: /in Denim jacket/ })).toHaveCount(0);

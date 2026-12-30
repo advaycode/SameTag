@@ -5,9 +5,13 @@
 
 import { UM_PER_CM, UM_PER_IN, formatLength, formatNumber, type ParseFailure, type Unit } from "@/lib/measure/units";
 
-import type { AskDTO, CounterResponse, ProviderCall, TagDTO, TakesDTO } from "@/lib/shared/contract";
+import { WRONG_PARTS, type AskDTO, type CounterResponse, type ProviderCall, type TagDTO, type TakesDTO, type WrongPart } from "@/lib/shared/contract";
 
 import type { Dimension, Reach } from "./match";
+
+/** What is looked at when a picture is held against the real coat, as a page says it. */
+export const partName = (part: WrongPart): string => (part === "colour" ? "color" : part);
+export const PARTS: readonly string[] = WRONG_PARTS.map(partName);
 
 export const LENGTH_NAME: Record<Dimension, string> = {
   sleeveReach: "Sleeve",
@@ -47,12 +51,25 @@ export function askLine(ask: { from: number; to: number }, unit: Unit): string {
   return `Sleeve ${quarter(ask.from, Math.ceil)} to ${quarter(ask.to, Math.floor)}\u00a0in.`;
 }
 
+/** The same inside a sentence, after a colon. */
+const askedFor = (ask: AskDTO, unit: Unit): string => askLine(ask, unit).replace("Sleeve", "sleeve");
+
+/** What has to be written on the paper tag of a big coat. */
+export const paperLine = (ask: AskDTO, unit: Unit): string => `This coat is free. Bring a small one if you have one: ${askedFor(ask, unit)}`;
+
 /** For somebody who keeps a coat: which small one would help, and that it can also be none. */
 export function bringLine({ ask, printed }: Pick<TagDTO, "ask" | "printed">, unit: Unit): string {
   if (!ask) return printed ? "The size on your half is here already. Just come." : "";
-  const line = askLine(ask, unit);
-  if (!printed || (printed.from === ask.from && printed.to === ask.to)) return `Bring a small coat if you have one. ${line} If not, come anyway.`;
-  return `The size on your half is here already. Still missing: ${line.charAt(0).toLowerCase()}${line.slice(1)} If you have none, come anyway.`;
+  if (asPrinted(ask, printed)) return `Bring a small coat if you have one: ${askedFor(ask, unit)} If not, come anyway.`;
+  return `The size on your half is here already. Still missing: ${askedFor(ask, unit)} If you have none, come anyway.`;
+}
+
+const asPrinted = (ask: AskDTO, printed: AskDTO | null): boolean => !printed || (printed.from === ask.from && printed.to === ask.to);
+
+/** The same with the tag right before them. Its size needs no saying then, but what it is for does. */
+export function wantedLine(tag: Pick<TagDTO, "ask" | "printed">, unit: Unit, practice: boolean): string {
+  if (!tag.ask || !asPrinted(tag.ask, tag.printed)) return bringLine(tag, unit);
+  return `${practice ? "In a real closet, a kid this size is waiting for a coat." : "There is no coat here yet for a kid this size."} If you have none, come anyway.`;
 }
 
 /** Paper keeps its words. These tags have to say something else from now on, one line for each size. */
@@ -141,14 +158,14 @@ export function clock(ms: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-/** "Sat 26 Dec, 6 pm", in the reader's own time. A date without a time is that day everywhere. */
+/** "Sat, Dec 26, 6 pm", in the reader's own time. A date without a time is that day everywhere. No line ends between "Dec" and "26", or before "pm". */
 export function day(iso: string, options: { time?: boolean; year?: boolean } = {}): string {
   const at = new Date(iso.includes("T") ? iso : `${iso}T00:00:00`);
-  const date = at.toLocaleDateString("en-GB", { weekday: options.year ? undefined : "short", day: "numeric", month: "short", year: options.year ? "numeric" : undefined });
+  const date = at.toLocaleDateString("en-US", { weekday: options.year ? undefined : "short", day: "numeric", month: "short", year: options.year ? "numeric" : undefined }).replace(/(\p{L}) (\d)/u, "$1\u00a0$2");
   if (!options.time) return date;
   const minutes = at.getMinutes();
   const hours = at.getHours();
-  return `${date.replace(",", "")}, ${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""} ${hours < 12 ? "am" : "pm"}`;
+  return `${date}, ${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}\u00a0${hours < 12 ? "am" : "pm"}`;
 }
 
 export const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;

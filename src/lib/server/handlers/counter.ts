@@ -213,7 +213,7 @@ const NOT_STARTED: Record<Exclude<StartAnswer, "started">, [number, string, stri
   "old-terms": [409, "RELEASE_OLD", "The release was signed for other terms."],
   "photo-refused": [422, "PERSON_PHOTO_REJECTED", "Clothsy did not accept the volunteer's photo."],
   nothing: [409, "NOTHING_TO_DRESS", "Every coat already has a picture."],
-  busy: [409, "RUN_BUSY", "The rail is already being dressed."],
+  busy: [409, "RUN_BUSY", "The pictures are being made already."],
 };
 
 export async function handleAct(ctx: AppContext, request: Request, where: Where): Promise<Response> {

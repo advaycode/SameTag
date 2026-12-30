@@ -1,0 +1,79 @@
+/* A paper tag as big as a thumbnail: corners cut off, and an eyelet for the yarn. */
+
+.no {
+  --big: 1.875rem;
+  display: inline-grid;
+  flex: none;
+  place-items: end center;
+  width: var(--big);
+  height: calc(1.16 * var(--big));
+  padding-bottom: calc(0.1 * var(--big));
+  background: radial-gradient(circle at 50% 17%, var(--red) 0 calc(0.075 * var(--big)), transparent calc(0.09 * var(--big))), var(--card);
+  clip-path: polygon(24% 0, 76% 0, 100% 21%, 100% 100%, 0 100%, 0 21%);
+  color: var(--ink);
+  font-size: calc(0.66 * var(--big));
+  font-weight: 840;
+  font-stretch: 112%;
+  line-height: 1;
+}
+
+.step {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  line-height: 1.15;
+}
+
+.step .no,
+.steps {
+  filter: drop-shadow(0 1px 1px rgb(21 23 26 / 0.18)) drop-shadow(0 5px 7px rgb(21 23 26 / 0.24));
+}
+
+.steps {
+  --big: 2.5rem;
+  position: relative;
+  display: grid;
+  gap: clamp(0.5rem, 1.7svh, 1.125rem);
+}
+
+/* On a small phone most of them fit on one line, and the button below them on the screen. */
+@media (max-aspect-ratio: 102 / 100), (width < 40rem) {
+  .steps {
+    --big: clamp(2rem, 5svh, 2.5rem);
+    --type: min(var(--t-2), max(1rem, 4.5vw));
+  }
+}
+
+/* One piece of yarn through all of them, from somewhere above. */
+.steps::before {
+  position: absolute;
+  top: calc(-0.6 * var(--big));
+  bottom: calc(0.9 * var(--big));
+  left: calc(var(--big) / 2 - 2px);
+  width: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(-34deg, var(--red) 0 3px, #8f1510 3px 4.5px);
+  content: "";
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  min-height: calc(1.16 * var(--big));
+  font-size: var(--type, var(--t-2));
+  line-height: 1.2;
+}
+
+.steps .no {
+  --big: inherit;
+}
+
+.steps strong {
+  font-weight: 780;
+  font-stretch: 110%;
+}

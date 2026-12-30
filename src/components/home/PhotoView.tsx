@@ -46,13 +46,13 @@ export function PhotoView({ home }: { home: Home }) {
   return (
     <div className={ui.form}>
       <h2 ref={statement} tabIndex={-1} className={ui.statement}>
-        Clothsy, the AI company, keeps your photo, the coat’s photo and the picture for 90 days, even if it fails, and trains its AI on them.
+        Clothsy, the AI service, keeps your photo, the coat’s photo and the picture for 90 days, even if it fails, and trains its AI on them.
       </h2>
       <div className={ui.mine}>
         <img src={see.photo.url} width={see.photo.width} height={see.photo.height} alt="The photo you picked" />
         <p className={ui.text}>Optional. You don’t need a photo to get the coat.</p>
         <p>
-          It has to be a photo of you that is yours to use. Clothsy’s staff can see what it keeps, to check quality and safety. The link to your picture stops after 24 hours, their copies stay. To have them deleted sooner, write to {SUPPORT_EMAIL}. That does not undo what the AI has learned.{" "}
+          It has to be a photo of you that is yours to use. Clothsy’s staff can see what it keeps, to check quality and safety. The link to your picture stops after 24 hours, their copies stay. To have them deleted sooner, write to Clothsy at {SUPPORT_EMAIL}. That does not undo what the AI has learned.{" "}
           <a href={TERMS_URL} target="_blank" rel="noreferrer">
             Clothsy’s terms
           </a>
@@ -70,7 +70,7 @@ export function PhotoView({ home }: { home: Home }) {
             close();
           }}
         >
-          No, keep the volunteer
+          No, skip this
         </button>
       </Pair>
     </div>
@@ -92,7 +92,7 @@ function Pick({ home: { see, seeing, close }, another }: { home: Home; another: 
           Use this one
         </button>
         <button type="button" className={ui.go} onClick={close}>
-          Keep the volunteer
+          Skip this
         </button>
       </Pair>
     </div>
@@ -128,7 +128,7 @@ function Code({ home: { seeing, close } }: { home: Home }) {
           Go on
         </button>
         <button type="button" className={ui.go} onClick={close}>
-          Keep the volunteer
+          Skip this
         </button>
       </Pair>
     </form>

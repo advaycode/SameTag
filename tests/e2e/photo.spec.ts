@@ -1,4 +1,4 @@
-import { CALM, SOMEBODY, agrees, atRest, atTheRail, betweenTwoWalls, covered, expect, flick, handOn, inFront, inTheDark, keepsThePlace, nobodyWearsThem, picks, place, readable, seenBefore, sideways, slideTo, statement, test, type Page } from "./help";
+import { CALM, SOMEBODY, agrees, atRest, atTheRail, betweenTwoWalls, covered, expect, flick, handOn, inFront, inTheDark, keepsThePlace, nobodyWearsThem, picks, place, readable, sideways, slideTo, statement, test, type Page } from "./help";
 
 /** What happens to somebody's own photo: before the yes, on the wall, and when it is removed. */
 
@@ -32,7 +32,7 @@ test.describe("on the wall of the visitor", () => {
     for (const words of [
       inFront(page),
       page.getByText("Sleeve 89 cm, width 56 cm"),
-      page.getByText(/^Simulation, no AI request\. From tap to picture/).first(),
+      page.getByText("Simulation: an AI-made stand-in for you.").first(),
       page.getByRole("button", { name: "Remove my photo" }),
       page.getByRole("button", { name: "Show the volunteer" }),
       page.getByRole("button", { name: "Take it", exact: true }),
@@ -52,13 +52,13 @@ test.describe("on the wall of the visitor", () => {
     await agrees(page);
     await shoot("two-walls", { whole: true });
     for (const words of [
-      page.getByRole("link", { name: "Practice", exact: true }),
-      page.getByRole("link", { name: "Counter", exact: true }),
-      page.getByText(/^A free coat closet\./),
+      page.getByRole("link", { name: "Coats", exact: true }),
+      page.getByRole("link", { name: "Volunteers" }),
+      page.getByText("See it on you.", { exact: true }),
       inFront(page),
-      page.getByRole("button", { name: /^(Costs a smaller coat|Free)\./ }),
+      page.getByText(/^Free\. /),
       page.getByText("Sleeve 89 cm, width 56 cm"),
-      page.getByText(/^Simulation, no AI request\. From tap to picture/).first(),
+      page.getByText("Simulation: an AI-made stand-in for you.").first(),
       page.getByRole("button", { name: "Show the volunteer" }),
       page.getByRole("button", { name: "Remove my photo" }),
     ]) {
@@ -78,7 +78,7 @@ test.describe("on the wall of the visitor", () => {
     await picks(page);
     await agrees(page);
     await again();
-    await expect(page.getByRole("img", { name: /: you in / })).toHaveCount(0);
+    await expect(page.getByRole("img", { name: /\byou in / })).toHaveCount(0);
     await page.getByRole("button", { name: "Remove my photo" }).click();
     await expect(gone(page)).toBeVisible();
     await again();
@@ -176,11 +176,11 @@ test.describe("on the wall of the visitor", () => {
       expect(await kept()).toBe(1);
     });
     await test.step("and nobody agrees", async () => {
-      await page.getByRole("button", { name: "Keep the volunteer" }).click();
+      await page.getByRole("button", { name: "Skip this" }).click();
       await expect(page.locator("main[data-view=rail]")).toBeVisible();
       await expect.poll(kept).toBe(0);
       await picks(page);
-      await page.getByRole("button", { name: "No, keep the volunteer" }).click();
+      await page.getByRole("button", { name: "No, skip this" }).click();
       await expect.poll(kept).toBe(0);
     });
     await test.step("or it is used, and removed", async () => {
@@ -194,7 +194,6 @@ test.describe("on the wall of the visitor", () => {
 });
 
 test.describe("while a coat is on its way", () => {
-  test.beforeEach(({ page }) => seenBefore(page));
 
   test("a photo that is removed does not come back with it", { tag: "@server" }, async ({ page }) => {
     await atTheRail(page);
@@ -210,10 +209,11 @@ test.describe("while a coat is on its way", () => {
     await flick(page, hand, by);
     await atRest(page);
     await page.getByRole("button", { name: "See it on me" }).click();
-    await expect(page.getByRole("button", { name: "Take it", exact: true })).toBeVisible();
-    await atRest(page);
     // The simulation's picture of a visitor. The volunteer's pictures are the closet's own.
-    expect(await wall(page)).toBe("/closet/worn/bare.jpg");
+    await expect(page.getByRole("img", { name: /\byou in / })).toBeVisible();
+    // It came with the coat, which flew there.
+    await atRest(page);
+    expect(await wall(page)).toMatch(/^\/closet\/worn\/[a-z-]+\.jpg$/);
 
     // On the way back, while the coat is still flying.
     await page.evaluate(() => {
@@ -230,7 +230,7 @@ test.describe("while a coat is on its way", () => {
     await atRest(page);
     expect(await place(page)).toBe(from);
     expect(await wall(page)).toMatch(/^\/api\/closet\/pictures\//);
-    await expect(page.getByRole("img", { name: /^Your photo|: you in / })).toHaveCount(0);
+    await expect(page.getByRole("img", { name: /^Your photo|\byou in / })).toHaveCount(0);
   });
 });
 
@@ -269,13 +269,13 @@ test.describe("the tag of a coat that nobody wears yet", () => {
     await atTheRail(page, "/practice");
     const sizes = isMobile ? ([[390, 844], [390, 664], [320, 568]] as const) : ([[1440, 900], [1366, 650], [1024, 768], [768, 1024]] as const);
     await expect(page.getByText("Practice: no picture of this one yet").first()).toBeVisible();
-    await page.getByRole("button", { name: /^Costs a smaller coat/ }).click();
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
     const tag = page.getByRole("button", { name: "Put the tag back" });
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(tag, `${width} by ${height}`).toBeInViewport({ ratio: 1 });
-      for (const name of ["I have a small coat", "I’ll just take it"]) await page.getByRole("button", { name }).click({ trial: true });
+      await page.getByRole("button", { name: "I’ll take it" }).click({ trial: true });
       await shoot(`tag-nobody-${width}x${height}`);
     }
   });
@@ -283,7 +283,6 @@ test.describe("the tag of a coat that nobody wears yet", () => {
 
 test.describe("an open tag", () => {
   test("stays where it is, with the keyboard on it, while their picture comes", async ({ page }) => {
-    await seenBefore(page);
     await atTheRail(page, "/practice");
     await page.getByRole("button", { name: "See it on me" }).click();
     await page.getByRole("button", { name: /^Tag number / }).focus();
@@ -307,7 +306,8 @@ test.describe("whoever stands in for the visitor in the practice closet", () => 
     const colour = () => main.evaluate((one) => getComputedStyle(one).getPropertyValue("--wall"));
     const before = await colour();
     await page.getByRole("button", { name: "See it on me" }).click();
-    await expect(page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture [\d.]+\ss\./).first()).toBeVisible();
+    await expect(page.getByRole("img", { name: /stands in for you in / })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Practice: an AI-made stand-in for you.").first()).toBeVisible();
     await expect(page.locator("input[type=file]")).toHaveCount(0);
     expect(await wall(page)).toContain("/closet/you/");
     expect(await colour()).not.toBe(before);
@@ -320,10 +320,10 @@ test.describe("whoever stands in for the visitor in the practice closet", () => 
 
     // And it is: the next one is made again, and takes as long as the first.
     await page.getByRole("button", { name: "See it on me" }).click();
+    const tapped = Date.now();
     await expect(page.locator("[data-clock]")).toBeVisible();
-    const note = page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture/).first();
-    await expect(note).toBeVisible({ timeout: 20_000 });
-    expect(Number(/([\d.]+)\ss\./.exec((await note.textContent())!)![1])).toBeGreaterThan(1);
+    await expect(page.getByRole("img", { name: /stands in for you in / })).toBeVisible({ timeout: 20_000 });
+    expect(Date.now() - tapped).toBeGreaterThan(1000);
   });
 
   test("a tap is answered at once, and the clock runs from it", { tag: "@server" }, async ({ page }) => {
@@ -336,10 +336,10 @@ test.describe("whoever stands in for the visitor in the practice closet", () => 
     await see.click();
     await expect(page.getByText("Fetching somebody to stand in for you", { exact: true })).toBeVisible({ timeout: 700 });
     await expect(see).toHaveCount(0);
-    const note = page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture/).first();
-    await expect(note).toBeVisible();
-    // The simulation alone takes three and a half.
-    expect(Number(/([\d.]+)\ss\./.exec((await note.textContent())!)![1])).toBeGreaterThanOrEqual(5);
+    // Once it is really being made, the clock knows how long they have been waiting already.
+    await expect(page.getByText("Making the picture", { exact: true })).toBeVisible();
+    expect(parseFloat((await page.locator("[data-clock]").textContent())!)).toBeGreaterThanOrEqual(1);
+    await expect(page.getByRole("img", { name: /stands in for you in / })).toBeVisible();
   });
 
   test("what happens to it is said on the first screen, also when nothing comes of it", { tag: "@server" }, async ({ page, isMobile, shoot, troubles }) => {
@@ -351,7 +351,7 @@ test.describe("whoever stands in for the visitor in the practice closet", () => 
       await page.setViewportSize({ width, height });
       await atTheRail(page, "/practice");
       await see.click();
-      const step = page.getByText("A simulation is making it", { exact: true });
+      const step = page.getByText("Making the picture", { exact: true });
       await expect(step).toBeVisible();
       for (const words of [page.locator("[data-clock]"), step]) await expect(words, where).toBeInViewport({ ratio: 1 });
       await shoot(`waiting-${width}x${height}`);
@@ -375,7 +375,7 @@ test.describe("whoever stands in for the visitor in the practice closet", () => 
     for (const title of ["Camel wool overcoat", "Long black puffer"]) {
       await slideTo(page, title);
       await page.getByRole("button", { name: "See it on me" }).click();
-      await expect(page.getByText("A simulation is making it", { exact: true })).toBeVisible();
+      await expect(page.getByText("Making the picture", { exact: true })).toBeVisible();
       await atRest(page);
       await shoot(`beside-${title.split(" ")[0]!.toLowerCase()}`);
       expect(await covered(page), title).toEqual([]);
@@ -391,7 +391,7 @@ test.describe("whoever stands in for the visitor in the practice closet", () => 
     expect(troubles.splice(0).filter((one) => !one.includes("ERR_FAILED"))).toEqual([]);
     await page.unroute("**/closet/you/**");
     await page.getByRole("button", { name: "See it on me" }).click();
-    await expect(page.getByText(/^Practice: an AI-made stand-in\. Nothing went to Clothsy\. From tap to picture/).first()).toBeVisible();
+    await expect(page.getByText("Practice: an AI-made stand-in for you.").first()).toBeVisible();
     await expect(trouble).toHaveCount(0);
   });
 });

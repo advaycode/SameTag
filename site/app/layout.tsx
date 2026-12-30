@@ -10,14 +10,14 @@ import "@/app/globals.css";
 import { InThisPage } from "./InThisPage";
 import { HIDDEN, WHOSE } from "./was-here";
 
-const description = "This coat costs a smaller one. Or nothing. Just take it. A coat swap for free clothing closets, to try out in your browser.";
+const description = "Take a free coat. Bring a small one for a kid, if you have one. A coat swap for free clothing closets, to try out in your browser.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SAMETAG_SITE ?? "http://localhost"),
   title: { default: "SameTag", template: "%s, SameTag" },
   description,
   icons: { icon: { url: asset("/icon.svg"), type: "image/svg+xml", sizes: "any" } },
-  openGraph: { title: "SameTag", description, type: "website", url: asset("/"), images: [{ url: asset("/card.jpg"), width: 1200, height: 630, alt: "A rail of coats with paper tags, and an AI-made person who wears one of them" }] },
+  openGraph: { title: "SameTag", description, type: "website", url: asset("/"), images: [{ url: asset("/card.jpg"), width: 1200, height: 630, alt: "Take a coat. Bring a small one. Four steps, next to a paper tag with a small coat cut out of it" }] },
   twitter: { card: "summary_large_image" },
 };
 
