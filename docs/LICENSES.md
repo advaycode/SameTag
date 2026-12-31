@@ -3,7 +3,7 @@
 ## Ours
 
 Made for HackTheFashion Global '26, starting 21 December 2026. Nothing here existed before. Everything in
-this repository is under the [MIT licence](../LICENSE), except what stands under "Somebody else's".
+this repository is under the [MIT license](../LICENSE), except what stands under "Somebody else's".
 
 - All code under `src/`, `scripts/`, `tests/` and `art/`, and the texts in `docs/`, `trials/` and the README.
 - **The coats, the hanger, the rail, the tag, the yarn and the mittens** in `public/closet/`. They are
@@ -20,9 +20,9 @@ this repository is under the [MIT licence](../LICENSE), except what stands under
 ## Somebody else's
 
 Direct dependencies as installed on 24 December 2026. `package-lock.json` pins the whole tree. To
-list every licence in it: `npx license-checker --summary`.
+list every license in it: `npx license-checker --summary`.
 
-| Package | Version | Licence | For |
+| Package | Version | License | For |
 | --- | --- | --- | --- |
 | next | 16.5.3 | MIT | Pages and server |
 | react, react-dom | 19.3.1 | MIT | Pages |
@@ -53,7 +53,7 @@ the app runs.
 ## Pictures of real people and real coats
 
 None are in this repository. A volunteer's photo is covered by the release they signed, a photo of a
-coat belongs to whoever took it, and neither falls under the MIT licence. The app keeps them
+coat belongs to whoever took it, and neither falls under the MIT license. The app keeps them
 in `.data/`, which Git ignores.
 
 ## AI assistance

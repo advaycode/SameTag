@@ -35,29 +35,36 @@ gets a private copy, and every page of it says that it is practice. The first sc
 four steps, and the menu is the same on every page: Coats, Kids' coats, How it works, Volunteers. You can be
 everybody:
 
-1. **Coats.** Press "See the coats". Push the coats along: finger, mouse, wheel or arrow keys. The coat you pushed is on the
-   volunteer once it has passed. Tap the volunteer and the tag is out of the way for four seconds.
+1. **Coats.** Press "See the coats". The arrows beside the coat bring the next one. You can push the coats too:
+   finger, mouse, wheel or arrow keys. The coat you pushed is on the volunteer once it has passed. Tap the
+   volunteer and the tag is out of the way for four seconds.
 2. **See it on me.** Press it on any coat. Somebody AI-made stands in for you and nothing is sent. The steps
    and the queue are those of a real picture, the seconds are not. Then press "How was this picture made?"
    under its name, only "How?" on a phone: the tag turns over and lists the calls that a live picture takes.
-   Picking a photo of your own, and the page that asks before anything is sent, are only in the version you
-   start yourself: open http://localhost:3000 there.
-3. **The tag.** On number 27 press "Take it", then "I'll take it": the coat is yours, and the tag tears. Only
-   now does the page ask for a small one. Press "Measure a small coat" and type a sleeve of 65 cm: the page
-   holds it against the tag, and the number never leaves the device. Then press "Done" and "Open your half".
-4. **The counter.** Now be the volunteer. On your half, "Open the practice counter" opens it in a new tab,
-   with number 27 filled in. Pick the yellow puffer coat. "Was this coat already on its way to a charity?"
+   Picking a photo of your own, and the page that asks before anything is sent, are only in a closet of your
+   own: start the app, hang a first coat at http://localhost:3000/counter, and press "See it on me" at
+   http://localhost:3000.
+3. **The tag.** On number 27 press "Take it", then "I'll take it": the coat is yours, and the tag tears. Now
+   the page helps with the small one. Press "Measure a small coat" and type a sleeve of 65 cm: the page
+   holds it against the tag, and the number never leaves the device. Then press "Done" and "Open my pickup
+   page": it says what to say at the closet, and it has your half of the tag.
+4. **The counter.** Now be the volunteer. On your pickup page, "Open the practice counter" opens it in a new
+   tab, with number 27 filled in. Pick the yellow puffer coat. "Was this coat already on its way to a charity?"
    keeps the count honest: only a "No" is a coat that the tag brought in. Press "Take it in". It fits a size
    somebody asked for, so two paper tags have to ask for another one now, and the counter says which. Press
    "They are here now", then "It fits".
-5. **The other half.** Look at your half again: "The other half went home. It fit."
+5. **The other half.** Look at your pickup page again: "The other half went home. It fit." With the two tabs side
+   by side you can watch it change.
 6. **Kids' coats.** Go back to the coats and press "Kids' coats" in the menu. The way there goes through the
-   hole in the tag, and through the coats on the rail. Measure a jacket that fits the child now and type a sleeve and
-   a width, such as 58 and 44: the yarn at each cuff shows how much of the arm a coat would leave bare. With
-   80 and 60 nothing fits, and the page asks whether the closet should look for one.
-7. **A whole rail.** "Volunteers", in the menu, leads to the same counter. "Make all 7 once more", under
-   "Make the pictures", shows the queue at work. Then press "Check the pictures" and answer
-   "It matches" or "It doesn't" for each: until somebody has, the rail shows the volunteer without that coat.
+   hole in the tag, and through the coats on the rail. Measure a jacket that fits the child now and type a
+   sleeve and a width. With 58 and 44 all three coats fit. With 80 and 60 nothing does: the yarn at each cuff
+   shows how much of the arm a coat would leave bare, and the page asks whether the closet should look for one,
+   with the size on a tag or not. A coat that is 2 cm too small at most can be kept all the same: 62 and 42
+   show that.
+7. **A whole rail.** "Volunteers", in the menu, leads to the same counter. Press "Check the pictures", and
+   there "Make all 7 once more": now you see the queue at work, and one picture comes out wrong on purpose.
+   Then check them, "It matches" or "It doesn't" for each: until somebody has, the rail shows the volunteer
+   without that coat.
 
 | Pick a coat | See it on me |
 | --- | --- |
@@ -102,8 +109,10 @@ on a real phone: that is the first page of [docs/SMOKE_TEST.md](docs/SMOKE_TEST.
 
 1. Copy `.env.example` to `.env.local` and fill it in yourself, in your editor. It is ignored by
    Git. Set `CLOTHSY_API_KEY`, `SAMETAG_MODE=live`, `SAMETAG_VOLUNTEER_CODE`, `SAMETAG_JUDGE_CODE`
-   and `SAMETAG_SESSION_SECRET` (any long random string). Every other setting has a default that
-   the file explains.
+   and `SAMETAG_SESSION_SECRET` (any long random string). Two settings belong to your opening hours:
+   `SAMETAG_CLOSET_PICKUP` says where and when people can come, and whoever a coat is kept for reads it on
+   their pickup page. `SAMETAG_HOLD_HOURS` is how long it is kept, which has to last until you are open again.
+   Every other setting has a default that the file explains.
 2. Run `npm run balance`, then start the app and open `/counter`.
 3. **The volunteer:** one adult with a signed [release](docs/print/release.pdf) and an end date.
    One button removes their photo and every picture of them.
@@ -114,7 +123,7 @@ on a real phone: that is the first page of [docs/SMOKE_TEST.md](docs/SMOKE_TEST.
 6. **Check the pictures** against the real coats: color, length, collar, pockets, fastening. If one of
    them is wrong, the picture doesn't match. Nobody but volunteers sees a picture before somebody has said
    that it matches.
-7. **We didn't have it:** a size somebody asked for. It goes on the next free tag, and the counter says
+7. **We didn't have their size:** a size somebody asked for. It goes on the next free tag, and the counter says
    what to write on the paper one.
 
 Print the [tag](docs/print/tag.pdf) at 100% on stiff white card.
@@ -185,15 +194,16 @@ The version with a server has not been put online yet.
 them. A place like that can keep no secret, so the key must never go there: it would be everybody's. That is
 why the copy is the practice closet and nothing else. It has the same pages, and the code of the server too:
 `npm run site:build` packs that into one script, which answers in the browser instead of over the network.
-What a visitor does stays in their browser's own storage, for a day at most.
+What a visitor does stays in their browser's own storage. Whoever comes back more than a day after the last
+change finds everything as it was at the start.
 
 For a copy of your own, set `SAMETAG_SITE_URL` to its address, build, and put `site/out` there. On GitHub
 Pages `npm run site:publish` does that: it puts the files on the branch `gh-pages`.
 
 ## Tests
 
-`npm run test` runs 700 unit and integration tests, and `npm run test:e2e` runs 319 browser tests
-on two screen sizes. `npm run test:site` takes 188 of them and of its own to the copy without a server. The
+`npm run test` runs 710 unit and integration tests, and `npm run test:e2e` runs 311 browser tests
+on two screen sizes. `npm run test:site` takes 186 of them and of its own to the copy without a server. The
 provider is scripted or simulated in all of them: no test can reach Clothsy or spend a credit. Three things
 they hold on to:
 
@@ -241,7 +251,7 @@ All code, drawings, renders and texts were made for this hackathon, starting Dec
 [docs/LICENSES.md](docs/LICENSES.md) for the packages, the font, the two AI-made people and the note on AI
 assistance.
 
-All of it is under the [MIT licence](LICENSE). The packages and the font keep their own. Photos of real
-people and real coats are never part of this repository, and the licence does not cover them.
+All of it is under the [MIT license](LICENSE). The packages and the font keep their own. Photos of real
+people and real coats are never part of this repository, and the license does not cover them.
 
 `AGENTS.md` is written by Next.js, not by us.
