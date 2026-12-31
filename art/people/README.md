@@ -21,7 +21,7 @@ any of these pictures, and the children's coats are shown without anybody.
 
 ## The portraits
 
-Made on 26 December 2026 with [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) by
+Made on December 26, 2026 with [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) by
 Tongyi-MAI (Apache-2.0). No photo of anybody went in, and no name was in the text. What it was asked for:
 
 `volunteer.jpg`, seed 11, 1536 by 2048, 9 steps:

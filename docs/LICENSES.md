@@ -2,7 +2,7 @@
 
 ## Ours
 
-Made for HackTheFashion Global '26, starting 21 December 2026. Nothing here existed before. Everything in
+Made for HackTheFashion Global '26, starting December 21, 2026. Nothing here existed before. Everything in
 this repository is under the [MIT license](../LICENSE), except what stands under "Somebody else's".
 
 - All code under `src/`, `scripts/`, `tests/` and `art/`, and the texts in `docs/`, `trials/` and the README.
@@ -19,7 +19,7 @@ this repository is under the [MIT license](../LICENSE), except what stands under
 
 ## Somebody else's
 
-Direct dependencies as installed on 24 December 2026. `package-lock.json` pins the whole tree. To
+Direct dependencies as installed on December 24, 2026. `package-lock.json` pins the whole tree. To
 list every license in it: `npx license-checker --summary`.
 
 | Package | Version | License | For |

@@ -33,7 +33,7 @@ first, on an iPhone and on an Android phone if you can get both.
 
 ## Have ready
 
-- [ ] Clothsy is running again. On 25 December 2026 it was down: it took photos but no orders. [The contest's
+- [ ] Clothsy is running again. On December 25, 2026 it was down: it took photos but no orders. [The contest's
       updates page](https://hackthefashion-global-26.devpost.com/updates) says when it is back.
 - [ ] The `CLOTHSY_API_KEY`. Whoever holds it is 18 or older.
 - [ ] [Clothsy's terms](https://clothsyai.fabricvton.com/tos) still say "Last updated December 24, 2026". They
