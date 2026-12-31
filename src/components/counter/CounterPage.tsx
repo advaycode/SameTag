@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { count, day, extraLine } from "@/lib/closet/words";
+import { count, day, extraLine, matching } from "@/lib/closet/words";
 import { pageAt } from "@/lib/client/address";
 import { explain, type Where } from "@/lib/client/api";
 import { useHash } from "@/lib/client/hash";
@@ -42,7 +42,7 @@ function checkLine({ coats }: CounterResponse): string {
   const open = coats.filter((coat) => coat.worn && coat.worn.checked === null).length;
   const judged = coats.filter((coat) => coat.worn && coat.worn.checked !== null);
   if (open > 0) return `${open} to check`;
-  return judged.length > 0 ? `${judged.filter((coat) => coat.worn!.checked).length} of ${judged.length} true` : "";
+  return judged.length > 0 ? matching(judged.filter((coat) => coat.worn!.checked).length, String(judged.length)) : "";
 }
 
 interface Verb {
@@ -155,7 +155,7 @@ function Room({ where }: { where: Where }) {
 function Menu({ state, paper }: { state: CounterResponse; paper: Pick<Counter, "rewrite" | "written"> }) {
   return (
     <>
-      <Title small>What just happened?</Title>
+      <Title small>Pick what just happened.</Title>
       <WriteAgain counter={paper} />
       <nav aria-label="Counter">
         <Verbs of={NOW} state={state} />

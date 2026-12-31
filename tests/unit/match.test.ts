@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { reach, whatReaches, whoItReaches, type Need } from "@/lib/closet/match";
+import { nearly, reach, whatReaches, whoItReaches, type Need } from "@/lib/closet/match";
 import { UM_PER_CM } from "@/lib/measure/units";
 
 import { cm } from "../helpers/harness";
@@ -29,6 +29,12 @@ describe("which coat reaches which child", () => {
   it("says unknown when the tape is missing, unless another length already rules it out", () => {
     expect(reach(cm(null, 44, 50), child).answer).toBe("unknown");
     expect(reach(cm(null, 30, 50), child).answer).toBe("short");
+  });
+
+  it("calls a coat nearly right when it is short by no more than 2 cm, and wrong in no other way", () => {
+    for (const [sleeve, width] of [[61, 45], [60, 38], [64, 39]] as const) expect(nearly(reach(cm(sleeve, width, null), child)), `${sleeve} by ${width}`).toBe(true);
+    // Too short, too narrow, far too wide, something nobody has measured, and one that fits.
+    for (const [sleeve, width] of [[59.9, 45], [64, 37.9], [61, 52.1], [61, null], [null, 39], [64, 44]] as const) expect(nearly(reach(cm(sleeve, width, null), child)), `${sleeve} by ${width}`).toBe(false);
   });
 
   it("puts the longest wait first and the closest coat first", () => {

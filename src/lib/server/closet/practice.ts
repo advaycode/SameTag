@@ -100,7 +100,13 @@ export const STAND_IN: Photo = photoOf(practice.you, "image/jpeg");
  * One picture comes out wrong on purpose, because that is what the checking is
  * for. Once somebody has said so, the next one of that coat is right.
  */
-export const WRONG_ON_PURPOSE = { id: practice.wrong.id, sha: practice.wrong.picture.sha, file: practice.wrong.picture.file, part: practice.wrong.part as WrongPart };
+export const WRONG_ON_PURPOSE = {
+  id: practice.wrong.id,
+  title: GARMENTS.find((garment) => garment.id === practice.wrong.id)!.title,
+  sha: practice.wrong.picture.sha,
+  file: practice.wrong.picture.file,
+  part: practice.wrong.part as WrongPart,
+};
 
 /** The picture that answers a simulated try-on: this coat on whoever was photographed. Without a picture of it, they wear no coat. */
 export function practiceLook(title: string, volunteer: boolean, { mayBeWrong = false } = {}): string {

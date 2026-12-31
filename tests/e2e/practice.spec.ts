@@ -25,7 +25,7 @@ test.describe("what happens", () => {
     await shoot("practice-measure");
     await page.getByRole("button", { name: "Done" }).click();
     await expect(yours).toBeVisible();
-    await page.getByRole("link", { name: "Open your half" }).click();
+    await page.getByRole("link", { name: "Open my pickup page" }).click();
     await expect(page).toHaveURL(/\/practice\/t\//);
 
     // The counter opens beside it, so their half stays on the screen and says what becomes of the other one.
@@ -146,7 +146,7 @@ test.describe("what happens", () => {
     expect((await check.boundingBox())!.y).toBeLessThan((await page.locator("ol li").first().boundingBox())!.y);
     const front = await page.context().newPage();
     await atTheRail(front, "/practice");
-    await expect(front.getByText("Practice: no picture of this one yet")).toBeVisible();
+    await expect(front.getByText("Practice: no picture yet")).toBeVisible();
     await check.click();
     // One of them came out in another colour, and the page says that one did. Whoever looks finds it.
     await expect(page.getByText("One of these pictures is wrong on purpose.")).toBeVisible();
@@ -158,12 +158,29 @@ test.describe("what happens", () => {
         await page.getByRole("button", { name: "The color" }).click();
       } else await page.getByRole("button", { name: "It matches" }).click();
     }
-    await expect(page.getByRole("heading", { name: `${parts.length - 1} of ${parts.length} match` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `${parts.length - 1} of ${parts.length} pictures match the real coat` })).toBeVisible();
     await expect(page.getByText("No match: the color. That one was wrong on purpose.")).toBeVisible();
     await shoot("practice-checked", { whole: true });
     await front.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect(front.getByText("Practice: AI person, 3D coat")).toBeVisible();
     await front.close();
+  });
+
+  test("whoever comes to check the pictures finds them checked, and a way to try it", async ({ page, shoot }) => {
+    await page.goto("/practice/counter");
+    await page.getByRole("link", { name: /^Check the pictures/ }).click();
+    await expect(page.getByRole("heading", { name: /^(\d+) of \1 pictures match the real coat$/ })).toBeVisible();
+    const again = page.getByRole("button", { name: /^Make all \d+ once more$/ });
+    await expect(again).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Try it yourself. Make them once more, and one will be wrong on purpose.")).toBeVisible();
+    await shoot("practice-check-again", { whole: true });
+    await again.click();
+    await expect(page.getByRole("heading", { name: /^\d+ being made, \d+ waiting$/ })).toBeVisible();
+    await expect(page).toHaveURL(/#dress$/);
+    // While they are being made there is nothing to make again.
+    await page.goto("/practice/counter#check");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(again).toHaveCount(0);
   });
 
   test("kids’ coats answer with the length that is missing or left over", async ({ page, shoot }) => {

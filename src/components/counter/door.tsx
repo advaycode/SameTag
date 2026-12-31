@@ -578,10 +578,10 @@ export const Missing: Task = ({ counter: { api, state, send, busy, error } }) =>
         <Trouble error={error} />
         <Pair label="May the size be on a tag?">
           <button type="button" className={ui.go} disabled={busy} onClick={(event) => void submit(true, event.currentTarget.form)}>
-            Show the size, no name
+            Put the size on a tag
           </button>
           <button type="button" className={ui.go} disabled={busy} onClick={(event) => void submit(false, event.currentTarget.form)}>
-            Keep it between us
+            Look quietly, on no tag
           </button>
         </Pair>
       </form>

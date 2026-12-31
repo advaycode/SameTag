@@ -10,7 +10,7 @@ import { holdPlace } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
 import { onWall } from "@/lib/client/wall";
 import type { Stage } from "@/lib/closet/stage";
-import { day, halved, sizeLine } from "@/lib/closet/words";
+import { count, day, halved, sizeLine } from "@/lib/closet/words";
 import type { ClosetResponse, CoatDTO } from "@/lib/shared/contract";
 import { priceLine, tagLines } from "@/lib/tag/shape";
 
@@ -236,6 +236,7 @@ function Front({ where, wall, data }: HomePageProps) {
   const about = home.standing(worded);
   /** Nobody is wearing it, so it hangs beside them. On a phone that is in front of the words. */
   const beside = about.coat !== null && !about.stage.worn;
+  const low = beside || places.some(({ id, worn }) => id !== null && !worn);
   // Behind a visitor is the wall of their own photo. A room may have another wall on its right, but nothing is written there.
   const [behind] = (stage.who === "me" ? stage.picture : closet.bare)?.wall ?? [wall];
   const said = coat ? `Tag number ${coat.no}. ${tagLines(coat.ask).join(" ")}` : "";
@@ -322,6 +323,7 @@ function Front({ where, wall, data }: HomePageProps) {
         onChange={(event) => room.current?.slideTo(Number(event.target.value))}
       />
       <i className={styles.ring} />
+      <Arrows home={home} low={low} slide={(by) => room.current?.slide(by, 1)} />
 
       <section className={styles.words} data-words="" data-beside={beside || undefined} data-news={hasNews(home) || undefined} inert={view !== "rail"} onClick={({ target }) => (target as Element).closest("button:not([data-own] *)") && room.current?.stay(at)}>
         <Words
@@ -369,6 +371,29 @@ function Front({ where, wall, data }: HomePageProps) {
   );
 }
 
+/**
+ * To the coat before this one and to the one after it, each on a tag that lies on the coat it is about. At an end of the rail
+ * one of them has nothing to do, but it stays: whoever got there with the keyboard is still on it. `low`: somewhere on this rail
+ * is a coat that nobody wears. On a phone its tag hangs where the arrow would be, so the arrow is lower, on every coat: if it
+ * only made room for that one, the tag would come up under the thumb that is about to press again.
+ */
+function Arrows({ home: { closet, at }, low, slide }: { home: Home; low: boolean; slide: (by: 1 | -1) => void }) {
+  if (closet.coats.length === 0) return null;
+  return ([-1, 1] as const).map((by) => {
+    const next = closet.coats[at - 1 + by];
+    const way = by < 0 ? "previous" : "next";
+    return (
+      <button key={by} type="button" className={styles.arrow} data-side={by < 0 ? "left" : "right"} data-low={low || undefined} aria-disabled={!next || undefined} aria-label={next ? `See the ${way} coat: ${next.title}` : `No ${way} coat`} onClick={() => next && slide(by)}>
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 12H5M12 4.5 4.5 12l7.5 7.5" />
+          </svg>
+        </span>
+      </button>
+    );
+  });
+}
+
 /** Whole on the rail. Once it is theirs, the lower half is theirs too. */
 function Card({ coat, torn }: { coat: CoatDTO; torn: boolean }) {
   if (coat.state !== "mine") return <Tag no={coat.no} ask={coat.ask} mittens={false} label="" />;
@@ -414,14 +439,14 @@ function Words({ home, at, onHow }: WordsProps) {
 
   return (
     <>
-      <Step no={me || waiting ? 2 : 1} className={styles.what} />
+      <Step no={me || waiting ? 2 : 1} className={styles.what} after={coat ? <><span className="sr">Coat </span>{at} of {closet.coats.length}</> : closet.coats.length > 0 && count(closet.coats.length, "coat")} />
       {home.lost && (
         <p role="status" className={styles.lost}>
           {home.lost.theirs ? (
             <>
               Number {home.lost.no} has gone home with you.{" "}
               <Link className={ui.inline} href={halfOf(home.api.where, home.lost.theirs)} prefetch={false}>
-                Open your half
+                See your half of its tag
               </Link>
             </>
           ) : (
@@ -433,7 +458,7 @@ function Words({ home, at, onHow }: WordsProps) {
         {title}
       </h2>
       {coat && <p className={styles.price}>{coat.state === "mine" ? mineLine(home, coat) : coat.state === "aside" ? "Someone is coming for this one." : priceLine(coat.ask)}</p>}
-      <p className={styles.size}>{coat ? sizeLine(coat.lengths, unit) : closet.coats.length > 0 ? "Slide a coat in front of them." : "Nothing hangs here right now."}</p>
+      <p className={styles.size}>{coat ? sizeLine(coat.lengths, unit, "This coat") : closet.coats.length > 0 ? "Slide a coat in front of them." : "Nothing hangs here right now."}</p>
       <p className={styles.note}>
         {stage.note}
         {stage.worn && (

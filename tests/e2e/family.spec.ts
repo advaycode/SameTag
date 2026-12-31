@@ -1,3 +1,4 @@
+import { PICKUP } from "../../playwright.config";
 import { CALM, atTheRail, expect, keepsThePlace, onTheFloor, openTheCounter, slider, somebody, test, type Page } from "./help";
 
 /** A child's coat, from "we don't have it" to "a coat is here for you". */
@@ -16,8 +17,10 @@ test("a size nobody has is looked for without a name, and the family is told whe
   // Nobody is asked who it is for.
   await expect(page.getByRole("textbox")).toHaveCount(2);
   await shoot("small-none", { whole: true });
-  await page.getByRole("button", { name: "Show the size, no name" }).click();
+  await page.getByRole("button", { name: "Yes, put the size on a tag" }).click();
   await expect(page.getByRole("heading", { name: "We will look for this one." })).toBeVisible();
+  // Nobody can call them, so the page says how they hear of it.
+  await expect(page.getByText("Open this page again to see if it has come.")).toBeVisible();
   const code = (await page.locator("strong").first().textContent())!;
   expect(code).toMatch(/^[A-Z]{3}-\d{3}$/);
   await shoot("small-looking", { whole: true });
@@ -45,6 +48,9 @@ test("a size nobody has is looked for without a name, and the family is told whe
   await page.reload();
   await expect(page.getByRole("heading", { name: "A coat is here for you." })).toBeVisible();
   await expect(page.getByText(code)).toBeVisible();
+  // Where and when to come is all there to read, however long it is.
+  const place = (await page.getByText(PICKUP).boundingBox())!;
+  expect(place.x + place.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await shoot("small-ready", { whole: true });
 
   await somebody(browser, async (staff) => {
@@ -76,7 +82,7 @@ test("Back finds the private page again, with the words to say at the counter", 
   await keepsThePlace(page);
   const code = (await page.locator("strong").first().textContent())!;
   expect(code).toMatch(/^[A-Z]{3}-\d{3}$/);
-  await expect(page.getByText("This page is private. Its link is the only way back here, so keep it.")).toBeVisible();
+  await expect(page.getByText("This page is private. In practice its link opens only in this browser.")).toBeVisible();
   await shoot("small-private", { whole: true });
   // Without https a browser lets no page copy anything. A button that does nothing would be worse than none.
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
@@ -98,6 +104,34 @@ test("Back finds the private page again, with the words to say at the counter", 
   await page.getByRole("button", { name: "Yes, put it back" }).press("Enter");
   await expect(page.getByRole("heading", { name: "Taken down. Nothing about it is left here." })).toBeVisible();
   await keepsThePlace(page);
+});
+
+test("a coat that is a little too small says by how much, and can be kept all the same", async ({ page, shoot }) => {
+  await page.goto("/practice/small");
+  const rail = page.getByRole("list", { name: "Children’s coats" }).getByRole("listitem");
+  await page.getByLabel("Sleeve").fill("62");
+  await page.getByLabel("Width").fill("42");
+  await expect(page.getByRole("heading", { name: "Not today. Shall we look for it?" })).toBeVisible();
+  await expect(page.getByText("2 coats are a little too small. You can still keep one.")).toBeVisible();
+  // They hang first, and the one that is much too small has no button.
+  await expect(rail.nth(0)).toContainText("1 cm too short");
+  await expect(rail.nth(1)).toContainText("1 cm too short");
+  await expect(rail.nth(2)).toContainText("3 cm too short");
+  await expect(rail.getByRole("button")).toHaveText(["Keep it anyway", "Keep it anyway"]);
+  await shoot("small-near", { whole: true });
+  // Nobody is talked into one of them where something fits, or where all of them are far too small.
+  for (const [sleeve, width] of [["58", "44"], ["80", "60"]] as const) {
+    await page.getByLabel("Sleeve").fill(sleeve);
+    await page.getByLabel("Width").fill(width);
+    await expect(page.getByRole("button", { name: /anyway$/ })).toHaveCount(0);
+    await expect(page.getByText(/You can still keep/)).toHaveCount(0);
+  }
+
+  await page.getByLabel("Sleeve").fill("62");
+  await page.getByLabel("Width").fill("42");
+  await page.getByRole("button", { name: "Keep the Yellow raincoat anyway" }).click();
+  await expect(page.getByRole("heading", { name: "A coat is here for you." })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Yellow raincoat" })).toBeVisible();
 });
 
 /** Two lengths that a few of the practice coats fit. */
@@ -159,7 +193,7 @@ for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720], [390, 664]
     await all("before", ["Use inches"]);
     await page.getByLabel("Sleeve").fill("80");
     await page.getByLabel("Width").fill("60");
-    await all("when nothing fits", ["Use inches", "Show the size, no name", "Keep it between us"]);
+    await all("when nothing fits", ["Use inches", "Yes, put the size on a tag", "Yes, but not on a tag"]);
     await shoot(`small-none-${width}x${height}`);
     // What fits brings a button under every coat. None of them may lie on the next one.
     await fits(page);

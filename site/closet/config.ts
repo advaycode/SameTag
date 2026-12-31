@@ -15,6 +15,7 @@ export const CONFIG: ServerConfig = {
   simulationDelayMs: 3500,
   volunteerCode: null,
   closetName: "Practice closet",
+  closetPickup: null,
   dataDir: null,
   holdHours: 48,
   requireLabel: true,

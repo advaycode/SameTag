@@ -20,6 +20,8 @@ export interface ServerConfig {
   /** Private code that unlocks the counter. */
   volunteerCode: string | null;
   closetName: string;
+  /** Where and when a coat can be picked up, in the closet's own words. */
+  closetPickup: string | null;
   /** Where the closet is kept on disk. null keeps it in memory only. */
   dataDir: string | null;
   /** How long a coat is kept for somebody before it goes back on the rail. */
@@ -80,6 +82,7 @@ export function readConfig(env: Env = process.env): ServerConfig {
     simulationDelayMs: wholeNumber("SAMETAG_SIM_DELAY_MS", 3500, 0, 600_000),
     volunteerCode: text(env, "SAMETAG_VOLUNTEER_CODE"),
     closetName: (text(env, "SAMETAG_CLOSET_NAME") ?? "The coat closet").slice(0, 60),
+    closetPickup: text(env, "SAMETAG_CLOSET_PICKUP")?.slice(0, 200) ?? null,
     dataDir: dataDir(env),
     holdHours: wholeNumber("SAMETAG_HOLD_HOURS", 48, 1, 24 * 14),
     requireLabel: text(env, "SAMETAG_REQUIRE_LABEL")?.toLowerCase() !== "off",

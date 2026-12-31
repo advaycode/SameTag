@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
-import type { Need } from "@/lib/closet/match";
+import { nearly, type Need } from "@/lib/closet/match";
 import { LENGTH_NAME, count, day, reachLine, sizeLine } from "@/lib/closet/words";
 import type { Where } from "@/lib/client/api";
 import { arrived } from "@/lib/client/door";
@@ -10,12 +10,14 @@ import { closeHash, leaveHash } from "@/lib/client/hash";
 import { keepPlace, onward } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
 import { onWall } from "@/lib/client/wall";
-import { formatLength, UM_PER_CM } from "@/lib/measure/units";
+import { formatLength, UM_PER_CM, type Unit } from "@/lib/measure/units";
 import type { FamilyDTO, SmallCoatDTO, SmallResponse } from "@/lib/shared/contract";
 
 import { EmptyFor, HungCoat, MITTEN_LENGTH, Mitten, Rail, cuffs, extent } from "../things/Hung";
 import { UnitSwitch, isEmpty, useLength, widest, type Length } from "../ui/Length";
+import { KeepLink } from "../ui/KeepLink";
 import { Pair } from "../ui/Pair";
+import { Pickup } from "../ui/Pickup";
 import { Places } from "../ui/Places";
 import { PracticeNote } from "../ui/PracticeNote";
 import { SayProvider, useSay } from "../ui/Say";
@@ -78,6 +80,14 @@ function Door({ where, wall, data }: SmallPageProps) {
 /** Nobody has asked for anything yet. "We will look for this one" is for after that. */
 const NOT_TODAY = "Not today. Shall we look for it?";
 
+/** A coat today may be better than one that fits some day. Whoever has the child in front of them knows that, and we don’t. */
+function nearLine(near: readonly OnRail[], unit: Unit): string {
+  const [first] = near;
+  if (near.length !== 1 || !first?.reach) return `${count(near.length, "coat")} are a little too small. You can still keep one.`;
+  const line = reachLine(first.reach, unit);
+  return `The ${first.coat.title} is ${line.charAt(0).toLowerCase()}${line.slice(1)}. You can still keep it.`;
+}
+
 function OnTheRail({ small }: { small: Small }) {
   const { coats, practice } = small.small;
   const [sleeve, width] = [useLength("sleeveReach"), useLength("flatWidth")];
@@ -91,9 +101,12 @@ function OnTheRail({ small }: { small: Small }) {
   const hanging = inOrder(coats, child);
   const fit = hanging.filter(({ reach }) => reach?.answer === "reaches").length;
   const none = child !== null && fit === 0;
+  const near = none ? hanging.filter(({ reach }) => reach !== null && nearly(reach)) : [];
+  const unit = useUnit();
 
   const say = useSay();
-  const news = useSettled(child ? (fit > 0 ? `${count(fit, "coat")} ${fit === 1 ? "fits" : "fit"}.` : NOT_TODAY) : "");
+  const missed = near.length > 0 ? `${NOT_TODAY} ${nearLine(near, unit)}` : NOT_TODAY;
+  const news = useSettled(child ? (fit > 0 ? `${count(fit, "coat")} ${fit === 1 ? "fits" : "fit"}.` : missed) : "");
   useEffect(() => {
     if (news) say(news);
   }, [news, say]);
@@ -124,16 +137,9 @@ function OnTheRail({ small }: { small: Small }) {
       </form>
       {none && (
         <div className={styles.none}>
-          <Pair label="How should we look for it?">
-            <button type="button" className={ui.go} disabled={small.busy} onClick={() => ask(null, true)}>
-              Show the size, no name
-            </button>
-            <button type="button" className={ui.go} disabled={small.busy} onClick={() => ask(null, false)}>
-              Keep it between us
-            </button>
-          </Pair>
+          {near.length > 0 && <p className={ui.text}>{nearLine(near, unit)}</p>}
+          <Choices busy={small.busy} onChoose={(show) => ask(null, show)} />
           <Trouble error={small.error} />
-          <p>The sleeve can go on the tag of a grown-up’s coat, and nothing else about them. Or we look quietly. Your place in line is the same.</p>
         </div>
       )}
       <div className={styles.hanging} style={measures as CSSProperties}>
@@ -143,7 +149,7 @@ function OnTheRail({ small }: { small: Small }) {
         ) : (
           <ul ref={rail} className={styles.coats} aria-label="Children’s coats">
             {hanging.map((one, index) => (
-              <SmallCoat key={one.coat.id} {...one} tall={tall} eager={index < FIRST_SCREEN} busy={small.busy} keep={child ? () => ask(one.coat.id, false) : null} />
+              <SmallCoat key={one.coat.id} {...one} near={near.includes(one)} tall={tall} eager={index < FIRST_SCREEN} busy={small.busy} keep={child ? () => ask(one.coat.id, false) : null} />
             ))}
           </ul>
         )}
@@ -153,6 +159,23 @@ function OnTheRail({ small }: { small: Small }) {
         {practice && <p>Practice: these coats are our own 3D renders. There is nothing to pick up.</p>}
       </div>
     </>
+  );
+}
+
+/** Both keep the same place in line. What each of them does stands under it. */
+function Choices({ busy, onChoose }: { busy: boolean; onChoose: (show: boolean) => void }) {
+  const id = useId();
+  return (
+    <div className={styles.choices} role="group" aria-label="How should we look for it?" data-fresh={useFresh("")}>
+      <button type="button" className={ui.go} disabled={busy} aria-describedby={`${id}-tag`} onClick={() => onChoose(true)}>
+        Yes, put the size on a tag
+      </button>
+      <p id={`${id}-tag`}>The tag of a grown-up’s coat then asks for this sleeve. No name, no age, no photo.</p>
+      <button type="button" className={ui.go} disabled={busy} aria-describedby={`${id}-off`} onClick={() => onChoose(false)}>
+        Yes, but not on a tag
+      </button>
+      <p id={`${id}-off`}>Only the volunteers see it. Your place in line is the same.</p>
+    </div>
   );
 }
 
@@ -189,7 +212,7 @@ const FREE = 20;
 /** No screen shows more of them before somebody slides. The others load when they are needed. */
 const FIRST_SCREEN = 8;
 
-function SmallCoat({ coat, reach, keep, busy, eager, tall }: OnRail & { keep: (() => void) | null; busy: boolean; eager: boolean; tall: number }) {
+function SmallCoat({ coat, reach, near, keep, busy, eager, tall }: OnRail & { near: boolean; keep: (() => void) | null; busy: boolean; eager: boolean; tall: number }) {
   const unit = useUnit();
   const { left, right, down } = extent(coat.hung);
   // How much longer the arm is than the sleeve: exactly that much bare yarn.
@@ -209,11 +232,17 @@ function SmallCoat({ coat, reach, keep, busy, eager, tall }: OnRail & { keep: ((
         </HungCoat>
       </div>
       <div className={styles.label}>
+        {reach && <p className={styles.called}>{coat.title}</p>}
         <p className={styles.answer}>{reach ? reachLine(reach, unit) : coat.title}</p>
         <p>{sizeLine(coat.lengths, unit)}</p>
         {fits && keep && (
           <button type="button" className={ui.go} disabled={busy} onClick={keep} aria-label={`Keep the ${coat.title} for us`}>
             Keep it for us
+          </button>
+        )}
+        {near && keep && (
+          <button type="button" className={`${ui.plain} ${styles.anyway}`} disabled={busy} onClick={keep} aria-label={`Keep the ${coat.title} anyway`}>
+            Keep it anyway
           </button>
         )}
       </div>
@@ -227,7 +256,6 @@ const spoken = (code: string) => code.replace(/-/g, " ");
 
 function Family({ small, family }: { small: Small; family: FamilyDTO }) {
   const unit = useUnit();
-  const [copied, setCopied] = useState<boolean | null>(null);
   const [sure, setSure] = useState(false);
   const { status, coat, code, until, show } = family;
   const size = `Sleeve ${formatLength(family.sleeveReach, unit)}, width ${formatLength(family.flatWidth, unit)}.`;
@@ -239,18 +267,6 @@ function Family({ small, family }: { small: Small; family: FamilyDTO }) {
     before.current = status;
   }, [status, say]);
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      say("Copied.");
-    } catch {
-      // Browsers only allow it on a page that came over https.
-      setCopied(false);
-      say(`${BY_HAND}.`);
-    }
-  };
-
   return (
     <div className={styles.family} data-fresh={useFresh(`${status} ${show}`)}>
       <Rail className={styles.rail} />
@@ -259,27 +275,21 @@ function Family({ small, family }: { small: Small; family: FamilyDTO }) {
         <h1>{HEAD[status]}</h1>
         {status !== "filled" && (
           <p className={ui.text}>
-            {status === "ready" ? "Say this at the counter:" : "When it comes, you say this at the counter:"} <strong aria-label={spoken(code)}>{code}</strong>
+            {status === "ready" ? "Say this at the counter:" : "Open this page again to see if it has come. Then say this at the counter:"} <strong aria-label={spoken(code)}>{code}</strong>
           </p>
         )}
         {status === "ready" && until && <p className={ui.text}>It is kept for you until {day(until, { time: true })}.</p>}
+        {status === "ready" && <Pickup practice={small.small.practice} place={family.pickup} />}
         {(status === "asked" || status === "waiting") && (
           <p className={ui.text}>
-            {size} {show ? (status === "asked" ? "A volunteer puts the sleeve on a tag, with no name." : "The sleeve goes on the next free tag, with no name.") : "It is between us."}
+            {size} {show ? (status === "asked" ? "A volunteer puts the sleeve on a tag, with no name." : "The sleeve goes on the next free tag, with no name.") : "It is on no tag. Only the volunteers see it."}
           </p>
         )}
         <Trouble error={small.error} />
-        {status !== "filled" && (
-          <div className={styles.keep}>
-            <button type="button" className={ui.go} onClick={() => void copy()}>
-              {copied === null ? "Copy this page’s link" : copied ? "Copied" : BY_HAND}
-            </button>
-            <p>This page is private. Its link is the only way back here, so keep it. We have no name and no number to call.</p>
-          </div>
-        )}
+        {status !== "filled" && <KeepLink practice={small.small.practice}>We have no name and no number to call.</KeepLink>}
         {(status === "asked" || status === "waiting") && (
           <button type="button" className={ui.plain} disabled={small.busy} onClick={() => void small.act(show ? "keep-private" : "show")}>
-            {show ? "Keep it between us" : "Show the size, no name"}
+            {show ? "Keep the size off the tags" : "Put the size on a tag"}
           </button>
         )}
         {status !== "filled" &&
@@ -312,9 +322,6 @@ const HEAD: Record<FamilyDTO["status"], string> = {
   ready: "A coat is here for you.",
   filled: "This one is taken care of.",
 };
-
-/** What is left to do where the browser lets no page copy anything. */
-const BY_HAND = "Copy it from the address bar";
 
 /** Their coat, or the hanger that waits for it. */
 function Kept({ coat, reachCm }: { coat: SmallCoatDTO | null; reachCm: number }) {

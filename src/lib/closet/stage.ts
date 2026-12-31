@@ -67,7 +67,7 @@ export function stageOf({ closet, coat, photo, look, volunteer }: StageInput): S
     who: "volunteer",
     picture: bare,
     alt: practice ? "Practice picture: an AI-made volunteer with no coat on" : bare ? "The volunteer with no coat on" : "",
-    note: coat ? (practice ? "Practice: no picture of this one yet" : "No picture of this one yet") : practice ? "Practice: the volunteer is AI-made, nobody real" : bare ? "The volunteer, as photographed" : "",
+    note: coat ? (practice ? "Practice: no picture yet" : "No picture yet") : practice ? "Practice: the volunteer is AI-made, nobody real" : bare ? "The volunteer, as photographed" : "",
     worn: false,
   };
 }

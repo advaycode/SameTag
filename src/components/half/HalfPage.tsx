@@ -15,6 +15,8 @@ import { tagLines } from "@/lib/tag/shape";
 
 import { HungCoat, Rail } from "../things/Hung";
 import { Tag } from "../things/Tag";
+import { KeepLink } from "../ui/KeepLink";
+import { Pickup } from "../ui/Pickup";
 import { Places } from "../ui/Places";
 import { PracticeNote } from "../ui/PracticeNote";
 import { SayProvider, useSay } from "../ui/Say";
@@ -142,7 +144,7 @@ function Half({ where, wall, tagKey, data }: HalfPageProps) {
 
   return (
     <main className={styles.page} style={{ "--wall": wall, "--on-wall": onWall(wall) } as CSSProperties} data-empty={tag ? undefined : ""} data-fresh={fresh}>
-      <Places where={where} here={null} className={styles.top} />
+      <Places where={where} here="coats" inside className={styles.top} />
       {tag && <Rail className={styles.rail} />}
       {tag && (
         <div className={styles.things}>
@@ -160,7 +162,8 @@ function Half({ where, wall, tagKey, data }: HalfPageProps) {
         {tag?.other === "closet" && tag.ask && <Step no={4}>Bring a small one, if you have one.</Step>}
         <h1>{head}</h1>
         {tag && <Next tag={here ? tag : { ...tag, until: null }} bring={bringLine(tag, unit)} />}
-        {tag && hasNews(tag) && <p>This page is private. Its link is the only way back here, so keep it.</p>}
+        {tag?.status === "aside" && <Pickup practice={where === "practice"} place={tag.pickup} />}
+        {tag && hasNews(tag) && <KeepLink practice={where === "practice"} />}
         <Trouble error={tag ? error : null} />
         <p className={styles.ways}>
           {tag?.status === "aside" && (

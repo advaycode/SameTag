@@ -195,6 +195,8 @@ export interface TagDTO {
   status: "aside" | "taken";
   /** While the coat is kept: when it goes back on the rail. */
   until: string | null;
+  /** While the coat is kept: where and when it can be picked up, if the closet has said so. */
+  pickup: string | null;
   /** Where the other half of the tag is. */
   other: "closet" | "small-coat" | "home";
 }
@@ -224,6 +226,8 @@ export interface FamilyDTO {
   flatWidth: number;
   coat: SmallCoatDTO | null;
   until: string | null;
+  /** While a coat is kept for them: where and when it can be picked up, if the closet has said so. */
+  pickup: string | null;
 }
 
 export const askSchema = z.strictObject({
@@ -333,6 +337,8 @@ export interface CounterResponse {
   examples: ExampleDTO[];
   /** Practice closet only: the picture that is wrong on purpose, and what somebody said about it. */
   trick: { no: string; part: WrongPart; said: boolean | null } | null;
+  /** Practice closet only: made once more, one of the pictures would be wrong on purpose. */
+  trickNext: boolean;
 }
 
 const noSchema = z.string().trim().regex(/^\d{1,4}$/);

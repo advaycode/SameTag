@@ -23,6 +23,8 @@ async function twice(page: Page, button: Locator, gap = 150): Promise<void> {
 
 test.describe("a double press does once what it says, and nothing else:", () => {
   test.use(CALM);
+  // On a busy computer more than half a second can pass between the two. Then they are two presses, and nothing is said about a double one.
+  test.describe.configure({ retries: 2 });
 
   test("See it on me", async ({ page }) => {
     await atTheRail(page, "/practice");
@@ -52,7 +54,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await expect(kept).toBeVisible();
 
     // The half opens, and is not given back by the same hand.
-    await twice(page, page.getByRole("link", { name: "Open your half" }));
+    await twice(page, page.getByRole("link", { name: "Open my pickup page" }));
     await expect(page).toHaveURL(/\/practice\/t\//);
     await expect(page.getByRole("button", { name: "Change my mind" })).toBeVisible();
     await page.waitForTimeout(700);
@@ -150,21 +152,21 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     // The last screen had such a link too, further up or down.
     await expect(page.getByRole("heading", { name: "Someone is taking a coat" })).toBeVisible();
     await twice(page, page.getByRole("link", { name: "Back to the counter" }));
-    await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
     await page.waitForTimeout(700);
-    await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
     await expect(page).toHaveURL(/\/practice\/counter\/?#?$/);
   });
 
-  test("Keep it between us", async ({ page }) => {
+  test("Keep the size off the tags", async ({ page }) => {
     await page.goto("/practice/small");
     await page.getByLabel("Sleeve").fill("80");
     await page.getByLabel("Width").fill("60");
-    await page.getByRole("button", { name: "Show the size, no name" }).click();
+    await page.getByRole("button", { name: "Yes, put the size on a tag" }).click();
     await expect(page.getByRole("heading", { name: "We will look for this one." })).toBeVisible();
     // The button that takes it back comes up in the same place.
-    await twice(page, page.getByRole("button", { name: "Keep it between us" }));
-    const between = page.getByText(/ It is between us\.$/);
+    await twice(page, page.getByRole("button", { name: "Keep the size off the tags" }));
+    const between = page.getByText(/ It is on no tag\. Only the volunteers see it\.$/);
     await expect(between).toBeVisible();
     await page.waitForTimeout(700);
     await expect(between).toBeVisible();

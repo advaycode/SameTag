@@ -1,3 +1,4 @@
+import { PICKUP } from "../../playwright.config";
 import { CALM, SOMEBODY, atTheRail, expect, inFront, slideTo, somebody, test } from "./help";
 
 /** A grown-up in front of the real rail, on the fake provider. */
@@ -112,6 +113,7 @@ test("a coat is kept with one tap, looks taken to others, and can go back", { ta
   await expect(page.getByRole("heading", { name: "Can you bring a small one?" })).toHaveCount(0);
   await page.getByRole("button", { name: "I’ll take it" }).click();
   await expect(page.getByRole("heading", { name: /^Kept for you until/ })).toBeVisible();
+  await expect(page.getByText(PICKUP)).toBeVisible();
   await shoot("torn");
 
   await somebody(browser, async (other) => {
@@ -121,9 +123,10 @@ test("a coat is kept with one tap, looks taken to others, and can go back", { ta
     await shoot("taken-by-someone", { page: other });
   });
 
-  await page.getByRole("link", { name: "Open your half" }).click();
+  await page.getByRole("link", { name: "Open my pickup page" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Kept for you until/);
   await expect(page.getByRole("img", { name: /^Your half of tag number \d+\./ })).toBeVisible();
+  await expect(page.getByText(PICKUP)).toBeVisible();
   await shoot("half");
   await page.getByRole("button", { name: "Change my mind" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Back on the rail.");

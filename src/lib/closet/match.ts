@@ -18,7 +18,7 @@ export type Dimension = (typeof DIMENSIONS)[number];
 export type Lengths = Record<Dimension, number | null>;
 
 /** Back length is shown and never refuses a coat: a long coat is still warm. */
-const DECIDES = ["sleeveReach", "flatWidth"] as const;
+export const DECIDES = ["sleeveReach", "flatWidth"] as const;
 export type Decides = (typeof DECIDES)[number];
 
 /** What a child needs: how far the sleeve must reach, and how wide. */
@@ -68,6 +68,16 @@ export function reach(coat: Lengths, child: Need): Reach {
   if (unknown) return { answer: "unknown", delta, because: unknown };
   return { answer: "reaches", delta, because: null };
 }
+
+/**
+ * Too small, but by no more than this on either length. Somebody with the
+ * child in front of them may still want it, so the page says by how much and
+ * leaves it to them. The closet itself never offers one.
+ */
+export const NEARLY = 2 * UM_PER_CM;
+
+export const nearly = ({ answer, delta }: Reach): boolean =>
+  answer === "short" && DECIDES.every((dimension) => delta[dimension] !== null && delta[dimension] >= -NEARLY && delta[dimension] <= ROOM_TO_GROW[dimension]);
 
 export interface Waiting {
   id: string;

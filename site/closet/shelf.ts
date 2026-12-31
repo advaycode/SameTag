@@ -2,7 +2,8 @@
  * Where this copy keeps the practice closet of the one person it has: in their
  * own browser, so that a new page and a second tab find the same coats. The
  * list is in localStorage, because every tab has to see it at once. Photos of
- * coats are too big for that and lie in IndexedDB. After a day both are gone.
+ * coats are too big for that and lie in IndexedDB. Whoever comes back more than
+ * a day after the last change begins afresh.
  */
 import practice from "@/lib/practice/garments.json";
 import { MemoryPictures, shaOf, type PictureStore, type PictureType, type StoredPicture } from "@/lib/server/closet/disk";

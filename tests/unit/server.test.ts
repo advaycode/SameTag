@@ -54,6 +54,13 @@ describe("configuration", () => {
     expect(readConfig({ NODE_ENV: "test", SAMETAG_DATA_DIR: "/var/closet" }).dataDir).toBeNull();
   });
 
+  it("says where and when to pick up a coat only if the closet has written it down", () => {
+    expect(readConfig({}).closetPickup).toBeNull();
+    expect(readConfig({ SAMETAG_CLOSET_PICKUP: "  " }).closetPickup).toBeNull();
+    expect(readConfig({ SAMETAG_CLOSET_PICKUP: " 12 Main Street. Saturdays, 10 am to 2 pm. " }).closetPickup).toBe("12 Main Street. Saturdays, 10 am to 2 pm.");
+    expect(readConfig({ SAMETAG_CLOSET_PICKUP: "a".repeat(999) }).closetPickup).toHaveLength(200);
+  });
+
   it("asks for Clothsy's AI label unless somebody switches that off by name", () => {
     expect(readConfig({}).requireLabel).toBe(true);
     expect(readConfig({ SAMETAG_REQUIRE_LABEL: "no" }).requireLabel).toBe(true);

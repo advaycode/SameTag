@@ -70,7 +70,7 @@ test("two tabs are the same closet", async ({ page, context }) => {
   await slideTo(page, "Camel wool overcoat");
   await page.getByRole("button", { name: "Take it", exact: true }).click();
   await page.getByRole("button", { name: "I’ll take it" }).click();
-  await expect(page.getByRole("link", { name: "Open your half" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open my pickup page" })).toBeVisible();
   await other.goto("/practice/counter#over/27");
   await expect(other.getByRole("button", { name: "They are taking it" })).toBeVisible();
 });

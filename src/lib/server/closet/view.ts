@@ -86,6 +86,7 @@ export function tagDTO(closet: Closet, tag: Tag): TagDTO | null {
     ask: closet.store.askOfTag(tag),
     status: tag.status,
     until: tag.status === "aside" ? time(tag.expiresAt) : null,
+    pickup: tag.status === "aside" ? closet.pickup : null,
     other: !tag.small ? "closet" : tag.small.fit === true ? "home" : "small-coat",
   };
 }
@@ -110,6 +111,7 @@ export function familyDTO(closet: Closet, hanger: Hanger): FamilyDTO {
     flatWidth: hanger.flatWidth,
     coat: piece ? smallCoat(closet.where, piece) : null,
     until: hanger.status === "ready" ? time(hanger.readyUntil) : null,
+    pickup: hanger.status === "ready" ? closet.pickup : null,
   };
 }
 
@@ -151,6 +153,7 @@ export function counterView(closet: Closet, options: { credits: number | null })
   const used = new Set([...adults, ...small].map((piece) => piece.title));
   const model = store.model;
   const paid = closet.run.paid();
+  const trick = where === "practice" ? trickOf(adults) : null;
   return {
     name: closet.name,
     practice: where === "practice",
@@ -181,6 +184,7 @@ export function counterView(closet: Closet, options: { credits: number | null })
             .filter((example) => !used.has(example.title))
             .map(({ cut, ...example }) => ({ ...example, hung: hungDTO(where, cut) }))
         : [],
-    trick: where === "practice" ? trickOf(adults) : null,
+    trick,
+    trickNext: where === "practice" && trick === null && adults.some(({ title, worn }) => title === WRONG_ON_PURPOSE.title && worn !== null && worn.verdict !== false),
   };
 }

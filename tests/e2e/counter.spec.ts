@@ -12,7 +12,7 @@ test("whoever has no code still finds a counter to try", { tag: "@server" }, asy
   await page.goto("/counter");
   await expect(page.getByRole("link", { name: "SameTag" })).toHaveAttribute("href", "/");
   await page.getByRole("link", { name: "Not one of them? Try the practice counter" }).click();
-  await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
   await expect(page.getByText("This is a practice closet with made-up coats.")).toBeVisible();
   // The browser writes down every refusal. A locked counter is the right answer.
   expect(troubles.splice(0).filter((one) => !one.includes("401"))).toEqual([]);
@@ -68,14 +68,17 @@ test("a number is never cut off, in either unit", async ({ page, shoot }) => {
   await shoot("long-inches");
 });
 
+/** Among what the page said: at that moment no coat had an answer. */
+const NO_ANSWERS = "(no answers)";
 /** Everything the page said in the meantime, however short it stood there. */
 async function meanwhile(page: Page, act: () => Promise<void>): Promise<string> {
-  const said = await page.evaluateHandle(() => {
+  const said = await page.evaluateHandle((none) => {
     const main = document.querySelector("main")!;
-    const seen = [main.innerText];
-    new MutationObserver(() => seen.push(main.innerText)).observe(main, { subtree: true, childList: true, characterData: true });
+    const text = () => main.innerText + (main.querySelector("li[data-answer]") ? "" : `\n${none}`);
+    const seen = [text()];
+    new MutationObserver(() => seen.push(text())).observe(main, { subtree: true, childList: true, characterData: true });
     return seen;
-  });
+  }, NO_ANSWERS);
   await act();
   return (await said.jsonValue()).join("\n");
 }
@@ -179,19 +182,19 @@ test("nobody is corrected in the middle of a number", async ({ page }) => {
       await expect(page.getByRole("heading", { name: "Not today. Shall we look for it?" })).toBeVisible();
     }),
   ).not.toContain("That has to be");
-  // From one size to the next the page does not start all over: the names of the coats are for before the first one.
-  await expect(page.getByText("Yellow raincoat", { exact: true })).toHaveCount(0);
+  // From one size to the next the page does not start all over: every coat keeps an answer.
+  await expect(page.locator("li[data-answer]")).not.toHaveCount(0);
   const next = await meanwhile(page, async () => {
     await type(sleeve, "58");
     await expect(page.getByText(/^(Fits, .+ to grow|Just fits)$/).first()).toBeVisible();
   });
   expect(next).not.toContain("That has to be");
-  expect(next).not.toContain("Yellow raincoat");
+  expect(next).not.toContain(NO_ANSWERS);
   // Whoever stops there is told, and without leaving the box.
   await type(sleeve, "5");
   await expect(wrong).toBeVisible();
   await expect(sleeve).toBeFocused();
-  await expect(page.getByText("Yellow raincoat", { exact: true })).toBeVisible();
+  await expect(page.locator("li[data-answer]")).toHaveCount(0);
   await type(sleeve, "58");
   await expect(wrong).toHaveCount(0);
 
@@ -287,13 +290,13 @@ test("a number that was refused is read again in the other unit", async ({ page 
   const sleeve = page.getByLabel(/^Sleeve/);
   await sleeve.fill("80");
   await page.getByLabel(/^Width/).fill("20");
-  await page.getByRole("button", { name: "Keep it between us" }).click();
+  await page.getByRole("button", { name: "Look quietly, on no tag" }).click();
   await expect(page.getByText("That has to be between 10 and 47 in.")).toBeVisible();
   // It was centimetres all along.
   await page.getByRole("button", { name: "Use centimeters" }).click();
   await expect(sleeve).toHaveValue("80");
   await expect(page.getByText(/^That has to be/)).toHaveCount(0);
-  await page.getByRole("button", { name: "Keep it between us" }).click();
+  await page.getByRole("button", { name: "Look quietly, on no tag" }).click();
   await expect(page.getByText(/^We are looking for it\. Their code is [A-Z]{3}-\d{3}\.$/)).toBeVisible();
 });
 
@@ -307,7 +310,7 @@ test("a form with a gap takes the reader to it", async ({ page }) => {
 
   await page.goto("/practice/counter#missing");
   await page.getByLabel(/^Sleeve/).fill("60");
-  await page.getByRole("button", { name: "Show the size, no name" }).click();
+  await page.getByRole("button", { name: "Put the size on a tag" }).click();
   await expect(page.getByLabel(/^Width/)).toBeFocused();
   await expect(page.getByText("Type a number.")).toBeVisible();
 });
@@ -368,7 +371,7 @@ test("paper that says the wrong thing now is named until it is written, and the 
 
   // Three things later the paper is still wrong, and the counter still says so. Then somebody writes it.
   await page.getByRole("link", { name: "Back to the counter" }).click();
-  await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
   await expect(page.getByText(/^Write the paper tags? of /).first()).toBeVisible();
   await shoot("paper");
   await page.getByRole("button", { name: "Written" }).press("Enter");
@@ -382,7 +385,7 @@ test("paper that says the wrong thing now is named until it is written, and the 
   await page.getByRole("button", { name: "Start the practice closet again" }).click();
   await expect(page.getByRole("button", { name: /^Remove this photo and all \d+ pictures$/ })).toBeVisible();
   await page.getByRole("link", { name: "Back to the counter" }).click();
-  await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
   await expect(page.getByText(/^Write the paper tags? of /)).toHaveCount(0);
 });
 
@@ -419,7 +422,7 @@ test("the wrong number, handed over by mistake, is back with one tap", async ({ 
   await expect(page.getByRole("group", { name: "Or point at it" }).getByRole("button", { name: /Navy peacoat/ })).toBeVisible();
   await shoot("put-back", { whole: true });
   await page.getByRole("link", { name: "Back to the counter" }).click();
-  await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
   // Nothing went home, so nothing is counted.
   await expect(page.getByText(/ went home\. /)).toHaveCount(0);
 
@@ -431,7 +434,7 @@ test("a coat whose other half has its small coat already is one of a pair, and s
   await slideTo(page, "Navy peacoat");
   await page.getByRole("button", { name: "Take it", exact: true }).click();
   await page.getByRole("button", { name: "I’ll take it" }).click();
-  await expect(page.getByRole("link", { name: "Open your half" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open my pickup page" })).toBeVisible();
 
   await page.goto("/practice/counter#small");
   await page.getByRole("button", { name: /Yellow puffer coat/ }).click();
@@ -463,11 +466,11 @@ test("a good code with nothing under it yet is not called a wrong one", async ({
 /** A family that waits for a coat of this size. Answers with their code. */
 async function waitsFor(page: Page, sleeve: string, width: string): Promise<string> {
   await page.goto("/practice/counter");
-  await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
   await page.goto("/practice/counter#missing");
   await page.getByLabel(/^Sleeve/).fill(sleeve);
   await page.getByLabel(/^Width/).fill(width);
-  await page.getByRole("button", { name: "Keep it between us" }).click();
+  await page.getByRole("button", { name: "Look quietly, on no tag" }).click();
   return (await page.getByText(/Their code is/).textContent())!.match(/[A-Z]{3}-\d{3}/)![0];
 }
 
@@ -621,7 +624,7 @@ test("somebody at the counter is told when a coat that fits hangs there already"
   await page.goto("/practice/counter#missing");
   await page.getByLabel(/^Sleeve/).fill("58");
   await page.getByLabel(/^Width/).fill("44");
-  await page.getByRole("button", { name: "Keep it between us" }).click();
+  await page.getByRole("button", { name: "Look quietly, on no tag" }).click();
   await expect(page.getByText(/ fits\. Keep it behind the counter\. Their code is [A-Z]{3}-\d{3}\.$/)).toBeVisible();
   await expect(page.getByText("Sleeve 58 cm, width 44 cm.")).toBeVisible();
   // The child stands there, so nobody types the code again.

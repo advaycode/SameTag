@@ -16,16 +16,18 @@ export type PlaceName = "coats" | "kids" | "how" | "volunteers";
 
 interface PlacesProps {
   where: Where;
-  here: PlaceName | null;
+  here: PlaceName;
+  /** A page of its own that belongs to that place. Its name in the menu leads away from it. */
+  inside?: boolean;
   /** On the front page the name of the site is the name of the page, and two of the places are there already. */
   front?: { coats: () => void; how: () => void; kids: (event: MouseEvent<HTMLAnchorElement>, href: string) => void };
   className?: string;
 }
 
-export function Places({ where, here, front, className = "" }: PlacesProps) {
+export function Places({ where, here, inside = false, front, className = "" }: PlacesProps) {
   const base = where === "practice" ? "/practice" : "";
   const home = base || "/";
-  const is = (name: PlaceName) => (here === name ? "page" : undefined);
+  const is = (name: PlaceName) => (here !== name ? undefined : inside ? "true" : "page");
   /** No page is loaded for what is on this one, and the way back stays as it is. */
   const stay = (go: (() => void) | undefined) => (event: MouseEvent) => {
     if (!go || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

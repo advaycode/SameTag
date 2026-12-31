@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bringLine, day, extraLine, halved, reasonsOf, wantedLine } from "@/lib/closet/words";
+import { bringLine, day, extraLine, halved, matching, reasonsOf, wantedLine } from "@/lib/closet/words";
 import { TERMS_DATE } from "@/lib/shared/contract";
 import { priceLine, tagLines } from "@/lib/tag/shape";
 
@@ -21,6 +21,14 @@ describe("dates", () => {
     const at = new Date(2026, 11, 26, 18, 5).toISOString();
     expect(day(at, { time: true })).toBe("Sat, Dec\u00a026, 6:05\u00a0pm");
     expect(day(new Date(2026, 11, 26, 0, 0).toISOString(), { time: true })).toBe("Sat, Dec\u00a026, 12\u00a0am");
+  });
+});
+
+describe("how many pictures match", () => {
+  it("is said of one and of many", () => {
+    expect(matching(7, "7 pictures")).toBe("7 of 7 pictures match");
+    expect(matching(1, "7")).toBe("1 of 7 matches");
+    expect(matching(0, "2")).toBe("0 of 2 match");
   });
 });
 

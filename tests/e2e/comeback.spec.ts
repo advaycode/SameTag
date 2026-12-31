@@ -139,7 +139,7 @@ test.describe("Back", () => {
     await expect(slider(page)).toHaveAttribute("max", String(before + 1));
     // Its tag hangs there too. Nobody has been photographed in it yet, and the page says that.
     await expect(theTag(page)).toHaveAccessibleName(/^Tag number 31\./);
-    await expect(page.getByText("Practice: no picture of this one yet")).toBeVisible();
+    await expect(page.getByText("Practice: no picture yet")).toBeVisible();
   });
 
   test("into a practice closet that was started again works at the first tap", async ({ page, troubles }) => {
@@ -155,7 +155,7 @@ test.describe("Back", () => {
     await page.getByRole("button", { name: "Start the practice closet again" }).click();
     await expect(page.getByRole("button", { name: /^Remove this photo and all \d+ pictures$/ })).toBeVisible();
     await page.goBack();
-    await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
     await page.goBack();
     await expect(page.locator("main[data-open]")).toBeVisible();
 
@@ -207,7 +207,7 @@ test.describe("a coat that was theirs", () => {
     await slideTo(page, "Navy peacoat");
     await theTag(page).click();
     await page.getByRole("button", { name: "I’ll take it" }).click();
-    await page.getByRole("link", { name: "Open your half" }).click();
+    await page.getByRole("link", { name: "Open my pickup page" }).click();
     // The rail has a button with the same words, and stays until the other page has come.
     await expect(page).toHaveURL(/\/practice\/t\//);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Kept for you until/);
@@ -231,7 +231,7 @@ test.describe("a coat that was theirs", () => {
       const no = await oneCoat(page);
       await theTag(page).click();
       await page.getByRole("button", { name: "I’ll take it" }).click();
-      await expect(page.getByRole("link", { name: "Open your half" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Open my pickup page" })).toBeVisible();
       await page.getByRole("button", { name: "Back to the rail" }).click();
       if (way.startsWith("the page")) await page.reload();
       else {
@@ -251,7 +251,7 @@ test.describe("a coat that was theirs", () => {
       await lookAgain(page);
       const news = page.getByText(`Number ${no} has gone home with you.`);
       await expect(news).toBeVisible();
-      await news.getByRole("link", { name: "Open your half" }).click();
+      await news.getByRole("link", { name: "See your half of its tag" }).click();
       await expect(page).toHaveURL(/\/practice\/t\//);
     });
   }
@@ -262,7 +262,7 @@ test.describe("a coat that was theirs", () => {
     const no = await oneCoat(page);
     await theTag(page).click();
     await page.getByRole("button", { name: "I’ll take it" }).click();
-    await expect(page.getByRole("link", { name: "Open your half" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open my pickup page" })).toBeVisible();
 
     const counter = await context.newPage();
     await counter.goto(`/practice/counter#over/${no}`);
@@ -275,7 +275,7 @@ test.describe("a coat that was theirs", () => {
     await expect(news).toBeVisible();
     await expect(page.locator("main[data-view=rail]")).toBeVisible();
     await keepsThePlace(page);
-    await news.getByRole("link", { name: "Open your half" }).click();
+    await news.getByRole("link", { name: "See your half of its tag" }).click();
     await expect(page).toHaveURL(/\/practice\/t\//);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });

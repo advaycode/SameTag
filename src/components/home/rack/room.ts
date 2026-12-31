@@ -159,11 +159,12 @@ export class Room {
     this.#wake();
   }
 
-  slide(by: 1 | -1): void {
+  /** `least`: 1 ends at the first coat, 0 at the empty hanger before it. */
+  slide(by: 1 | -1, least = 0): void {
     const { k, last } = this.#model;
-    if (this.#calm) return this.slideTo(k + by);
+    if (this.#calm) return this.slideTo(Math.max(least, k + by));
     if ((by > 0 && k === last) || (by < 0 && k === 0)) this.#model.touch(k, by * 0.9);
-    this.#model.go(by);
+    this.#model.go(by, least);
     this.#wake();
   }
 
@@ -321,6 +322,7 @@ export class Room {
     px("--mm", mm);
     px("--k", k);
     px("--tag-y", tagAt.y);
+    px("--tag-end", this.#model.waitingTag.y + TAG.height * k);
     style.setProperty("--yarn", `${((tagTop - railY) / k + TAG.eyelet.y).toFixed(1)}`);
     this.#depth = 0;
     this.#reach();

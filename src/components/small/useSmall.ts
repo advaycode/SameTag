@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { reach, whatReaches, type Need, type Reach } from "@/lib/closet/match";
+import { nearly, reach, whatReaches, type Need, type Reach } from "@/lib/closet/match";
 import { herePath } from "@/lib/client/address";
 import { createApi, explain, unanswered, type Where } from "@/lib/client/api";
 import { openHash, useHash } from "@/lib/client/hash";
@@ -32,12 +32,14 @@ export type Behind =
 /** What a button on this page is for. */
 type Wanted = "ask" | Exclude<FamilyRequest["act"], "look">;
 
-/** What fits first and closest, then the rest as they hang. */
+/** What fits first and closest, then what is only a little too small, then the rest as they hang. */
 export function inOrder(coats: readonly SmallCoatDTO[], child: Need | null): OnRail[] {
   if (!child) return coats.map((coat) => ({ coat, reach: null }));
   const fits = whatReaches(child, coats);
-  const rest = coats.filter((coat) => !fits.includes(coat));
-  return [...fits, ...rest].map((coat) => ({ coat, reach: reach(coat.lengths, child) }));
+  const rest = coats.filter((coat) => !fits.includes(coat)).map((coat) => ({ coat, reach: reach(coat.lengths, child) }));
+  const missing = ({ reach: { delta } }: (typeof rest)[number]) => Math.max(-delta.sleeveReach!, -delta.flatWidth!);
+  const near = rest.filter(({ reach }) => nearly(reach)).sort((a, b) => missing(a) - missing(b));
+  return [...fits.map((coat) => ({ coat, reach: reach(coat.lengths, child) })), ...near, ...rest.filter((one) => !near.includes(one))];
 }
 
 export function useSmall(where: Where, first: SmallResponse) {

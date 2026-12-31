@@ -27,6 +27,8 @@ export type Where = "closet" | "practice";
 export interface Closet {
   readonly where: Where;
   readonly name: string;
+  /** Where and when a coat can be picked up. null: the closet has not said, or it is a practice closet. */
+  readonly pickup: string | null;
   readonly store: ClosetStore;
   readonly pictures: PictureStore;
   /** null when live mode has no key. Nothing falls back to a simulation. */
@@ -62,7 +64,7 @@ function assemble(parts: Parts): Closet {
   const uploads = new Uploads({ now });
   const desk = new Desk({ provider, uploads, budget, now, log, timers: parts.deskTimers });
   const run = new RailRun({ store, pictures, provider, desk, uploads, budget, now, log, requireLabel: config.requireLabel });
-  return { where, name, store, pictures, provider, mode, budget, uploads, desk, run };
+  return { where, name, pickup: live ? config.closetPickup : null, store, pictures, provider, mode, budget, uploads, desk, run };
 }
 
 const HOUR = 60 * 60 * 1000;

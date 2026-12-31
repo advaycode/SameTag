@@ -198,6 +198,15 @@ describe("the ends of the rail, and people who change their mind", () => {
     expect(model.k).toBe(4);
   });
 
+  it("ends at the first coat for whoever asked for coats, however quickly, and else at the empty hanger", () => {
+    for (const [least, end] of [[1, 1], [0, 0], [undefined, 0]] as const) {
+      const { model, settle } = run(DESKTOP, rail(6), 3);
+      for (let press = 0; press < 5; press += 1) model.go(-1, least);
+      settle();
+      expect(model.k, `least ${least}`).toBe(end);
+    }
+  });
+
   it("puts a coat back that was pulled a little and let go", () => {
     const { model, shown, go, settle } = run();
     model.pull(1, 5);

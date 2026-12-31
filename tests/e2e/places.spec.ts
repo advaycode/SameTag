@@ -16,12 +16,12 @@ test.describe("the menu", () => {
       ["/practice/small", "Kids’ coats"],
       ["/practice/counter", "Volunteers"],
       ["/practice/counter#over", "Volunteers"],
-      ["/practice/t/nothing-is-under-this-key-0000000", null],
+      ["/practice/t/nothing-is-under-this-key-0000000", "Coats"],
     ] as const) {
       await page.goto("about:blank");
       await page.goto(at);
       await expect(menu(page).getByRole("link"), at).toHaveText(PLACES);
-      await expect(menu(page).locator("[aria-current]"), at).toHaveText(here === null ? [] : [here]);
+      await expect(menu(page).locator("[aria-current]"), at).toHaveText([here]);
       for (const link of await menu(page).getByRole("link").all()) await expect(link, at).toBeInViewport({ ratio: 1 });
     }
     await shoot("places-half");
@@ -33,7 +33,7 @@ test.describe("the menu", () => {
       Coats: () => expect(page.getByRole("slider", { name: "Coats on the rail" })).toBeVisible(),
       "Kids’ coats": () => expect(page.getByRole("heading", { name: "Kids’ coats are free, always." })).toBeVisible(),
       "How it works": () => expect(what(page)).toBeVisible(),
-      Volunteers: () => expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible(),
+      Volunteers: () => expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible(),
     };
     const go = async (name: string) => {
       await menu(page).getByRole("link", { name, exact: true }).click();
@@ -66,14 +66,17 @@ test.describe("the menu", () => {
       await page.goto(at);
       await expect(menu(page)).toBeVisible();
       const top = (await menu(page).boundingBox())!.y;
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(200);
+      // What comes from the server makes a page longer. So: to the end, until there is no more of it.
+      await expect(async () => {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForTimeout(200);
+        const lowest = await page.evaluate(() => {
+          const nav = document.querySelector("nav[aria-label=SameTag]")!;
+          return Math.max(...[...document.querySelectorAll("main a, main button, main input, main p")].filter((one) => !nav.contains(one) && !one.closest("[inert], .sr") && one.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((one) => one.getBoundingClientRect().bottom));
+        });
+        expect(lowest, at).toBeLessThanOrEqual(top + 1);
+      }).toPass({ timeout: 10_000 });
       expect((await menu(page).boundingBox())!.y, at).toBeCloseTo(top, 0);
-      const lowest = await page.evaluate(() => {
-        const nav = document.querySelector("nav[aria-label=SameTag]")!;
-        return Math.max(...[...document.querySelectorAll("main a, main button, main input, main p")].filter((one) => !nav.contains(one) && !one.closest("[inert], .sr") && one.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((one) => one.getBoundingClientRect().bottom));
-      });
-      expect(lowest, at).toBeLessThanOrEqual(top + 1);
     }
   });
 });
@@ -111,7 +114,7 @@ test.describe("somebody who comes for the first time", () => {
     await page.goto("/practice/small");
     await expect(page.getByRole("heading", { name: "Kids’ coats are free, always." })).toBeVisible();
     await page.goto("/practice/counter");
-    await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
   });
 
   test("the real closet says it too, and shows the way to one where nothing is real", { tag: "@server" }, async ({ page, shoot, troubles }) => {

@@ -140,7 +140,7 @@ export async function typeTheCode(page: Page): Promise<void> {
 export async function openTheCounter(page: Page): Promise<void> {
   await page.goto("/counter");
   await typeTheCode(page);
-  await expect(page.getByRole("heading", { name: "What just happened?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
 }
 
 /** Somebody else, in a browser of their own. */
@@ -337,12 +337,12 @@ export async function covered(page: Page): Promise<string[]> {
     .map(({ text }) => text);
 }
 
-/** Nobody has a picture in any of these coats yet, as in a closet on its first day. */
-export async function nobodyWearsThem(page: Page): Promise<void> {
+/** Nobody has a picture in any of these coats yet, as in a closet on its first day. `places`: only in these it is so. */
+export async function nobodyWearsThem(page: Page, places?: readonly number[]): Promise<void> {
   await page.route("**/api/practice/rail", async (route) => {
     const answer = await route.fetch();
     const closet = (await answer.json()) as { coats: { worn: unknown }[] };
-    for (const coat of closet.coats) coat.worn = null;
+    for (const [i, coat] of closet.coats.entries()) if (!places || places.includes(i + 1)) coat.worn = null;
     await route.fulfill({ response: answer, json: closet });
   });
 }

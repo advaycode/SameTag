@@ -7,7 +7,7 @@ import { UM_PER_CM, UM_PER_IN, formatLength, formatNumber, type ParseFailure, ty
 
 import { WRONG_PARTS, type AskDTO, type CounterResponse, type ProviderCall, type TagDTO, type TakesDTO, type WrongPart } from "@/lib/shared/contract";
 
-import type { Dimension, Reach } from "./match";
+import { DECIDES, nearly, type Dimension, type Reach } from "./match";
 
 /** What is looked at when a picture is held against the real coat, as a page says it. */
 export const partName = (part: WrongPart): string => (part === "colour" ? "color" : part);
@@ -34,12 +34,12 @@ export const HOW_TO_TAPE: Record<Dimension, string> = {
 };
 
 /** "Sleeve 84 cm, width 56 cm". A length nobody has taped is said, not guessed. */
-export function sizeLine(lengths: Partial<Record<Dimension, number | null>>, unit: Unit): string {
+export function sizeLine(lengths: Partial<Record<Dimension, number | null>>, unit: Unit, whose?: string): string {
   const parts = (["sleeveReach", "flatWidth"] as const).map((dimension) => {
     const um = lengths[dimension] ?? null;
     return `${LENGTH_NAME[dimension].toLowerCase()} ${um === null ? "not measured yet" : formatLength(um, unit)}`;
   });
-  const line = parts.join(", ");
+  const line = whose ? `${whose}: ${parts.join(", ")}` : parts.join(", ");
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
 
@@ -103,7 +103,8 @@ export function reasonsOf(items: ReadonlyArray<{ no: string | null; title: strin
  * inches: never more room than there is, and never a coat that is too long by
  * what another one next to it has to grow.
  */
-export function reachLine({ answer, because, delta }: Reach, unit: Unit): string {
+export function reachLine(reach: Reach, unit: Unit): string {
+  const { answer, because, delta } = reach;
   const step = unit === "cm" ? UM_PER_CM : UM_PER_IN / 2;
   const about = (um: number, round: (steps: number) => number) => {
     const steps = round(Math.abs(um) / step);
@@ -116,9 +117,11 @@ export function reachLine({ answer, because, delta }: Reach, unit: Unit): string
       return grow ? `Fits, ${grow} to grow` : "Just fits";
     }
     case "short": {
-      const by = about(off, Math.round);
-      if (because !== "sleeveReach") return `${by ?? "Just"} too narrow`;
-      return by ? `${by} short` : "Just too short";
+      const short = DECIDES.flatMap((dimension) => (delta[dimension]! < 0 ? { by: delta[dimension]!, too: dimension === "sleeveReach" ? "too short" : "too narrow" } : []));
+      // Whoever may keep it all the same has to know both. Of one that nobody will want, the bigger one says enough.
+      const said = nearly(reach) ? short : short.sort((a, b) => a.by - b.by).slice(0, 1);
+      const line = said.map(({ by, too }) => `${about(by, Math.round) ?? "just"} ${too}`).join(" and ");
+      return line.charAt(0).toUpperCase() + line.slice(1);
     }
     case "big":
       return `${about(off, Math.ceil)} too ${because === "sleeveReach" ? "long" : "wide"}`;
@@ -169,6 +172,9 @@ export function day(iso: string, options: { time?: boolean; year?: boolean } = {
 }
 
 export const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+
+/** "6 of 7 match", "1 of 7 pictures matches": how many pictures look like the coat they are of. */
+export const matching = (n: number, all: string): string => `${n} of ${all} ${n === 1 ? "matches" : "match"}`;
 
 /** Of the small coats that came in: those that were not on their way to a charity already. */
 export function extraLine({ smallIn, extra }: Pick<CounterResponse["counts"], "smallIn" | "extra">): string | null {

@@ -11,6 +11,9 @@ const PORT = Number(process.env.PW_PORT) || 3210;
  */
 const channel = process.env.PW_CHANNEL || undefined;
 
+/** Where and when the closet that the tests visit is open. Longer than a phone is wide. */
+export const PICKUP = "12 Main Street, side door. Tuesdays and Saturdays, 10 am to 2 pm.";
+
 /** PW_BUILT=1: `npm run build` was just run, so only start it. */
 const start = `npm run start -- --port ${PORT}`;
 
@@ -70,6 +73,7 @@ export default defineConfig({
       SAMETAG_VOLUNTEER_CODE: "counter-test-code",
       SAMETAG_DATA_DIR: "memory",
       SAMETAG_CLOSET_NAME: "",
+      SAMETAG_CLOSET_PICKUP: PICKUP,
       SAMETAG_SESSION_GENERATION_CAP: "",
       SAMETAG_GLOBAL_GENERATION_CAP: "400",
       SAMETAG_CREDIT_FLOOR: "",

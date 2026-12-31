@@ -282,6 +282,91 @@
   outline-offset: -3px;
 }
 
+/* A paper tag on the coat that comes next, and one on the coat before. They lie on their side, with the eyelet where they point to. */
+.arrow {
+  /* In a small window the words begin at the edge of the screen. Then both of them lie on the coat to the right: nothing, or more than anything. */
+  --both: clamp(0px, (4.75rem - var(--bank-l)) * 999, 100vw);
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--rail) + 22 * var(--s));
+  width: 3.75rem;
+  height: 2.875rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  filter: drop-shadow(0 1px 1px rgb(21 23 26 / 0.18)) drop-shadow(0 5px 7px rgb(21 23 26 / 0.3));
+  transition: opacity 260ms ease-out;
+}
+
+.arrow[data-side="left"] {
+  left: max(0.375rem, var(--bank-l) - 3.7vw - 4.5rem, min(var(--both), 77.5vw + 0.25rem));
+}
+
+.arrow[data-side="right"] {
+  left: min(100% - 4.125rem, 77.5vw + 0.75rem + min(var(--both), 3.75rem));
+}
+
+/* Only the paper moves, not what is pressed: it would go up and down for ever under a pointer at its edge. */
+.arrow > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding-left: 0.625rem;
+  background: radial-gradient(circle at 0.625rem 50%, var(--red) 0 0.15rem, transparent 0.19rem), var(--card);
+  clip-path: polygon(0.875rem 0, 100% 0, 100% 100%, 0.875rem 100%, 0 72%, 0 28%);
+  transition: transform 160ms var(--out);
+}
+
+.arrow[data-side="right"] > span {
+  --turn: scaleX(-1);
+  transform: var(--turn);
+}
+
+.arrow svg {
+  width: 1.625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+}
+
+.arrow:hover > span {
+  transform: var(--turn, scale(1)) translateX(-3px);
+}
+
+.arrow:active > span {
+  transform: var(--turn, scale(1)) translateX(1px);
+}
+
+/* On a dark coat as well as on the wall. */
+.arrow:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--card);
+}
+
+/* Nothing hangs on that side. */
+.arrow[aria-disabled] {
+  cursor: default;
+}
+
+.arrow[aria-disabled] > span {
+  opacity: 0.4;
+  transform: var(--turn, none);
+}
+
+.room:not([data-view="rail"]) .arrow {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .arrow {
+    border: 2px solid ButtonText;
+  }
+}
+
 /* Without WebGL: a rail, a coat on either side, and yarn. Nothing swings, and nothing steps aside for words, so what is open has the wall to itself. */
 .room[data-flat] .set::after {
   content: "";
@@ -540,7 +625,7 @@
 }
 
 /* On the way out, through the hole in the tag. */
-.room[data-leaving] :is(.words, .reading, .top) {
+.room[data-leaving] :is(.words, .reading, .top, .arrow) {
   opacity: 0;
   transition-duration: 140ms;
 }
@@ -551,7 +636,7 @@
 
 /* ------------------------------ the way in ---------------------------- */
 
-.room[data-opening] :is(.words, .reading, .top) {
+.room[data-opening] :is(.words, .reading, .top, .arrow) {
   opacity: 0;
 }
 
@@ -561,7 +646,7 @@
 }
 
 /* Only the wall, until everything is here. If that never happens, four seconds. */
-:global(html[data-opening]) .room:not([data-opening]) :is(.far, .rack, .top, .words, .reading, .tag) {
+:global(html[data-opening]) .room:not([data-opening]) :is(.far, .rack, .top, .words, .reading, .tag, .arrow) {
   opacity: 0;
   animation: anyway 0s 4s forwards;
 }
@@ -637,6 +722,27 @@
 
   .set {
     overflow-x: clip;
+  }
+
+  /* Here only a sleeve of the coats beside them can be seen. Beside the middle of the picture there is room, and a thumb gets there. */
+  .arrow {
+    top: calc(var(--pic-y) + 0.5 * var(--pic-h));
+    width: 3.5rem;
+  }
+
+  .arrow[data-side="left"] {
+    left: 0.375rem;
+  }
+
+  .arrow[data-side="right"] {
+    right: 0.375rem;
+    left: auto;
+  }
+
+  /* The tag of a coat that nobody wears hangs right there. On a rail with one of those the arrow is below the tag, beside the words. */
+  .arrow[data-side="right"][data-low] {
+    z-index: 5;
+    top: calc(var(--tag-end) + 0.5rem);
   }
 
   .person img {
@@ -727,9 +833,36 @@
     }
   }
 
-  /* A coat that nobody wears hangs over the right edge. Words stay clear of it. */
+  /* On one line, or the buttons come under the menu. */
+  @media (width < 23rem) {
+    .size {
+      font-size: 0.9375rem;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  /* A coat that nobody wears hangs over the right edge. Words stay clear of it, and its name is small enough for two lines there. */
+  .words[data-beside] {
+    --wide: 66vw;
+  }
+
   .words[data-beside] > :not(.slips) {
-    max-width: 66vw;
+    max-width: var(--wide);
+  }
+
+  /* The smallest phones. Without this the buttons come under the menu there, and the arrow over the name of the coat. */
+  @media (width < 21rem) {
+    .words[data-beside] > .price {
+      font-size: 1rem;
+    }
+
+    .words[data-beside] > .slips {
+      margin-top: 0.5rem;
+    }
+
+    .arrow[data-side="right"][data-low] {
+      top: calc(var(--tag-end) + 0.25rem);
+    }
   }
 
   /* White cards lie on whatever coat hangs there. */

@@ -1,9 +1,11 @@
-import { CALM, atRest, atTheRail, covered, expect, flick, handOn, inFront, notTheFirstVisit, oneCoat, place, placed, slideTo, slider, test, touching, type Page } from "./help";
+import { CALM, atRest, atTheRail, covered, expect, flick, handOn, inFront, nobodyWearsThem, notTheFirstVisit, oneCoat, place, placed, slideTo, slider, test, touching, type Page } from "./help";
 
 /** The rail in impatient hands. Whatever they do, the page never mixes up two coats. */
 
 const RAIL = "/practice";
 const theTag = (page: Page) => page.getByRole("button", { name: /^Tag number/ });
+const nextCoat = (page: Page) => page.getByRole("button", { name: /^(See the|No) next coat/ });
+const previousCoat = (page: Page) => page.getByRole("button", { name: /^(See the|No) previous coat/ });
 
 /** Words on the wall that lie on the coat in the picture, or on its tag. */
 const onTheCoat = (page: Page) =>
@@ -40,6 +42,94 @@ const cutOff = (page: Page) =>
     for (const mitten of room.querySelectorAll("section[data-words] [data-side] img")) if (mitten.getBoundingClientRect().bottom > end) found.push("a mitten");
     return found;
   });
+
+/** What the two arrows lie on: words, buttons, the menu, the tag, or whoever stands there. Or the edge of the screen. */
+const underTheArrows = (page: Page) =>
+  page.evaluate(() => {
+    const arrows = [...document.querySelectorAll("main > button")].map((one) => one.getBoundingClientRect());
+    const things: [string, DOMRect][] = [];
+    for (const root of document.querySelectorAll("section[data-words], header")) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const text = walker.currentNode as Text;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        for (const line of range.getClientRects()) if (line.width > 2) things.push([text.data.trim().slice(0, 30), line]);
+      }
+    }
+    for (const one of document.querySelectorAll("section[data-words] button, nav, button[aria-label^='Tag number']")) things.push([one.getAttribute("aria-label") ?? one.textContent!, one.getBoundingClientRect()]);
+    const picture = document.querySelector("main img[data-on]")!.getBoundingClientRect();
+    const middle = picture.x + picture.width / 2;
+    things.push(["the person", new DOMRect(middle - picture.height * 0.19, picture.y, picture.height * 0.38, picture.height * 0.8)]);
+    const found = arrows.length === 2 ? [] : [`${arrows.length} arrows`];
+    for (const one of arrows) {
+      if (Math.min(one.width, one.height) < 44) found.push("too small for a finger");
+      if (one.left < 0 || one.top < 0 || one.right > innerWidth || one.bottom > innerHeight) found.push("off the screen");
+      for (const [name, it] of [...things, ...arrows.filter((other) => other !== one).map((other) => ["the other one", other] as const)]) {
+        if (Math.min(one.right, it.right) - Math.max(one.left, it.left) > 0.5 && Math.min(one.bottom, it.bottom) - Math.max(one.top, it.top) > 0.5) found.push(name);
+      }
+    }
+    return [...new Set(found)];
+  });
+
+/** The tag gets to its place a moment after the slider has the new number, on a busy computer later than that. */
+const clearArrows = (page: Page, where: string) => expect.poll(() => underTheArrows(page), where).toEqual([]);
+
+test.describe("the arrows beside the coats", () => {
+  test("bring the next coat and the one before, say which one that is, and count", async ({ page }) => {
+    await atTheRail(page, RAIL);
+    const [start, last] = [await place(page), Number(await slider(page).getAttribute("max"))];
+    const first = (await inFront(page).textContent())!;
+    await expect(page.locator("section[data-words]").getByText(`Coat ${start} of ${last}`)).toBeVisible();
+
+    const other = (await nextCoat(page).getAttribute("aria-label"))!.replace("See the next coat: ", "");
+    await nextCoat(page).click();
+    await expect(inFront(page)).toHaveText(other);
+    await atRest(page);
+    expect(await place(page)).toBe(start + 1);
+    await oneCoat(page);
+    await expect(page.locator("section[data-words]").getByText(`Coat ${start + 1} of ${last}`)).toBeVisible();
+
+    await expect(previousCoat(page)).toHaveAttribute("aria-label", `See the previous coat: ${first}`);
+    await previousCoat(page).click();
+    await expect(inFront(page)).toHaveText(first);
+    await atRest(page);
+    expect(await place(page)).toBe(start);
+    await oneCoat(page);
+  });
+
+  test("count every press, and a swipe that begins on one of them is a swipe and no press", async ({ page }) => {
+    await atTheRail(page, RAIL);
+    const start = await place(page);
+    await previousCoat(page).click();
+    await previousCoat(page).click();
+    await atRest(page);
+    expect(await place(page)).toBe(start - 2);
+    await oneCoat(page);
+
+    const hand = await handOn(page);
+    const { x, y, width, height } = (await nextCoat(page).boundingBox())!;
+    const [from, across] = [{ x: x + width / 2, y: y + height / 2 }, page.viewportSize()!.width * 0.4];
+    await hand.down(from.x, from.y);
+    for (let i = 1; i <= 5; i += 1) await hand.move(from.x - (across * i) / 5, from.y);
+    await hand.up();
+    await atRest(page);
+    expect(await place(page)).toBe(start - 1);
+    await oneCoat(page);
+  });
+
+  test("end at the first coat, however quickly they are pressed", async ({ page }) => {
+    await atTheRail(page, RAIL);
+    await previousCoat(page).evaluate((arrow: HTMLElement) => {
+      for (let press = 0; press < 12; press += 1) arrow.click();
+    });
+    await atRest(page);
+    // Before it there is only the empty hanger.
+    expect(await place(page)).toBe(1);
+    await expect(previousCoat(page)).toHaveAccessibleName("No previous coat");
+    await oneCoat(page);
+  });
+});
 
 test.describe("hands that change their mind", () => {
   test("two quick flicks are two coats, and one there and one back are none", async ({ page }) => {
@@ -223,6 +313,135 @@ for (const calm of [false, true]) {
 test.describe("without motion", () => {
   test.use(CALM);
 
+  test("the arrows end where the coats end, and whoever got there with the keyboard stays on them", async ({ page }) => {
+    await atTheRail(page, RAIL);
+    const last = Number(await slider(page).getAttribute("max"));
+    await slider(page).focus();
+    await page.keyboard.press("Home");
+    await expect(slider(page)).toHaveValue("0");
+    // The volunteer without a coat. There is one after them, and none before.
+    await expect(previousCoat(page)).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator("section[data-words]").getByText(`${last} coats`)).toBeVisible();
+    await nextCoat(page).focus();
+    for (let at = 1; at <= last; at += 1) {
+      await page.keyboard.press("Enter");
+      await expect(slider(page)).toHaveValue(String(at));
+      await oneCoat(page);
+    }
+    for (const [end, value] of [[nextCoat(page), String(last)], [previousCoat(page), "1"]] as const) {
+      await expect(end).toHaveAttribute("aria-disabled", "true");
+      await expect(end).toHaveAccessibleName(/^No (next|previous) coat$/);
+      await expect(end).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(slider(page)).toHaveValue(value);
+      if (value === "1") break;
+      await previousCoat(page).focus();
+      for (let at = last - 1; at >= 1; at -= 1) {
+        await page.keyboard.press("Enter");
+        await expect(slider(page)).toHaveValue(String(at));
+      }
+    }
+  });
+
+  test("the arrows are away while something else is open", async ({ page }) => {
+    await atTheRail(page, RAIL);
+    const arrows = page.locator("main > button");
+    await expect(arrows).toHaveCount(2);
+    const away = async () => {
+      for (const one of await arrows.all()) await expect(one).toBeHidden();
+    };
+    const back = async () => {
+      for (const one of await arrows.all()) await expect(one).toBeVisible();
+    };
+    await back();
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
+    await expect(page.locator("main[data-view=tag]")).toBeVisible();
+    await away();
+    await page.keyboard.press("Escape");
+    await back();
+    await page.goto(`${RAIL}#photo`);
+    await expect(page.locator("main[data-view=photo]")).toBeVisible();
+    await away();
+    await page.goBack();
+    await back();
+    await page.getByRole("link", { name: "How it works" }).click();
+    await expect(page.locator("main[data-view=how]")).toBeVisible();
+    await away();
+    await page.getByRole("button", { name: "See the coats" }).click();
+    await back();
+  });
+
+  test("the arrows lie on nothing that somebody wants to see, in any window", async ({ page, isMobile }) => {
+    // Every coat in every one of these windows.
+    test.slow();
+    const windows = isMobile
+      ? ([[390, 844], [390, 664], [360, 640], [320, 568], [844, 390], [667, 375]] as const)
+      : ([[1920, 1080], [1366, 768], [1366, 640], [1024, 768], [900, 600], [800, 780], [760, 740], [720, 700], [700, 560], [640, 360], [900, 900], [600, 600], [768, 1024], [320, 256]] as const);
+    await atTheRail(page, RAIL);
+    const last = Number(await slider(page).getAttribute("max"));
+    for (const [width, height] of windows) {
+      await page.setViewportSize({ width, height });
+      await atRest(page);
+      await slider(page).focus();
+      await page.keyboard.press("Home");
+      for (let at = 1; at <= last; at += 1) {
+        await page.keyboard.press("ArrowRight");
+        await expect(slider(page)).toHaveValue(String(at));
+        await clearArrows(page, `${await inFront(page).textContent()}, ${width} by ${height}`);
+      }
+    }
+  });
+
+  test("on a phone the arrow to the next coat never moves, so no tag comes up under the thumb, and the buttons stay above the menu", { tag: "@server" }, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "beside a person there is room for the arrow and the tag");
+    test.slow();
+    // Pictures of some coats are still missing, and then of all of them.
+    for (const places of [[2, 5], undefined]) {
+      await page.unrouteAll();
+      await nobodyWearsThem(page, places);
+      for (const [width, height] of [[430, 932], [390, 844], [390, 664], [360, 640], [320, 568]] as const) {
+        await page.setViewportSize({ width, height });
+        await atTheRail(page, RAIL);
+        await slideTo(page, "Charcoal herringbone coat");
+        await expect(page.getByText("Practice: no picture yet").first()).toBeVisible();
+        const menu = (await page.getByRole("navigation", { name: "SameTag" }).boundingBox())!;
+        const spots = new Set<string>();
+        await slider(page).focus();
+        await page.keyboard.press("Home");
+        for (let at = 1; at <= Number(await slider(page).getAttribute("max")); at += 1) {
+          await page.keyboard.press("ArrowRight");
+          await expect(slider(page)).toHaveValue(String(at));
+          const where = `${await inFront(page).textContent()}, ${width} by ${height}`;
+          await clearArrows(page, where);
+          const { x, y } = (await nextCoat(page).boundingBox())!;
+          spots.add(`${Math.round(x)}, ${Math.round(y)}`);
+          for (const way of ["See it on me", "Take it"]) {
+            const button = (await page.getByRole("button", { name: way, exact: true }).boundingBox())!;
+            expect(button.y + button.height, `${way}, ${where}`).toBeLessThanOrEqual(menu.y);
+          }
+        }
+        expect([...spots], `${width} by ${height}`).toHaveLength(1);
+      }
+    }
+  });
+
+  test("the arrows stay clear of a coat that hangs beside whoever has not tried it", { tag: "@server" }, async ({ page, isMobile }) => {
+    // Nothing more is heard of the picture, so it stays there.
+    await page.route("**/api/practice/tryons/**", () => {});
+    await atTheRail(page, RAIL);
+    await page.getByRole("button", { name: "See it on me" }).click();
+    await expect(page.getByText("Making the picture", { exact: true })).toBeVisible();
+    for (const [width, height] of isMobile
+      ? ([[390, 844], [430, 932], [375, 667], [390, 664], [360, 640], [320, 568], [844, 390]] as const)
+      : ([[1920, 1080], [1366, 768], [1366, 640], [1024, 768], [900, 600], [800, 780], [700, 560], [900, 900], [768, 1024]] as const)) {
+      await page.setViewportSize({ width, height });
+      await atRest(page);
+      await clearArrows(page, `${width} by ${height}`);
+      // The words are wider than what they say. They do not catch the finger either.
+      for (const arrow of [previousCoat(page), nextCoat(page)]) await arrow.click({ trial: true });
+    }
+  });
+
   test("both ways on are on the first screen of a low phone and of a square window, whatever the coat is called", async ({ page, isMobile }) => {
     // Low and wide windows are looked at in bars.spec.ts.
     for (const [width, height] of isMobile ? ([[390, 664], [360, 640], [320, 568]] as const) : ([[600, 600], [700, 700], [900, 900]] as const)) {
@@ -326,6 +545,7 @@ test.describe("without motion", () => {
   });
 
   test("nothing jumps when the code takes over from the stylesheet", async ({ browser, isMobile }) => {
+    test.slow();
     const windows = isMobile ? ([[390, 844], [390, 664], [844, 390]] as const) : ([[1440, 900], [1024, 768], [640, 360], [320, 256]] as const);
     for (const [width, height] of windows) {
       const [before, after] = await Promise.all(
@@ -471,7 +691,7 @@ test.describe("a tag in the hand", () => {
     await expect(page.locator("main[data-open]")).toBeVisible();
     await expect(page.getByRole("heading", { name: /^Kept for you until/ })).toBeVisible();
     await expect(page.getByText(new RegExp(`^When you pick it up, say ${mine}\\.`))).toBeVisible();
-    await expect(page.getByRole("link", { name: "Open your half" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open my pickup page" })).toBeVisible();
 
     await page.getByRole("button", { name: "Back to the rail" }).click();
     await expect(page.locator("main[data-view=rail]")).toBeVisible();

@@ -54,7 +54,7 @@ test.describe("on the wall of the visitor", () => {
     for (const words of [
       page.getByRole("link", { name: "Coats", exact: true }),
       page.getByRole("link", { name: "Volunteers" }),
-      page.getByText("See it on you.", { exact: true }),
+      page.getByText(/^See it on you\./).first(),
       inFront(page),
       page.getByText(/^Free\. /),
       page.getByText("Sleeve 89 cm, width 56 cm"),
@@ -268,7 +268,7 @@ test.describe("the tag of a coat that nobody wears yet", () => {
     await nobodyWearsThem(page);
     await atTheRail(page, "/practice");
     const sizes = isMobile ? ([[390, 844], [390, 664], [320, 568]] as const) : ([[1440, 900], [1366, 650], [1024, 768], [768, 1024]] as const);
-    await expect(page.getByText("Practice: no picture of this one yet").first()).toBeVisible();
+    await expect(page.getByText("Practice: no picture yet").first()).toBeVisible();
     await page.getByRole("button", { name: "Take it", exact: true }).click();
     const tag = page.getByRole("button", { name: "Put the tag back" });
     for (const [width, height] of sizes) {

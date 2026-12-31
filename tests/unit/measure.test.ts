@@ -94,6 +94,8 @@ describe("wording", () => {
     expect(sizeLine(cm(84, 56, 108), "cm")).toBe("Sleeve 84\u00a0cm, width 56\u00a0cm");
     expect(sizeLine(cm(84, null, 108), "cm")).toBe("Sleeve 84\u00a0cm, width not measured yet");
     expect(sizeLine(cm(84, 56, 108), "in")).toBe("Sleeve 33.07\u00a0in, width 22.05\u00a0in");
+    // Its tag names another sleeve, so the page says whose this one is.
+    expect(sizeLine(cm(84, 56, 108), "cm", "This coat")).toBe("This coat: sleeve 84\u00a0cm, width 56\u00a0cm");
   });
 
   it("asks for the same coat in inches, never for a shorter sleeve", () => {
@@ -110,8 +112,14 @@ describe("wording", () => {
     const line = (sleeve: number | null, width: number | null) => reachLine(reach(cm(sleeve, width, null), child), "cm");
     expect(line(64, 44)).toBe("Fits, 2\u00a0cm to grow");
     expect(line(62, 40)).toBe("Just fits");
-    expect(line(56, 44)).toBe("6\u00a0cm short");
+    expect(line(56, 44)).toBe("6\u00a0cm too short");
     expect(line(64, 38)).toBe("2\u00a0cm too narrow");
+    // One that nearly fits may be kept all the same, so both are said. Of any other one, the bigger.
+    expect(line(61, 38)).toBe("1\u00a0cm too short and 2\u00a0cm too narrow");
+    expect(line(61.96, 38)).toBe("Just too short and 2\u00a0cm too narrow");
+    expect(line(61, 39.96)).toBe("1\u00a0cm too short and just too narrow");
+    expect(line(61, 37)).toBe("3\u00a0cm too narrow");
+    expect(line(50, 30)).toBe("12\u00a0cm too short");
     expect(line(75, 44)).toBe("13\u00a0cm too long");
     expect(line(64, 60)).toBe("20\u00a0cm too wide");
     expect(line(null, 44)).toBe("Sleeve not measured yet");
@@ -122,7 +130,7 @@ describe("wording", () => {
     const line = (sleeve: number, width: number, unit: "cm" | "in" = "cm") => reachLine(reach(cm(sleeve, width, null), child), unit);
     // The rule is exact. A tape is not.
     expect(line(61.96, 44)).toBe("Just too short");
-    expect(line(61.4, 44)).toBe("1\u00a0cm short");
+    expect(line(61.4, 44)).toBe("1\u00a0cm too short");
     expect(line(64, 39.96)).toBe("Just too narrow");
     expect(line(62.04, 44)).toBe("Just fits");
     expect(line(64.9, 44)).toBe("Fits, 2\u00a0cm to grow");
@@ -131,7 +139,7 @@ describe("wording", () => {
     expect(line(68.04, 44)).toBe("7\u00a0cm too long");
     expect(line(64, 52.04)).toBe("13\u00a0cm too wide");
     expect(line(64, 44, "in")).toBe("Fits, 0.5\u00a0in to grow");
-    expect(line(56, 44, "in")).toBe("2.5\u00a0in short");
+    expect(line(56, 44, "in")).toBe("2.5\u00a0in too short");
     expect(line(75, 44, "in")).toBe("5.5\u00a0in too long");
     for (let sleeve = 50; sleeve <= 80; sleeve += 0.25) {
       for (const unit of ["cm", "in"] as const) {

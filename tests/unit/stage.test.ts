@@ -87,8 +87,8 @@ describe("what the big picture is, in words", () => {
   });
 
   it("does not dress anybody in a coat that has no true picture", () => {
-    expect(stageOf({ ...base, coat: coat("27", { worn: null }) })).toMatchObject({ picture: { url: "/bare" }, worn: false, note: "No picture of this one yet" });
-    expect(stageOf({ ...base, closet: practice, coat: coat("27", { worn: null }) })).toMatchObject({ worn: false, note: "Practice: no picture of this one yet" });
+    expect(stageOf({ ...base, coat: coat("27", { worn: null }) })).toMatchObject({ picture: { url: "/bare" }, worn: false, note: "No picture yet" });
+    expect(stageOf({ ...base, closet: practice, coat: coat("27", { worn: null }) })).toMatchObject({ worn: false, note: "Practice: no picture yet" });
     expect(stageOf({ ...base, closet: { bare: null, practice: false }, coat: null })).toMatchObject({ picture: null, alt: "", note: "" });
   });
 });

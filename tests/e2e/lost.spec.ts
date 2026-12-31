@@ -95,7 +95,7 @@ test.describe("at the counter", () => {
     await at(page, "missing");
     await page.getByLabel(/^Sleeve/).fill("92");
     await page.getByLabel(/^Width/).fill("59");
-    await pressesTwice(page, lose, "Show the size, no name", async () => expect(page.getByLabel(/^Sleeve/)).toHaveValue("92"));
+    await pressesTwice(page, lose, "Put the size on a tag", async () => expect(page.getByLabel(/^Sleeve/)).toHaveValue("92"));
     const said = page.getByText(/^We are looking for it\. Their code is [A-Z]{3}-\d{3}\.$/);
     await expect(said).toBeVisible();
     const code = /[A-Z]{3}-\d{3}/.exec((await said.textContent())!)![0];
@@ -252,7 +252,7 @@ test.describe("for a child", () => {
     await page.goto("/practice/small");
     await page.getByLabel("Sleeve").fill("80");
     await page.getByLabel("Width").fill("60");
-    const show = page.getByRole("button", { name: "Show the size, no name" });
+    const show = page.getByRole("button", { name: "Yes, put the size on a tag" });
     lose();
     await show.click();
     await expect(dropped(page)).toBeVisible();
@@ -260,8 +260,8 @@ test.describe("for a child", () => {
     await expect(page.getByRole("heading", { name: "We will look for this one." })).toBeVisible();
 
     lose();
-    await page.getByRole("button", { name: "Keep it between us" }).click();
-    await expect(page.getByText(/ It is between us\.$/)).toBeVisible();
+    await page.getByRole("button", { name: "Keep the size off the tags" }).click();
+    await expect(page.getByText(/ It is on no tag\. Only the volunteers see it\.$/)).toBeVisible();
     await expect(dropped(page)).toHaveCount(0);
 
     await page.getByRole("button", { name: "Stop looking" }).click();
@@ -297,7 +297,7 @@ test.describe("for a grown-up", () => {
 
     // And on the page of their half.
     await take.click();
-    await page.getByRole("link", { name: "Open your half" }).click();
+    await page.getByRole("link", { name: "Open my pickup page" }).click();
     await expect(page).toHaveURL(/\/practice\/t\//);
     lose();
     await page.getByRole("button", { name: "Change my mind" }).click();
@@ -319,7 +319,7 @@ test.describe("for a grown-up", () => {
     lose();
     await take.click();
     await expect(yours).toBeVisible();
-    await page.getByRole("link", { name: "Open your half" }).click();
+    await page.getByRole("link", { name: "Open my pickup page" }).click();
     await expect(page).toHaveURL(/\/practice\/t\//);
     await page.getByRole("button", { name: "Change my mind" }).click();
     await expect(page.getByRole("heading", { name: "Back on the rail." })).toBeVisible();
@@ -338,7 +338,7 @@ test.describe("for a grown-up", () => {
     await page.getByRole("button", { name: "I’ll take it" }).click();
     const yours = page.getByRole("heading", { name: /^Kept for you until/ });
     await expect(yours).toBeVisible();
-    await page.getByRole("link", { name: "Open your half" }).click();
+    await page.getByRole("link", { name: "Open my pickup page" }).click();
     await expect(page).toHaveURL(/\/practice\/t\//);
     // From here on nobody tells the rail anything.
     await page.route("**/api/practice/rail", () => undefined);

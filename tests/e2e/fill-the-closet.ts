@@ -22,7 +22,7 @@ test("volunteers photograph one adult and four coats, and check every picture by
     await page.getByLabel("Volunteer code").fill("not the code");
     await page.getByRole("button", { name: "Open the counter" }).click();
     await expect(page.getByText("That code did not work.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "What just happened?" })).toBeHidden();
+    await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeHidden();
     await openTheCounter(page);
     await shoot("counter-empty");
     // The browser itself reports every refusal. There should be nothing else.
@@ -81,7 +81,7 @@ test("volunteers photograph one adult and four coats, and check every picture by
       await expect(page.getByText(`${left} of 4`)).toBeVisible();
       await page.getByRole("button", { name: "It matches" }).click();
     }
-    await expect(page.getByRole("heading", { name: "3 of 4 match" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "3 of 4 pictures match the real coat" })).toBeVisible();
     await expect(page.getByText("No match: the collar.")).toBeVisible();
     await shoot("counter-checked", { whole: true });
   });

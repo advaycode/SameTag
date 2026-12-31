@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { PARTS, clock, count, day, listOf, paperLine, partName, placeLine, reasonsOf, seconds, sizeLine } from "@/lib/closet/words";
+import { PARTS, clock, count, day, listOf, matching, paperLine, partName, placeLine, reasonsOf, seconds, sizeLine } from "@/lib/closet/words";
 import { useNow } from "@/lib/client/clock";
 import { onward } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
@@ -384,9 +384,25 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
   }, [front]);
 
   if (!coat?.worn) {
+    // In practice somebody has checked them all already. Whoever wants to try it needs new ones.
+    const play = state.trickNext && state.tryOnReady && (state.run === null || state.run.finishedAt !== null);
     return (
       <>
-        <Title>{dressed.length === 0 ? "There are no pictures yet" : `${dressed.length - wrong.length} of ${dressed.length} ${dressed.length - wrong.length === 1 ? "matches" : "match"}`}</Title>
+        <Title>{dressed.length === 0 ? "There are no pictures yet" : `${matching(dressed.length - wrong.length, count(dressed.length, "picture"))} the real coat`}</Title>
+        {play ? (
+          <div className={ui.form}>
+            <p className={ui.text}>Try it yourself. Make them once more, and one will be wrong on purpose.</p>
+            <button
+              type="button"
+              className={ui.go}
+              disabled={busy}
+              onClick={() => void send((api) => api.act({ act: "dress", ids: dressed.map((one) => one.id) })).then((said) => said && (window.location.hash = "dress"))}
+            >
+              Make all {dressed.length} once more
+            </button>
+            <Trouble error={error} />
+          </div>
+        ) : null}
         {dressed.length > 0 ? (
           <Frames
             frames={dressed.map((one) => ({
@@ -434,7 +450,7 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
               ))}
             </p>
           ) : null}
-          <Trouble error={error} />
+          {play ? null : <Trouble error={error} />}
           <a className={ui.go} href={dressed.length === 0 ? "#dress" : "#"}>
             {dressed.length === 0 ? "Make the pictures" : "Done"}
           </a>
@@ -735,14 +751,14 @@ function Size({ size, children }: { size: StaffHangerDTO; children: React.ReactN
     size.status === "asked"
       ? size.show
         ? "New, asked for on a phone. Read it before it goes on a tag."
-        : "New, asked for on a phone. Kept between us, on no tag."
+        : "New, asked for on a phone. Look for it quietly, on no tag."
       : size.status === "ready"
         ? `${size.coatTitle ?? "A coat"} is kept for them.`
         : size.tags.length > 0
           ? `On the tag of ${size.tags.join(", ")}.`
           : size.show
             ? "Waiting for a tag."
-            : "Kept between us, on no tag.";
+            : "We look for it quietly, on no tag.";
   return (
     <li>
       <p className={styles.name}>

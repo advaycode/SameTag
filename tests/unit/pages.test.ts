@@ -21,6 +21,7 @@ const tag = (over: Partial<TagDTO>): TagDTO => ({
   ask: { from: 62, to: 68 },
   status: "taken",
   until: null,
+  pickup: null,
   other: "closet",
   ...over,
 });
@@ -78,6 +79,29 @@ describe("what a grown-up's half of the tag says", () => {
     expect(text).toContain("Change my mind");
     expect(read(tag({ other: "home" }))).not.toContain("pick it up");
   });
+
+  it("says where and when to come in the closet's own words, and in the practice closet that a real one would", () => {
+    const read = (where: "practice" | "closet", over: Partial<TagDTO>) => renderToStaticMarkup(createElement(HalfPage, { where, wall: "#dfe3e5", tagKey: "k", data: tag(over) })).replace(/<[^>]+>/g, "");
+    const pickup = "12 Main Street, side door. Saturdays, 10 am to 2 pm.";
+    expect(read("closet", { status: "aside", pickup })).toContain(`Where and when: ${pickup}`);
+    // A closet that has not said it promises nothing, and once the coat is at home there is nothing to come for.
+    expect(read("closet", { status: "aside" })).not.toMatch(/where and when|address/i);
+    expect(read("closet", { status: "taken", pickup })).not.toContain(pickup);
+    expect(read("practice", { status: "aside" })).toContain("Demo: a real closet shows its address and hours here.");
+    expect(read("practice", { status: "taken" })).not.toContain("address and hours");
+  });
+
+  it("has its link to copy for as long as there is something to come back for", () => {
+    const read = (over: Partial<TagDTO>, where: "practice" | "closet" = "closet") => renderToStaticMarkup(createElement(HalfPage, { where, wall: "#dfe3e5", tagKey: "k", data: tag(over) })).replace(/<[^>]+>/g, "");
+    for (const over of [{ status: "aside" }, { status: "aside", ask: null }, {}, { other: "small-coat" }] as const) {
+      expect(read(over)).toContain("Copy this page’s link");
+      // "Your tag" on the rail leads back here as well, but only until the visit ends or the coat has left.
+      expect(read(over)).toContain("Its link is the only sure way back here, so keep it.");
+      // A practice closet lives in one browser. On another phone its link would open nothing.
+      expect(read(over, "practice")).toContain("In practice its link opens only in this browser.");
+    }
+    for (const over of [{ other: "home" }, { ask: null }] as const) expect(read(over)).not.toContain("Copy this page’s link");
+  });
 });
 
 describe("the children's rail", () => {
@@ -97,6 +121,12 @@ describe("the children's rail", () => {
   it("then puts what fits in front, closest first, and hides nothing", () => {
     const hanging = inOrder(coats, { sleeveReach: 60 * UM_PER_CM, flatWidth: 42 * UM_PER_CM });
     expect(hanging.map(({ coat, reach }) => [coat.id, reach?.answer])).toEqual([["close", "reaches"], ["loose", "reaches"], ["untaped", "unknown"], ["short", "short"]]);
+  });
+
+  it("puts what is only a little too small next, the least first", () => {
+    const more = [...coats, small("two", 59, 40), small("one", 59, 43)];
+    const hanging = inOrder(more, { sleeveReach: 60 * UM_PER_CM, flatWidth: 42 * UM_PER_CM });
+    expect(hanging.map(({ coat }) => coat.id)).toEqual(["close", "loose", "one", "two", "untaped", "short"]);
   });
 });
 

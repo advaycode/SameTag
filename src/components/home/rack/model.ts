@@ -130,7 +130,8 @@ export function layout(W: number, H: number, aspect: number, { upright = W <= H 
   const far = P / (P + 28);
   const slot = (edge: number) => (edge - cx) / S / far;
   const slotR = slot(wide ? W * 0.775 : W * 1.01) + 2;
-  const slotL = slot(wide ? W * 0.146 - room : 0) - 2;
+  // On a phone the words begin where that sleeve would end.
+  const slotL = slot(wide ? W * 0.146 - room : 0) - (wide ? 2 : 3.2);
 
   const armZ = HANGER.arm * Math.sin(OPEN);
   const f = P / (P - armZ);
@@ -374,6 +375,11 @@ export class RackModel {
     return !this.worn && this.places[this.k]?.id != null;
   }
 
+  /** Where the tag begins on a coat that nobody wears yet. */
+  get waitingTag(): Point {
+    return this.#tagTop(true);
+  }
+
   /** The top of the tag in front, when nothing moves. */
   #tagTop(waits: boolean): Point {
     const { L } = this;
@@ -489,9 +495,9 @@ export class RackModel {
     this.fly!.v = Math.max(this.fly!.v, speed);
   }
 
-  /** To the next one, however many are already on their way. */
-  go(d: 1 | -1): void {
-    if (this.mode === "fly") this.#want = clamp(this.#want + d, 0, this.last);
+  /** To the next one, however many are already on their way. `least`: no further to the left than this. */
+  go(d: 1 | -1, least = 0): void {
+    if (this.mode === "fly") this.#want = clamp(this.#want + d, least, this.last);
     else this.push(d);
   }
 

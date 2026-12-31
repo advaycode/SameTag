@@ -12,6 +12,7 @@ import { useUnit } from "@/lib/client/unit";
 
 import { Lengths, useLength } from "../ui/Length";
 import { Pair } from "../ui/Pair";
+import { Pickup } from "../ui/Pickup";
 import { useSay } from "../ui/Say";
 import { StepNumber } from "../ui/Step";
 import { Trouble } from "../ui/Trouble";
@@ -34,7 +35,7 @@ export function TakeView({ home, onTorn }: { home: Home; onTorn?: () => void }) 
     return (
       <div className={ui.form}>
         <h2 className={ui.head}>Someone is coming for this one</h2>
-        <p className={ui.text}>Is it you? Open the link of your half. If they change their mind, it hangs here again.</p>
+        <p className={ui.text}>Is it you? Open the link of your pickup page. If they change their mind, it hangs here again.</p>
       </div>
     );
   }
@@ -52,7 +53,7 @@ function Free({ home: { take, busy, error }, asks, onTorn }: { home: Home; asks:
       <h2 className={`${ui.head} ${styles.step}`}>
         <StepNumber no={3} /> Take it. It’s free.
       </h2>
-      <p className={ui.text}>{asks ? "It’s yours to keep, even if you have nothing to bring." : "It’s yours to keep."}</p>
+      <p className={ui.text}>{asks ? "It’s yours to keep, even if you have nothing to bring." : "It’s yours to keep."} Try it on when you pick it up.</p>
       <Trouble error={error} />
       <button type="button" className={ui.go} disabled={busy} onClick={() => void keep()}>
         I’ll take it
@@ -74,10 +75,11 @@ function Kept({ home, coat, tag }: { home: Home; coat: CoatDTO; tag: TagDTO }) {
       <p className={ui.text}>
         When you pick it up, say {tag.no}. {!tag.ask && bringLine(tag, unit)}
       </p>
+      <Pickup practice={closet.practice} place={tag.pickup} />
       <Trouble error={error} />
       <Pair>
         <Link className={ui.go} href={halfOf(home.api.where, tag.key)} prefetch={false}>
-          Open your half
+          Open my pickup page
         </Link>
         <button type="button" className={ui.go} disabled={busy} onClick={() => void letGo()}>
           Change my mind

@@ -177,13 +177,15 @@ describe("a practice closet", () => {
         await new Promise((resolve) => setTimeout(resolve, 1));
         clock.advance(500);
       }
-      const { coats, trick } = await judge.counter("practice");
+      const { coats, trick, trickNext } = await judge.counter("practice");
+      // Whoever makes them once more is only promised a wrong one while there is none to find.
+      expect(trickNext).toBe(trick === null);
       return { trick, urls: ids.map((id) => coats.find((coat) => coat.id === id)!.worn!.picture.url) };
     };
     const say = async (id: string, picture: string, wrong: string | null) => judge.act(wrong ? { act: "not-true", id, picture, wrong } : { act: "true", id, picture }, "practice");
 
     // Nothing is wrong before anything is made: what is on the rail at the start was looked at.
-    expect((await judge.counter("practice")).trick).toBeNull();
+    expect(await judge.counter("practice")).toMatchObject({ trick: null, trickNext: true });
     const first = await dress(parka.id, other.id);
     expect(first.urls).toEqual([pictureOf("/closet/worn/olive-parka-wrong.jpg"), pictureOf("/closet/worn/navy-peacoat.jpg")]);
     expect(first.trick).toEqual({ no: "29", part: "colour", said: null });
@@ -201,6 +203,16 @@ describe("a practice closet", () => {
 
     const third = await dress(parka.id);
     expect(third).toEqual({ trick: null, urls: [pictureOf("/closet/worn/olive-parka.jpg")] });
+  });
+
+  it("promises no wrong picture to somebody who has refused the right one", async () => {
+    const { ctx } = makeHarness();
+    const judge = new Visitor(ctx);
+    const parka = (await judge.counter("practice")).coats.find((coat) => coat.no === "29")!;
+    const { state } = await judge.act({ act: "not-true", id: parka.id, picture: parka.worn!.picture.url, wrong: "length" }, "practice");
+    // To the closet that was the catch, so the next one is right, and nobody looks for a mistake that is not there.
+    expect(state).toMatchObject({ trick: null, trickNext: false });
+    expect((await judge.act({ act: "true", id: parka.id, picture: parka.worn!.picture.url }, "practice")).state.trickNext).toBe(true);
   });
 
   it("lets go of photos taken for it when it starts again or its visit ends, and of nobody else's", async () => {
@@ -678,13 +690,51 @@ describe("a photo of a coat", () => {
   });
 });
 
+describe("where and when a coat can be picked up", () => {
+  const pickup = "12 Main Street, side door. Saturdays, 10 am to 2 pm.";
+
+  it("is told to whoever a coat is kept for until it has gone home, and to nobody else", async () => {
+    const { ctx } = makeHarness({ config: { volunteerCode: "rack-code", closetPickup: pickup } });
+    const staff = new Visitor(ctx);
+    await staff.post("/api/volunteer", { code: "rack-code" });
+    const coat = await staff.hang("Camel wool overcoat");
+    const grownUp = new Visitor(ctx);
+    const tag = (await (await grownUp.post(`/api/closet/coats/${coat}/take`, {})).json()) as TagDTO;
+    expect(tag).toMatchObject({ status: "aside", pickup });
+    // The link shows it on any phone.
+    const again = () => new Visitor(ctx).get<TagDTO>(`/api/closet/tags/${tag.key}`);
+    expect(await again()).toMatchObject({ status: "aside", pickup });
+    await staff.act({ act: "hand-over", no: tag.no, kept: true });
+    expect(await again()).toMatchObject({ status: "taken", pickup: null });
+
+    const told = async (response: Response) => ((await response.json()) as AskedResponse).family;
+    const ask = (coat: string | null) => grownUp.post("/api/closet/small/ask", { sleeveReach: um(59), flatWidth: um(40), show: false, coat });
+    expect(await told(await ask(null))).toMatchObject({ status: "asked", pickup: null });
+    ctx.closet.store.handIn({ title: "Yellow puffer", color: "#f2b705", lengths: cm(62, 41), photo: null, cut: null, no: null, already: null });
+    const shelf = await grownUp.get<SmallResponse>("/api/closet/small");
+    expect(JSON.stringify(shelf)).not.toContain("Main Street");
+    expect(await told(await ask(shelf.coats[0]!.id))).toMatchObject({ status: "ready", pickup });
+  });
+
+  it("is no business of a practice closet", async () => {
+    const { ctx } = makeHarness({ config: { closetPickup: pickup } });
+    const judge = new Visitor(ctx);
+    const [first] = (await judge.get<ClosetResponse>("/api/practice/rail")).coats;
+    const tag = (await (await judge.post(`/api/practice/coats/${first!.id}/take`, {})).json()) as TagDTO;
+    expect(tag.pickup).toBeNull();
+    const [small] = (await judge.get<SmallResponse>("/api/practice/small")).coats;
+    const response = await judge.post("/api/practice/small/ask", { sleeveReach: um(58), flatWidth: um(44), show: false, coat: small!.id });
+    expect(((await response.json()) as AskedResponse).family).toMatchObject({ status: "ready", pickup: null });
+  });
+});
+
 describe("the children's side", () => {
   it("answers a family with a private link and puts nothing on a tag before a volunteer has read it", async () => {
     const t = await closet();
     await t.staff.hang("Camel wool overcoat");
     const parent = new Visitor(t.ctx);
     const { key, family } = await t.ask(parent, 59, 40);
-    expect(family).toEqual({ code: expect.stringMatching(/^[A-Z]{3}-\d{3}$/), status: "asked", show: true, sleeveReach: um(59), flatWidth: um(40), coat: null, until: null });
+    expect(family).toEqual({ code: expect.stringMatching(/^[A-Z]{3}-\d{3}$/), status: "asked", show: true, sleeveReach: um(59), flatWidth: um(40), coat: null, until: null, pickup: null });
     expect((await parent.get<ClosetResponse>("/api/closet/rail")).coats[0]!.ask).toBeNull();
 
     const waiting = (await t.staff.counter()).waiting[0]!;

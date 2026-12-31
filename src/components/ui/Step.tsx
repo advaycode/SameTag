@@ -21,13 +21,25 @@ export function StepNumber({ no }: { no: StepNo }) {
   return <span className={styles.no}>{no}</span>;
 }
 
+interface StepProps {
+  no: StepNo;
+  className?: string;
+  /** Other words than its own. */
+  children?: ReactNode;
+  /** How far somebody is in it. */
+  after?: ReactNode;
+}
+
 /** Which step this screen is. */
-export function Step({ no, className = "", children }: { no: StepNo; className?: string; children?: ReactNode }) {
+export function Step({ no, className = "", children, after }: StepProps) {
   return (
     <p className={`${styles.step} ${className}`}>
       <span className="sr">Step </span>
       <StepNumber no={no} />
-      <span>{children ?? STEPS[no - 1]!.what}</span>
+      <span>
+        {children ?? STEPS[no - 1]!.what}
+        {after && <span className={styles.after}> {after}</span>}
+      </span>
     </p>
   );
 }
