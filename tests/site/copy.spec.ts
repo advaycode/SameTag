@@ -57,22 +57,39 @@ test("a photo of a coat is cut out in the page, hangs on the rail, and is still 
   expect(others).toEqual([]);
 });
 
-test("two tabs are the same closet", async ({ page, context }) => {
+test("two tabs are the same closet, and one hears at once what happens in the other", async ({ page, context }) => {
   await atTheRail(page, "/practice");
   await slideTo(page, "Navy peacoat");
   const other = await context.newPage();
   await other.goto("/practice/counter#over/28");
   await other.getByRole("button", { name: "They are taking it" }).click();
   await expect(other.getByText("Navy peacoat, number 28, has gone home.")).toBeVisible();
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await expect(page.getByRole("slider", { name: "Coats on the rail" })).not.toHaveAttribute("aria-valuetext", /Navy peacoat/);
+  // Both lie side by side, so nobody comes back to this one. By itself it only looks every 20 seconds.
+  await expect(page.getByRole("slider", { name: "Coats on the rail" })).not.toHaveAttribute("aria-valuetext", /Navy peacoat/, { timeout: 5000 });
   // And the other way round.
   await slideTo(page, "Camel wool overcoat");
   await page.getByRole("button", { name: "Take it", exact: true }).click();
   await page.getByRole("button", { name: "I’ll take it" }).click();
-  await expect(page.getByRole("link", { name: "Open my pickup page" })).toBeVisible();
+  await page.getByRole("link", { name: "Open my pickup page" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Kept for you until/);
   await other.goto("/practice/counter#over/27");
-  await expect(other.getByRole("button", { name: "They are taking it" })).toBeVisible();
+  await other.getByRole("button", { name: "They are taking it" }).click();
+  await expect(other.getByText("Camel wool overcoat, number 27, has gone home.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(/^Kept for you until/, { timeout: 5000 });
+});
+
+test("a coat that is taken off the rail in one tab is not there to press in the other", async ({ page, context }) => {
+  await page.goto("/practice/counter#off");
+  await page.getByRole("button", { name: /Navy peacoat/ }).click();
+  await expect(page.getByRole("button", { name: "Take it off" })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/practice/counter#off");
+  await other.getByRole("button", { name: /Navy peacoat/ }).click();
+  await other.getByRole("button", { name: "Take it off" }).click();
+  await expect(other.getByRole("button", { name: /Navy peacoat/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Take it off" })).toHaveCount(0, { timeout: 5000 });
+  await expect(page.getByRole("group", { name: "Coats", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Navy peacoat/ })).toHaveCount(0);
 });
 
 test("a rail that is being dressed goes on when its page is closed, in the next one", async ({ page, context }) => {

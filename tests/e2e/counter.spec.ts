@@ -389,7 +389,8 @@ test("paper that says the wrong thing now is named until it is written, and the 
   await expect(page.getByText(/^Write the paper tags? of /)).toHaveCount(0);
 });
 
-test("a refusal is still there after the page has looked again", async ({ page, context, troubles }) => {
+// Two devices at one counter. In the copy without a server there are only two tabs, and one hears at once what happens in the other.
+test("a refusal is still there after the page has looked again", { tag: "@server" }, async ({ page, context, troubles }) => {
   await page.goto("/practice/counter#off");
   await page.getByRole("button", { name: /Navy peacoat/ }).click();
   // The same closet on another device.
@@ -519,7 +520,8 @@ test("a coat that does not go to the child it was kept for is put where it belon
   await expect(page.getByText("Hang Navy duffle coat on the rail for kids.")).toHaveCount(0);
 });
 
-test("a refusal about one coat does not stand above the next child’s", async ({ page, context, troubles }) => {
+// Two devices again.
+test("a refusal about one coat does not stand above the next child’s", { tag: "@server" }, async ({ page, context, troubles }) => {
   const code = await waitsFor(page, "58", "44");
   await page.goto("/practice/counter#collect");
   const free = page.getByRole("group", { name: "Or off the rail for kids" }).getByRole("button").first();

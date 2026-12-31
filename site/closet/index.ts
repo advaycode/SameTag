@@ -12,7 +12,7 @@ import { handle } from "@/lib/server/routes";
 import { newHandle } from "@/lib/server/session-store";
 
 import { CONFIG } from "./config";
-import { PageDisk, PagePictures } from "./shelf";
+import { onNews, PageDisk, PagePictures } from "./shelf";
 
 /** Every tab of theirs is the same visitor. Whose coat is whose hangs on this. */
 function visitor(): string {
@@ -56,6 +56,8 @@ function open(): Open {
   if (disk.load() === null) pictures.empty();
   const ctx = createAppContext({ config: CONFIG, provider: null, shelf: { disk, pictures }, log: () => undefined });
   const id = visitor();
+  // Every page looks again when somebody comes back to it. With two tabs side by side nobody has left, so this says it for them.
+  onNews(() => document.dispatchEvent(new Event("visibilitychange")));
   inTurn(() => goOn(ctx.practice.for(id)));
   return (opened = { ctx, pictures, id });
 }

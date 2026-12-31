@@ -69,6 +69,9 @@ export class PageDisk implements ClosetDisk {
   };
 }
 
+/** Another tab of theirs has changed the list. A browser tells every tab but the one that did it. */
+export const onNews = (hear: () => void): void => window.addEventListener("storage", ({ key }) => key === MARK && hear());
+
 function open(): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
     try {
