@@ -23,6 +23,7 @@ const TAGS = {
   kansas: { words: "A coat drive", seconds: 3.4 },
   drive: { words: "Your coat drive", seconds: 2.4 },
   mom: { words: "Her mom", seconds: 2.7 },
+  volunteers: { words: "The volunteers", seconds: 3.6 },
 };
 /** The upper right corner of a picture of 1920 x 1080. */
 const [W, H] = [1000, 300];

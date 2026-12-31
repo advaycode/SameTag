@@ -1,14 +1,21 @@
 {
   "small": {
     "girl": {
-      "text": "Across town, a girl it would fit has no winter coat.",
-      "x": 96,
-      "bottom": 88,
-      "size": 60,
+      "text": "Across town,\na girl it would fit\nhas no winter coat.",
+      "x": 1364,
+      "top": 486,
+      "size": 52,
       "light": true
     },
     "plenty": {
-      "text": "Plenty for grown-ups, not enough for kids.",
+      "text": "Plenty for grown-ups.",
+      "x": 96,
+      "bottom": 136,
+      "size": 60,
+      "light": true
+    },
+    "missing": {
+      "text": "Not enough kids’ coats.",
       "x": 96,
       "bottom": 136,
       "size": 60,
@@ -39,7 +46,7 @@
     "y": 236,
     "w": 1000,
     "name": "SameTag",
-    "at": "advaycode.github.io/SameTag",
+    "at": "Try the demo: advaycode.github.io/SameTag",
     "do": "Found a small coat?\nA coat drive near you may need it.",
     "what": [
       "Simulated try-ons: AI-made people, our own 3D coats.",

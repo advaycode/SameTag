@@ -32,6 +32,8 @@ const between = (marks, t) => {
   return marks.at(-1)[1];
 };
 const button = (page, name) => page.getByRole("button", { name });
+/** One of the two paper arrows beside the coat. */
+const arrow = (page, by) => page.locator(`button[data-side=${by > 0 ? "right" : "left"}]`);
 /** The rail as somebody finds it who has been here before: no flight through the hole. */
 const seenBefore = (context) => context.addInitScript(() => { try { sessionStorage.setItem("sametag:opened", "1"); } catch { /* no storage */ } });
 /** Pressed without a mouse, so that no pointer is in the picture. */
@@ -87,8 +89,7 @@ const PAPER_CSS = `#paper{position:absolute;left:${PAPER.left}px;top:${PAPER.top
 #paper p{display:flex;align-items:baseline;margin:0;padding:12px 0 13px;border-top:2px dotted #15171c44;font-size:20.5px;line-height:1.24;font-weight:700;letter-spacing:-.005em;opacity:.26;white-space:nowrap}
 #paper footer{display:flex;justify-content:space-between;padding:13px 0 2px;border-top:2px dotted #15171c44;font:500 12.5px/1 ui-monospace,Consolas,monospace;letter-spacing:-.02em;color:#63655f}
 #paper b.st{display:inline-block;width:10px;height:4.5px;margin:0 0 5px 5px;border-radius:3px;background:#c8241d}
-#say{position:absolute;left:1112px;top:236px;font:820 33px/1.04 Archivo,system-ui,sans-serif;font-stretch:114%;letter-spacing:-.03em;color:#15171c;opacity:0;white-space:nowrap}
-#say::after{content:"";position:absolute;right:calc(100% + 9px);top:19px;width:30px;height:4px;border-radius:3px;background:#c8241d}`;
+#say{position:absolute;left:1112px;top:236px;font:820 33px/1.04 Archivo,system-ui,sans-serif;font-stretch:114%;letter-spacing:-.03em;color:#15171c;opacity:0;white-space:nowrap}`;
 const paper = `<div id="paper"><div><section><h3>What SameTag asks Clothsy:</h3>${ASKS.map(([what, words]) => `<p data-call="${what}">${words}<span></span></p>`).join("")}<footer>${CALLS.map((call) => `<code>${call}</code>`).join("")}</footer></section></div><i class="ring"></i></div><div id="say">Let\u2019s say<br>this is you.</div>`;
 /** The glass of the phone has round corners. What sits at the bottom of the page keeps clear of them, as it does on a real one. */
 const INSET = `:root{--tabs:calc(3.75rem + 20px)!important}nav[class*=places]{padding:0 14px 20px!important}`;
@@ -289,6 +290,10 @@ const NAME = { x: 0, y: 0, zoom: 5.6 };
 /** What the practice counter asks about every picture. */
 const MATCHES = "It matches";
 const NOT = "It doesn\u2019t";
+/** Three to the right, and three back to the camel coat: that is the one. When in the take, and which way. */
+const STEPS = RAIL.cues.swings.map((t, i) => [R + t - 0.12, i < 3 ? 1 : -1]);
+/** On the phone of the film the half of the tag is what is looked at. What the page says below it is left out. */
+const KEEP = "[class*=keep]{visibility:hidden}";
 
 const RIP = scene("tear").cues.rip;
 const LIFTS = 0.17;
@@ -314,7 +319,7 @@ export const SHOTS = {
       await film.skip(3);
       await film.settle();
       await findWords(page, [["name", "SameTag"]]);
-      this.taps = finger([{ at: HOW.cues.go, on: (page) => button(page, "See the coats") }]);
+      this.taps = finger([{ at: HOW.cues.go, on: (page) => button(page, "See the coats") }, ...STEPS.map(([at, by]) => ({ at, on: (page) => arrow(page, by), fy: 0.5 }))]);
     },
     camera(t) {
       const { back, name, steps } = HOW.cues;
@@ -327,7 +332,7 @@ export const SHOTS = {
           [name + 0.12, NAME],
           [steps[0] - 0.5, NAME],
           [steps[0] + 0.32, WIDE],
-          [R + RAIL.cues.swings[3], WIDE],
+          [R + RAIL.cues.swings[5] - 0.2, WIDE],
           [R + RAIL.seconds + PAST, { x: 712, y: 340, zoom: 1.28 }],
         ],
         t,
@@ -335,11 +340,11 @@ export const SHOTS = {
     },
     does: [
       [HOW.cues.go, ({ page }) => press(button(page, "See the coats"))],
-      // Three to the right, and three back to the camel coat: that is the one.
-      ...RAIL.cues.swings.map((t, i) => [R + t - 0.12, ({ page }) => page.keyboard.press(i < 3 ? "ArrowRight" : "ArrowLeft")]),
+      ...STEPS.map(([at, by]) => [at, ({ page }) => press(arrow(page, by))]),
     ],
     async each(film, t) {
       const { page } = film;
+      await this.taps(film, t);
       if (t > R) return;
       const { back, name, steps, go } = HOW.cues;
       const up = (at, long = 0.4) => ease((t - at) / long);
@@ -355,7 +360,6 @@ export const SHOTS = {
         if (list) list.style.clipPath = `inset(-20px -40px ${(1 - yarn) * 112}% -20px)`;
       }, [[up(back + 0.95), up(back + 1.4), ...steps.map((at) => up(at - 0.1, 0.32)), up(steps[3] + 0.7)], steps.reduce((sum, at) => sum + up(at - 0.36, 0.3), 0) / 4]);
       await underline(page, { name: drawn(t, name, name + 0.5, go - 0.9) });
-      await this.taps(film, t);
     },
   },
   /** Does the picture match the coat? */
@@ -368,6 +372,8 @@ export const SHOTS = {
       await film.settle();
       await press(button(page, /^Make all \d+ once more$/));
       await film.skip(46, 200);
+      // On a busy computer they take longer, and the clock would stand still by then.
+      await until(film, page.getByRole("link", { name: "Check the pictures" }), 90, 200);
       await press(page.getByRole("link", { name: "Check the pictures" }));
       await film.skip(1.5);
       // While the camera moves a page, what sits at the bottom of the window sits at the bottom of the page. So the page ends there.
@@ -426,8 +432,9 @@ export const SHOTS = {
     },
     async open(film) {
       await seenBefore(film.context);
-      const { see, pick, use, days, trains, you4, you5, agree, worn } = scene("you").cues;
-      const room = { x: 896, y: 360, zoom: 1 };
+      const { see, pick, use, keeps, days, trains, you4, you5, agree, worn } = scene("you").cues;
+      // The whole phone, with room beside it for the tag that comes down. The closet's wall is just out of the picture.
+      const room = { x: 1204, y: 366, zoom: 1 };
       // What Clothsy keeps, in large letters, and the photo it is about. Then the two answers.
       const words = { x: 930, y: 238, zoom: 3 };
       const answers = { x: 930, y: 603, zoom: 3.6 };
@@ -437,7 +444,7 @@ export const SHOTS = {
         look: (t) =>
           between(
             [
-              [0.75, room],
+              [1.1, room],
               [see - 0.1, { x: 990, y: 420, zoom: 1.5 }],
               [pick - 0.75, { x: 990, y: 420, zoom: 1.5 }],
               [pick + 0.3, { x: 968, y: 330, zoom: 1.72 }],
@@ -455,6 +462,7 @@ export const SHOTS = {
         sway: (t) => Math.sin(t * 1.05) * 0.5,
         marks: [
           // Gone before the finger comes: it presses the other button.
+          { words: "Clothsy, the AI service, keeps your photo", from: keeps, to: keeps + 0.9, gone: agree - 0.4 },
           { words: "90 days", from: days, to: days + 0.5, gone: agree - 0.4 },
           { words: "trains its AI on them", from: trains, to: trains + 0.95, gone: agree - 0.4 },
           { words: "No, skip this", from: you4 + 0.26, to: you4 + 0.75, gone: agree - 0.4 },
@@ -571,7 +579,7 @@ export const SHOTS = {
       // The words have been read. They go before the tag tears, so that there is only the tag to look at. Their phone says the rest.
       await film.page.evaluate((there) => { Object.assign(document.querySelector("section[data-for=tag]").style, { opacity: String(there), visibility: there > 0 ? "" : "hidden" }); }, 1 - ease((t - RIP + 0.28) / 0.24));
       if (t < RIP + 1.2) return;
-      this.phone ??= await overlaid(film, await film.page.locator("a", { hasText: "Open your half" }).getAttribute("href"), "h1~p{visibility:hidden}");
+      this.phone ??= await overlaid(film, await film.page.locator("a", { hasText: "Open my pickup page" }).getAttribute("href"), `h1~p{visibility:hidden}${KEEP}`);
       // It comes with the word.
       const up = 1 - (1 - clamp((t - tear2 - 1.75) / 0.7)) ** 3;
       await this.phone([1175, 509 + (1 - up) * 420, 0.42]);
@@ -613,21 +621,30 @@ export const SHOTS = {
     camera(t) {
       const { kids2, kids3 } = scene("kids").cues;
       const u = t - this.lead;
-      const form = { x: 1050, y: 528, zoom: 2.75 };
-      // The one that is spoken of, alone. Then its button, and the ones that are too short.
-      const fits = { x: 267, y: 186, zoom: 2.85 };
-      const others = { x: 320, y: 243, zoom: 2 };
-      return between([[kids2 - 0.45, WIDE], [kids2 + 0.6, form], [kids2 + 3.9, form], [kids3 + 0.05, fits], [kids3 + 2.05, fits], [scene("kids").seconds, others]], u);
+      // The answers above it push it down a little. The camera goes along.
+      const form = { x: 1050, y: 528 + (this.slid ?? 0), zoom: 2.75 };
+      // The one that is spoken of, alone with its answer. Then its button, which her mom presses.
+      const fits = { x: 267, y: 202, zoom: 2.53 };
+      const keeps = { x: 357, y: 263, zoom: 1.8 };
+      return between([[kids2 - 0.45, WIDE], [kids2 + 0.6, form], [kids2 + 3.9, form], [kids3 + 0.05, fits], [kids3 + 1.35, fits], [kids3 + 2.2, keeps]], u);
     },
-    cues: { keys: KEYS.map((t) => 1.4 + t), fits: 1.4 + KEYS[3] + 0.1, line: 1.4 + scene("kids").cues.kids3 + FITS },
+    cues: { keys: KEYS.map((t) => 1.4 + t), fits: 1.4 + KEYS[3] + 0.1, line: 1.4 + scene("kids").cues.kids3 + FITS, keep: 1.4 + scene("kids").cues.keep },
     async each(film, t) {
       const said = scene("kids").cues.kids3;
+      const at = await film.page.evaluate(() => document.querySelector("main form")?.offsetTop ?? null);
+      if (at !== null) {
+        this.from ??= at;
+        if (at - this.from !== (this.slid ?? 0)) {
+          this.slid = at - this.from;
+          await film.camera(this.camera(t));
+        }
+      }
       // In the story there is something to pick up.
       await film.page.evaluate(() => document.querySelectorAll("main p").forEach((one) => { if (one.textContent.startsWith("Practice: these coats")) one.style.visibility = "hidden"; }));
       // While the yellow coat is spoken of it has the picture to itself. Its measures, its button and the others are back after that.
-      const alone = ease((t - this.lead - said + 0.3) / 0.35) * (1 - ease((t - this.lead - said - 2.05) / 0.5));
+      const alone = ease((t - this.lead - said + 0.3) / 0.35) * (1 - ease((t - this.lead - said - 1.4) / 0.5));
       if (alone || this.wasAlone) await film.page.evaluate((alone) => document.querySelectorAll("main li[data-answer]").forEach((one) => {
-        for (const part of one.dataset.answer === "reaches" ? [...one.lastElementChild.children].slice(1) : [one]) part.style.opacity = String(1 - alone);
+        for (const part of one.dataset.answer === "reaches" ? [...one.lastElementChild.children].slice(2) : [one]) part.style.opacity = String(1 - alone);
       }), alone);
       this.wasAlone = alone > 0;
       if (t < this.lead + said - 0.4) return;
@@ -635,10 +652,14 @@ export const SHOTS = {
         this.found = true;
         await findWords(film.page, [["fits", "Fits, 3 cm to grow"]]);
       }
-      await underline(film.page, { fits: drawn(t - this.lead, said + FITS, said + FITS + 1.4) });
+      await underline(film.page, { fits: drawn(t - this.lead, said + FITS, said + FITS + 0.9) });
+      this.taps ??= finger([{ at: this.lead + scene("kids").cues.keep, on: (page) => button(page, /^Keep the Yellow puffer coat/) }]);
+      await this.taps(film, t);
     },
     does: [
       [0.3, ({ page }) => press(page.getByRole("link", { name: COATS }))],
+      // What it does is not in the film any more: the film goes on with the press.
+      [1.4 + scene("kids").seconds + 0.1, ({ page }) => press(button(page, /^Keep the Yellow puffer coat/))],
       ...KEYS.map((at, i) => [1.4 + at, async ({ page }) => { if (i % 2 === 0) await page.getByLabel(i ? "Width" : "Sleeve").focus(); await page.keyboard.type("6242"[i]); }]),
     ],
   },
@@ -655,10 +676,10 @@ export const SHOTS = {
       await film.skip(1);
       await film.settle();
       await taken(film, app);
-      await press(app.getByRole("link", { name: "Open your half" }));
+      await press(app.getByRole("link", { name: "Open my pickup page" }));
       await until(film, app.getByRole("heading", { level: 1 }), 20);
       // Its last lines would be cut through by the bar at the bottom.
-      await app.locator("body").evaluate(dressed, `${INSET}h1~p:not(:first-of-type){visibility:hidden}`);
+      await app.locator("body").evaluate(dressed, `${INSET}h1~p:not(:first-of-type){visibility:hidden}${KEEP}`);
       await film.skip(1);
       await film.settle();
       const counter = await film.context.newPage();

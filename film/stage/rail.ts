@@ -535,37 +535,43 @@ async function sizes(film: Film, o: Record<string, number>): Promise<Scene> {
   };
 }
 
+/** All that is left in it is one small coat. Everything else is bare hangers, pushed about as somebody left them. */
 const HALL = [
-  { id: "charcoal-herringbone", x: -58, turn: -74 },
-  { id: "navy-peacoat", x: -43, turn: -70 },
-  { id: "long-black-puffer", x: -27, turn: -66 },
+  { id: "wood", x: -83, turn: -62 },
+  { id: "wood", x: -57, turn: -44 },
+  { id: "wood", x: -39, turn: -61 },
   { id: "sunny-puffer", x: 0, turn: -24 },
-  { id: "olive-parka", x: 27, turn: 62 },
-  { id: "charcoal-herringbone", x: 41, turn: 71 },
-  { id: "navy-peacoat", x: 56, turn: 74 },
+  { id: "wood", x: 30, turn: 57 },
+  { id: "wood", x: 52, turn: 38 },
+  { id: "wood", x: 79, turn: 63 },
 ] as const;
 
-/** Somebody's hall closet, behind a door. It is opened, and shut again, and nothing has happened. `all`: it opens all the way, and the small coat goes. */
+/**
+ * Somebody's hall closet, behind a door. They look for a winter coat: the door opens on bare hangers, `wide` on the
+ * only coat there is, and that is a kid's. It is shut again, and nothing has happened. `all`: it is open all the way,
+ * and the small coat goes.
+ */
 async function hall(film: Film, o: Record<string, number>, all: boolean): Promise<Scene> {
   const seconds = o.seconds ?? (all ? 5 : 8);
   const from = o.from ?? 0.7;
+  const wide = o.wide ?? 3.9;
   const leave = o.leave ?? 2.3;
   const shut = o.shut ?? 1e3;
   const rail = new Rail(film);
-  await rail.load(HALL.map(({ id }) => id));
-  const open = (t: number) => (all ? out((t - 0.1) / 1.6, 3) : out((t - from) / 2.6, 2.6) * (1 - clamp((t - shut) / 0.95) ** 1.7));
+  await rail.load(["sunny-puffer"]);
+  const open = (t: number) => (all ? out((t - 0.1) / 1.6, 3) : (0.37 * out((t - from) / 1.7, 2.6) + 0.63 * ease((t - wide) / 1.25)) * (1 - clamp((t - shut) / 1.15) ** 1.7));
   const gone = (t: number) => (all ? clamp((t - leave) / 1.05) : 0);
   // Its neighbours feel that it left.
   const felt = hanging(seconds, (t) => (all ? 7 * Math.exp(-(((t - leave - 0.12) / 0.1) ** 2)) : 0) + Math.sin(t * 0.9) * 0.12, { stiff: 26, drag: 1.1, most: 0.3 });
-  const breath = hanging(seconds, (t) => (all ? 1.6 * Math.exp(-(((t - 0.7) / 0.3) ** 2)) : 1.5 * Math.exp(-(((t - from - 0.5) / 0.4) ** 2))) + Math.sin(t * 1.1) * 0.1, { stiff: 24, drag: 0.7, most: 0.25 });
+  const breath = hanging(seconds, (t) => (all ? 1.6 * Math.exp(-(((t - 0.7) / 0.3) ** 2)) : 1.5 * Math.exp(-(((t - from - 0.5) / 0.4) ** 2)) + 1.1 * Math.exp(-(((t - wide - 0.5) / 0.3) ** 2))) + Math.sin(t * 1.1) * 0.1, { stiff: 24, drag: 0.7, most: 0.25 });
   return {
     seconds,
     draw(t, jitter) {
       const u = open(t);
       const move = ease(t / (seconds + 1));
       const eye = all ? { x: lerp(1.5, 0, move), y: lerp(44, 45, move), z: 260, k: lerp(10.4, 9.8, move) } : { x: lerp(-1, 1.5, move), y: lerp(46, 44, move), z: 260, k: lerp(9.2, 10.4, move) };
-      // The door stops where a whole sleeve of the big coats on either side is in the light.
-      const strip = { left: lerp(1.2, all ? -120 : -37, u), right: lerp(1.5, all ? 130 : 38, u) };
+      // The hinge is on the right. What comes in the light first is bare, and behind that hangs the small coat.
+      const strip = all ? { left: lerp(-72, -120, u), right: lerp(-71.7, 130, u) } : { left: -72, right: lerp(-71.7, 45, u) };
       const warm = lerp(1.25, all ? 1.02 : 1.25, u) * smooth(0, all ? 0.05 : 0.12, u);
       const light: Light = { ambient: [lerp(0.04, 0.2, all ? u : 0), lerp(0.047, 0.17, all ? u : 0), lerp(0.07, 0.15, all ? u : 0)], key: [0.006, 0.007, 0.012], slit: [0.8 * warm, 0.67 * warm, 0.49 * warm], gap: [strip.left, strip.right, lerp(0.5, all ? 14 : 2.6, u), -0.12], wall: [0.62, 0.55, 0.47], crowd: 0.42 };
       rail.begin(eye, light, jitter, t);
@@ -574,7 +580,7 @@ async function hall(film: Film, o: Record<string, number>, all: boolean): Promis
         const side = Math.sign(h.x) || 1;
         const near = Math.exp(-Math.abs(h.x) / 30);
         const small = h.id === "sunny-puffer";
-        const swing = small ? breath(t) * 0.6 : breath(t) * 0.25 + felt(t) * side * near * -1.2;
+        const swing = small ? breath(t) * 0.6 : breath(Math.max(0, t - i * 0.07)) * 0.5 + felt(t) * side * near * -1.2;
         return { ...h, i, small, turn: h.turn * RAD + felt(t) * near * 0.8, swing, x: h.x - side * out((t - leave - 0.3) / 1.4, 2) * (all && !small ? 5 * near : 0) };
       });
       const order = [...poses].sort((a, b) => Math.abs(b.x) - Math.abs(a.x));
@@ -583,10 +589,9 @@ async function hall(film: Film, o: Record<string, number>, all: boolean): Promis
       for (const p of hangs) rail.wire(p.id, p, true);
       rail.steel();
       for (const p of hangs) {
-        if (!p.small) rail.wire(p.id, p, false);
-        rail.cloth(p.id, { ...p, deep: p.small ? 0.4 : 1 }, t);
+        rail.cloth(p.id, { ...p, deep: p.small ? 0.4 : 0 }, t);
         // Its hood is open towards us, and the wire stands in it.
-        if (p.small) rail.wire(p.id, p, false);
+        rail.wire(p.id, p, false);
       }
       const small = poses.find((p) => p.small)!;
       if (g > 0) {

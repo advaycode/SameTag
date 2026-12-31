@@ -40,9 +40,10 @@ soundfile, and the cut needs ffmpeg 9.
 - In `you` the wait is as long as the voice speaks of it, and the seconds the app would show are hidden: a simulation says
   nothing about how long Clothsy takes. The picture itself is let through on the word.
 - Left out of the picture, because the film has no time to read it: in `check` the lines about the practice closet and the
-  last answers under "What is wrong?", in `tear` everything next to the tag once it tears, on the phones the small print
-  under the headline, in `kids` the blinking cursor, the line that says there is nothing to
-  pick up, and what hangs next to the yellow coat while the voice speaks of it.
+  last answers under "What is wrong?", in `tear` everything next to the tag once it tears, on the phones the small print and
+  the button under the headline, in `kids` the blinking cursor, the line that says there is nothing to
+  pick up, and what hangs next to the yellow coat while the voice speaks of it. `kids` ends with the press on "Keep it for
+  us", before the page that comes then.
 - The phones are drawn around the real pages, and so are the finger, the paper with what is asked of Clothsy, and the red lines
   under words that are being said. The camera's moves are the film's. In `tear` the tag tears at half speed.
 - The rest is the app. The purple parka in `check` is what the practice closet shows everybody,

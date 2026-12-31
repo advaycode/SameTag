@@ -36,8 +36,8 @@ for (const [sleeve, width] of [[62, 41], [71, 48], [46, 34]]) {
   await family.goto(`${SITE}/small`);
   await family.getByLabel("Sleeve").fill(String(sleeve));
   await family.getByLabel("Width").fill(String(width));
-  await family.getByRole("button", { name: "Show the size, no name" }).click();
-  await family.getByRole("button", { name: "Show the size, no name" }).waitFor({ state: "hidden" });
+  await family.getByRole("button", { name: "Yes, put the size on a tag" }).click();
+  await family.getByRole("button", { name: "Yes, put the size on a tag" }).waitFor({ state: "hidden" });
   await context.close();
 }
 await page.goto(`${SITE}/counter#sizes`);

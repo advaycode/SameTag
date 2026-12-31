@@ -3,11 +3,15 @@
   "lines": [
     {
       "id": "hall1",
-      "text": "Let's say there's a yellow coat in your closet, and your kid has outgrown it."
+      "text": "Let's say you need a winter coat."
     },
     {
       "id": "hall2",
-      "text": "Across town, there's a girl it would fit. She doesn't have a winter coat."
+      "text": "But all your closet has is this yellow one, and your kid has outgrown it."
+    },
+    {
+      "id": "hall3",
+      "text": "Across town, there's a girl this coat would fit. She doesn't have a winter coat, either."
     },
     {
       "id": "sizes1",
@@ -27,11 +31,11 @@
     },
     {
       "id": "hole2",
-      "text": "It hangs on a big coat at your local coat drive. You need a coat yourself, and this one is free."
+      "text": "It hangs on a big coat at your local coat drive. That's the coat you need, and it's free."
     },
     {
       "id": "hole3",
-      "text": "But its tag asks you to bring a small one, if you have one, in a size that's missing."
+      "text": "But its tag asks you to bring a small one, if you have one, in a kids' size that's missing."
     },
     {
       "id": "how1",
@@ -47,11 +51,11 @@
     },
     {
       "id": "rail2",
-      "text": "This only works if people want the big coats, so you see them on a volunteer, not a hanger."
+      "text": "The tag only works if people want the coat. So you see each one on a person, not a hanger."
     },
     {
       "id": "photos1",
-      "text": "One volunteer has one photo taken."
+      "text": "The volunteers do this part. One of them has one photo taken."
     },
     {
       "id": "photos2",
@@ -59,11 +63,15 @@
     },
     {
       "id": "check1",
-      "text": "AI makes mistakes. So a volunteer checks every picture against the real coat. If an olive coat comes out purple, it's out."
+      "text": "AI makes mistakes. So a volunteer checks every picture against the real coat."
+    },
+    {
+      "id": "check2",
+      "text": "If an olive coat comes out purple, that picture is thrown out."
     },
     {
       "id": "you1",
-      "text": "Step two: see it on you."
+      "text": "Back to you. Step two: see it on you."
     },
     {
       "id": "you2",
@@ -71,7 +79,7 @@
     },
     {
       "id": "you3",
-      "text": "The website tells you what {Clothsy|Clothesy} does with your photo."
+      "text": "The website tells you first: {Clothsy|Clothesy} keeps it for 90 days, and trains its AI on it."
     },
     {
       "id": "you4",
@@ -95,7 +103,7 @@
     },
     {
       "id": "tear3",
-      "text": "The other half waits at the coat drive, with your coat."
+      "text": "The paper half waits at the coat drive, with your coat."
     },
     {
       "id": "door1",
@@ -132,6 +140,10 @@
     {
       "id": "end2",
       "text": "Each of you has half of the same tag. That's why it's called {SameTag|Same Tag}."
+    },
+    {
+      "id": "end3",
+      "text": "You can try the demo today. What it needs next is its first coat drive."
     }
   ]
 }

@@ -54,9 +54,10 @@ def scene(name: str, lead: float) -> Scene:
     return one
 
 
-# The yellow coat, and the girl it would fit.
-hall = scene("hall", 1.5).say("hall1", 0.5).say("hall2", 0.55)
-hall.cues["shut"] = round(hall.cues["hall2"] + 3.05, 3)  # "a winter coat": the door is shut on this one
+# They need a coat, and in the closet are bare hangers. The door goes on to "this yellow one".
+hall = scene("hall", 0.95).say("hall1", 0.4).say("hall2", 0.5).say("hall3", 0.6)
+hall.cues["wide"] = round(hall.cues["hall2"] + 0.55, 3)
+hall.cues["shut"] = round(hall.cues["hall3"] + 3.42, 3)  # "a winter coat": the door is shut on this one
 sizes = scene("sizes", 0.6).say("sizes1", 0.4).say("sizes2", 0.6).say("sizes3", 0.5)
 sizes.cues["stop"] = round(sizes.cues["sizes2"] + 5.15, 3)  # "but not enough for kids": there the empty hangers are
 scene("hole", 1.05).say("hole1")
@@ -64,28 +65,28 @@ scene("hole", 1.05).say("hole1")
 # From here on there is music. Its first beat is the first frame of this scene: the same tag, on a big coat at the
 # coat drive. "It hangs on a big coat" shows the coat, and then every line of its tag is underlined when it is said.
 drive = scene("drive", 0.3).say("hole2", 0.35).say("hole3", 0.5)
-drive.cues.update({"big": round(drive.cues["hole2"] + 1.24, 3), "free": round(drive.cues["hole2"] + 5.06, 3), "bring": round(drive.cues["hole3"] + 1.1, 3), "if": round(drive.cues["hole3"] + 2.16, 3), "size": round(drive.cues["hole3"] + 3.3, 3)})
+drive.cues.update({"big": round(drive.cues["hole2"] + 1.24, 3), "free": round(drive.cues["hole2"] + 4.5, 3), "bring": round(drive.cues["hole3"] + 1.1, 3), "if": round(drive.cues["hole3"] + 2.16, 3), "size": round(drive.cues["hole3"] + 3.5, 3)})
 
 # And once more the same tag, now in the app. The camera goes back, and it is said what it is.
 how = scene("how", 0.3).say("how1", 0.4).say("how2")
 how.cues.update({"back": 0.15, "name": round(how.cues["how2"] + 0.36, 3), "steps": [round((9 + n / 2) * BEAT, 3) for n in range(4)], "go": 15 * BEAT})
 
 # One coat after the other, and then back to the one in front of the tag: that is the one that is picked.
-rail = scene("rail", 0.2).say("rail1", 0.2).say("rail2")
-rail.cues["swings"] = [round(n * BEAT, 3) for n in (2, 4, 6, 8, 9, 10)]
+rail = scene("rail", 0.2).say("rail1", 0.27).say("rail2")
+rail.cues["swings"] = [round(n * BEAT, 3) for n in (2, 4, 6, 8, 10, 12)]
 
-# What goes in, and what comes out. She comes by, and each coat turns into a picture of her in it.
+# Whose part this is, what goes in, and what comes out. She comes by, and each coat turns into a picture of her in it.
 photos = scene("photos", 0.35).say("photos1", 0.3).say("photos2")
-photos.cues.update({"one": round(2 * BEAT, 3), "aside": round(photos.cues["photos2"] + 0.3, 3), "coats": [round(n * BEAT, 3) for n in (11.25, 11.75, 12.25)], "turns": [round(n * BEAT, 3) for n in (13.5, 14, 14.5)]})
+photos.cues.update({"one": round(3 * BEAT, 3), "aside": round(photos.cues["photos2"] + 0.3, 3), "coats": [round(n * BEAT, 3) for n in (13.25, 13.75, 14.25)], "turns": [round(n * BEAT, 3) for n in (15.5, 16, 16.5)]})
 
-# "An olive coat": the tag says so. The picture is refused when it is said to be purple, and with "it's out" it is gone.
-check = scene("check", 0.05).say("check1")
-check.cues.update({"true": round(3 * BEAT, 3), "olive": round(check.cues["check1"] + 5.65, 3), "wrong": round(10.5 * BEAT, 3), "colour": round(12 * BEAT, 3)})
+# "An olive coat": the tag says so. The picture is refused when it is said to be purple, and with "thrown out" it is gone.
+check = scene("check", 0.05).say("check1", 0.3).say("check2")
+check.cues.update({"true": round(3 * BEAT, 3), "olive": round(check.cues["check2"] + 0.24, 3), "wrong": round(12 * BEAT, 3), "colour": round(14 * BEAT, 3)})
 
-# What happens to the photo is on the page, and underlined there. "Yes" is said when it is pressed.
-you = scene("you", 0.4).say("you1", 0.55).say("you2", 1.05).say("you3", 0.7).say("you4", 0.28).say("you5")
-you.cues.update({"see": round(3 * BEAT, 3), "pick": round(5 * BEAT, 3), "use": round(8 * BEAT, 3), "days": round(you.cues["you3"] + 1.4, 3), "trains": round(you.cues["you3"] + 2.1, 3), "agree": round(19 * BEAT, 3), "worn": round(26 * BEAT, 3)})
-you.t = you.cues["worn"] + 1.2
+# The volunteers have done their part. What happens to the photo is on the page, and underlined there. "Yes" is said when it is pressed.
+you = scene("you", 0.4).say("you1", 0.55).say("you2", 0.89).say("you3", 0.55).say("you4", 0.15).say("you5")
+you.cues.update({"see": round(4 * BEAT, 3), "pick": round(6 * BEAT, 3), "use": round(9 * BEAT, 3), "keeps": round(you.cues["you3"] + 1.9, 3), "days": round(you.cues["you3"] + 2.9, 3), "trains": round(you.cues["you3"] + 4.05, 3), "agree": round(23 * BEAT, 3), "worn": round(30 * BEAT, 3)})
+you.t = you.cues["worn"] + BEAT  # one beat on the phone, and then it is as large as the film
 # The picture as large as the film, and then the two photos it was made from.
 worn = scene("worn", 0.25).say("you6")
 worn.cues["back"] = round(3.5 * BEAT, 3)
@@ -97,21 +98,23 @@ scene("waits", 0.3).say("tear3")
 
 door = scene("door", 0.4).say("door1", 1.1)
 door.cues["leave"] = round(door.cues["door1.end"] - 0.05, 3)
-# The coat comes with the last words, "to it", and is in its hole. That chord rings.
+# The coat is on its way when "ties" is said, and in its hole with the last words, "to it". That chord rings.
 filled = scene("filled", 0.55).say("door2")
-filled.t = 2.744
+filled.t = 1.8
 filled.mark("from", 1.7).mark("there", 1.7)
 # At the coat drive: there were three bare hangers, and now there are two.
 hung = scene("hung", 0.35).say("filled1", 0.95)
 
 kids = scene("kids", 0.55).say("kids1", 0.35).say("kids2", 0.4).say("kids3")
+kids.cues["keep"] = round(17.5 * BEAT, 3)  # and her mom asks the coat drive to keep it
 fit = scene("fit", 0.35).say("fit1")
-end = scene("end", 0.7).say("end1", 0.5).say("end2")
+# The theme is played once more, alone, and then it is said what there is today and what is missing.
+end = scene("end", 0.7).say("end1", 0.5).say("end2", 2.7).say("end3")
 end.cues["meet"] = round(end.cues["end2"] + 1.4, 3)
 
 # How long a scene is, if not as long as its words. While there is music, that is a number of beats, and so every cut is on one.
-LONG = {"hole": 3.6, "end": 13.0}
-BEATS = [{"drive": 18, "how": 16, "rail": 12, "photos": 18, "check": 14, "you": 28, "worn": 10, "tear": 12, "waits": 6}, {"kids": 18, "fit": 8}]
+LONG = {"hole": 3.6, "end": 15.0}
+BEATS = [{"drive": 18, "how": 16, "rail": 14, "photos": 20, "check": 15, "you": 31, "worn": 8, "tear": 12, "waits": 6}, {"kids": 18, "fit": 8}]
 for one in scenes:
     said = one.t
     if one.name in LONG:

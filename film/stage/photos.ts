@@ -215,7 +215,7 @@ export async function photos(film: Film, o: Record<string, number>): Promise<Sce
   const RISE = 0.5;
   const her = (t: number) => {
     // She is on her way when the scene begins: there is never an empty wall.
-    const in_ = lerp(-190, 0, run(t, one, 1.55));
+    const in_ = lerp(-190, 0, run(t, one, one + 0.3));
     const off = lerp(0, HER, ease((t - aside) / 1.25));
     // Up to speed on the way to the first coat, and from there at one pace.
     const from = turns[0] - RISE;
@@ -321,9 +321,9 @@ export async function worn(film: Film, o: Record<string, number>): Promise<Scene
       const light: Light = { ambient: [0.84, 0.84, 0.84], key: [0.5, 0.49, 0.47], wall: [0.642, 0.783, 0.674], rough: 0.16, under: 0.2 };
       rail.begin(eye, light, jitter, t);
       hang([0, 1, 2].map((n) => ({ x: (n - 1) * GAP, turn: turning[n]!(t), swing: swing[n]!(t), z: 1.4, front: sheets[n]!, back: sheets[n]! })));
-      // When the photos hang nearly still: before, one of them would swing against its sign.
+      // Both at once, and when the photos hang nearly still: before, one of them would swing against its sign.
       signs.forEach((uTex, n) => {
-        const there = ease((t - back - 1.05 - n * 0.3125) / 0.28);
+        const there = ease((t - back - 1.22) / 0.28);
         if (there <= 0) return;
         const r = 3.6 * (1.35 - 0.35 * there);
         const [x, y] = [(n - 0.5) * GAP, DROP + PHOTO.y + PHOTO.h * 0.5];

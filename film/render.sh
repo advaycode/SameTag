@@ -1,6 +1,6 @@
 #!/bin/sh
 # The film's own scenes, one after the other, each as long as film/plan.json says and a little more.
-#   sh film/render.sh [scene …]        python hwq … --gpu -- sh film/render.sh
+#   sh film/render.sh [scene …]
 cd "$(dirname "$0")/.." || exit 1
 python film/plan.py > /dev/null
 python - "$@" <<'PY' | while read -r name to options; do
@@ -18,7 +18,7 @@ jobs = {
     "hung": of("hung"),
     "waits": of("waits"),
     "drive": of("drive", "big", "free", "bring", "if", "size"),
-    "hall": {**of("hall", "shut"), "from": 0.2},
+    "hall": {**of("hall", "wide", "shut"), "from": 0.2},
     "sizes": of("sizes", "stop"),
     "door": of("door", "leave"),
     "hole-last": {**of("filled", "from"), "long": round(plan["filled"]["cues"]["there"] - plan["filled"]["cues"]["from"], 3)},

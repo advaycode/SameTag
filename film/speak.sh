@@ -1,5 +1,5 @@
 #!/bin/sh
-# The voice, line by line, on this computer. Needs power: python hwq … -- sh film/speak.sh
+# The voice, line by line, on this computer: sh film/speak.sh
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p film/voice
 python - <<'PY'

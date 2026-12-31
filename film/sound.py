@@ -403,7 +403,7 @@ STOP = SCENES["sizes"]["cues"]["stop"]
 # Three coats one way, and then back past them to the first one. See film/shots.mjs.
 SWINGS = SCENES["rail"]["cues"]["swings"]
 # The paper tags with a place or the number of a step: when each comes down, and when it goes up again. See film/cut.py and film/steps.mjs.
-SIGNS = {"hall": (0.5, 3.4), "sizes": (0.35, 3.4), "drive": (2.2, 2.4), "rail": (0.1, 3.6), "you": (0.15, 3.6), "tear": (0.1, 3.6), "waits": (0.1, 2.4), "door": (0.1, 3.6), "kids": (0.35, 2.7)}
+SIGNS = {"hall": (0.5, 3.4), "sizes": (0.35, 3.4), "drive": (1.6, 2.4), "rail": (0.1, 3.6), "photos": (0.1, 3.6), "you": (0.75, 3.6), "tear": (0.1, 3.6), "waits": (0.1, 2.4), "door": (0.1, 3.6), "kids": (0.35, 2.7)}
 
 
 def compose():
@@ -421,7 +421,7 @@ def compose():
 
     # --- before the music: three notes of the theme, never the fourth. A door shuts on a coat,
     # and later there is a question
-    for t, m, v in [(at("hall", "hall2.end") + 0.12, 62, 0.28), (at("hall", "hall2.end") + 0.6, 67, 0.28), (at("hall", "hall2.end") + 1.1, 69, 0.3)]:
+    for t, m, v in [(at("hall", "hall3.end") + 0.12, 62, 0.28), (at("hall", "hall3.end") + 0.6, 67, 0.28), (at("hall", "hall3.end") + 1.1, 69, 0.3)]:
         keys.put(felt(m, v, 5), t, -8)
     keys.put(felt(50, 0.3, 5), at("sizes", STOP + 0.1), -8)
     strings.put(bows([38, 45], 7.4, 3.0, 2.6, 0.3, 600), at("sizes", "sizes2") + 1.4, -9)
@@ -452,10 +452,11 @@ def compose():
 
     # --- one coat after the other. They climb a scale, and come down it to the first one
     r0 = at("rail")
-    play(guitar, r0, 3, ROLL, 0.74, chords=[G, FS, E], bright=0.62)
-    for n, k in enumerate([G, FS, E]):
-        pulse(r0 + n * BAR, 1, k, 0.62, 0.72, 0.55)
-        low.put(bass(CHORDS[k][1], 0.42, 0.5), r0 + n * BAR + 2.5 * BEAT, -9)
+    play(guitar, r0, 3.5, ROLL, 0.74, chords=[G, FS, E, D], bright=0.62)
+    for n, k in enumerate([G, FS, E, D]):
+        pulse(r0 + n * BAR, min(1, 3.5 - n), k, 0.62, 0.72, 0.55 if n < 3 else 0)
+        if n < 3:
+            low.put(bass(CHORDS[k][1], 0.42, 0.5), r0 + n * BAR + 2.5 * BEAT, -9)
     for t, m in zip(SWINGS[:3], [74, 76, 79]):
         keys.put(glass(m, 0.5), r0 + t, -13, 0.2)
     for i, (t, m) in enumerate(zip(SWINGS[3:], [76, 74, 71])):
@@ -466,12 +467,11 @@ def compose():
     c = SCENES["photos"]["cues"]
     play(guitar, p0, 2, [("b", 0.78), None, (2, 0.5), (3, 0.46), ("5", 0.5), None, (3, 0.52), (1, 0.42)], 0.58, chords=[C, G], bright=0.46)
     play(guitar, p0 + 2 * BAR, 1, ROLL, 0.6, chords=[E], bright=0.5)
-    play(guitar, p0 + 3 * BAR, 1.5, ROLL, 0.72, chords=[C, D], bright=0.6)
-    for n, (k, eggs) in enumerate([(C, 0.3), (G, 0.36), (E, 0.46), (C, 0.6)]):
-        pulse(p0 + n * BAR, 1, k, 0.5, eggs, 0.4 if n == 3 else 0)
-    pulse(p0 + 4 * BAR, 0.5, D, 0.5, 0.6)
+    play(guitar, p0 + 3 * BAR, 2, ROLL, 0.72, chords=[D, C], bright=0.6)
+    for n, (k, eggs) in enumerate([(C, 0.3), (G, 0.36), (E, 0.46), (D, 0.56), (C, 0.62)]):
+        pulse(p0 + n * BAR, 1, k, 0.5, eggs, 0.4 if n > 2 else 0)
     keys.put(glass(74, 0.44, 2.6), p0 + c["one"], -13, 0.0)
-    for t, m, p in zip(c["coats"], [62, 64, 67], [-0.1, 0.1, 0.3]):
+    for t, m, p in zip(c["coats"], [62, 66, 69], [-0.1, 0.1, 0.3]):
         keys.put(felt(m, 0.4, 3), p0 + t, -10, p)
     for t, m, p in zip(c["turns"], [74, 79, 81], [-0.2, 0.05, 0.3]):
         keys.put(glass(m, 0.56, 3), p0 + t + 0.06, -13, p)
@@ -490,11 +490,11 @@ def compose():
     # --- at home: a piano, almost nothing while they are told what happens to their photo
     y0 = at("you")
     agree, worn = at("you", "agree"), at("you", "worn") + 0.13  # when the sleeve is past
-    chords = [(0, [43, 59, 62], 0.4), (BAR, [40, 55, 59], 0.36), (2 * BAR, [48, 55, 62], 0.3), (3 * BAR, [48, 57], 0.2), (4 * BAR + BEAT, [45, 60], 0.26)]
+    chords = [(0, [43, 59, 62], 0.4), (BAR, [40, 55, 59], 0.36), (2 * BAR, [48, 55, 62], 0.3), (3.5 * BAR, [48, 57], 0.2), (4.75 * BAR, [45, 60], 0.26)]
     for t, notes, v in chords:
         for i, m in enumerate(notes):
             keys.put(felt(m, v, 5), y0 + t + i * 0.035, -8, -0.1 + 0.1 * i)
-    play(guitar, y0, 1.5, CALM, 0.42, bright=0.35)
+    play(guitar, y0, 1.5, CALM, 0.42, chords=[G, E], bright=0.35)
     # They say yes, and it is asked for: a pulse that waits
     grid = MUSIC + math.ceil((agree + 0.1 - MUSIC) / (BEAT / 2)) * BEAT / 2
     play(guitar, grid, (worn - grid - 0.1) / BAR, [("b", 0.72), (1, 0.46), (2, 0.5), (1, 0.42), ("5", 0.62), (1, 0.44), (3, 0.5), (1, 0.42)], 0.6, mute=True, bright=0.6, chords=[E, AM], until=worn - 0.2)
@@ -564,7 +564,7 @@ def compose():
         keys.put(felt(m, 0.42, 5), meet + i * 0.014, -9)
     low.put(bass(31, 0.5, 2.6), meet, -11)
     strings.put(bows([55, 59, 62, 67], 7.4, 1.4, 3.4, 0.36, 1200), meet, -13)
-    z = at("end", "end2.end") + 0.55
+    z = at("end", "end2.end") + 0.35
     for i, (m, v) in enumerate([(62, 0.44), (67, 0.48), (69, 0.52), (71, 0.6)]):
         keys.put(felt(m, v, 6), z + i * 0.5, -5.5)
     for i, m in enumerate([31, 43, 50, 55, 59]):
@@ -602,13 +602,17 @@ def effects():
     shut = SCENES["hall"]["cues"]["shut"]
     bed.put(hush(SCENES["hall"]["seconds"] + 0.2, 300), at("hall"), -16)
     near.put(latch(), at("hall", 0.13), -9, 0.15)
-    near.put(creak(2.1), at("hall", 0.24), -13, 0.2)
-    near.put(cloth(0.8, 200, 1300), at("hall", 0.9), -25)
-    for i in range(9):  # a clock in the hall
+    near.put(creak(1.6), at("hall", 0.24), -13, 0.2)
+    for t, p in ((0.62, -0.45), (0.95, -0.3)):  # hangers with nothing on them
+        near.put(clack(0.45), at("hall", t), -27, p)
+    wide = SCENES["hall"]["cues"]["wide"]
+    near.put(creak(1.15, 200, 310), at("hall", wide + 0.05), -14, 0.25)
+    near.put(cloth(0.8, 200, 1300), at("hall", wide + 0.45), -21, 0.05)
+    for i in range(11):  # a clock in the hall
         near.put(tock(i % 2 == 0), at("hall", 1.75 + i * 0.86), -25, -0.45)
-    near.put(creak(0.9, 230, 300), at("hall", shut), -15, 0.2)
-    near.put(latch(False), at("hall", shut + 0.9), -8, 0.12)
-    near.put(foot(0.5), at("hall", shut + 0.9), -16, 0.1)
+    near.put(creak(1.05, 230, 300), at("hall", shut), -15, 0.2)
+    near.put(latch(False), at("hall", shut + 1.08), -8, 0.12)
+    near.put(foot(0.5), at("hall", shut + 1.08), -16, 0.1)
     # grown-ups' coats go by, and stop. Behind them there are only hangers
     bed.put(hush(SCENES["sizes"]["seconds"] + 0.4), at("sizes"), -17)
     for i, u in enumerate(np.linspace(0.02, 0.985, 19)):
@@ -654,8 +658,9 @@ def effects():
         near.put(slide(0.22, False), at(name, t), -23 + loud, 0.55)
         near.put(card(0.2), at(name, t + 0.2), -14 + loud, 0.55)
         near.put(slide(0.26), at(name, t + long - 0.4), -27 + loud, 0.55)
-    # the rail: a hook, a coat, a bar
+    # the rail: a finger on the arrow, a hook, a coat, a bar
     for t, p, g in [(one, 0.35 if i < 3 else -0.35, 0 if i < 3 else -1.5) for i, one in enumerate(SWINGS)]:
+        near.put(tap(0.8), at("rail", t - 0.12), -17, p)
         near.put(slide(0.34 if g == 0 else 0.2, p > 0), at("rail", t - 0.10), -17 + g, p)
         near.put(cloth(0.55 if g == 0 else 0.3), at("rail", t - 0.06), -16 + g, 0)
         near.put(clack(1), at("rail", t + (0.25 if g == 0 else 0.12)), -17 + g, -p * 0.4)
@@ -756,10 +761,11 @@ def effects():
     for t in seen.get("keys", []):
         near.put(key(), at("kids", t), -11, 0.25)
     line = at("kids", "line") if "line" in seen else at("kids", "kids3") + 0.5
-    near.put(stroke(1.3), line, -15, -0.3)
+    near.put(stroke(0.8), line, -15, -0.3)
     fits = line + 0.04
     near.put(glass(79, 0.5, 2.2), fits, -19, -0.2)
     near.put(glass(83, 0.5, 2.6), fits + 0.11, -19, -0.15)
+    near.put(tap(), at("kids", "keep"), -11, -0.3)
     # a phone, some days later
     near.put(glass(79, 0.5, 2.4), at("fit", "news") + 0.02, -19)
     near.put(glass(83, 0.5, 2.8), at("fit", "news") + 0.13, -18)

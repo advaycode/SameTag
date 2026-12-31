@@ -23,16 +23,17 @@ APP = {"how", "rail", "check", "you", "tear", "kids", "fit"}
 FILMED = "deband=1thr=0.012:2thr=0.012:3thr=0.012:range=40:blur=1,curves=all='0/0 0.5/0.485 1/0.965',vignette=angle=0.27,noise=alls=4:allf=t"
 # scene -> [(words, from, to)], seconds of the scene, the name of a cue, or (cue, seconds after it). None: its end.
 SMALL = {
-    "hall": [("girl", ("hall2", 0.25), None)],
-    "sizes": [("sizes", "sizes2", None), ("plenty", ("sizes2", 3.0), None)],
+    "hall": [("girl", ("hall3", 0.25), None)],
+    # What there is, while it goes by, and what there is not, when the bare hangers come.
+    "sizes": [("sizes", "sizes2", None), ("plenty", ("sizes2", 2.75), ("sizes2", 4.6)), ("missing", ("sizes2", 4.6), None)],
     # Gone before the first coat comes to where they are.
     "photos": [("clothsy", ("photos2", 0.95), ("photos2", 2.9)), ("clothsy-what", ("photos2", 1.5), ("photos2", 2.9))],
     "end": [("card", ("end2", 2.85), None), ("card-small", ("end2.end", 0.1), None)],
 }
 # scene -> its paper tag (film/steps.mjs), when it comes down, and how far it hangs to the right of where it was drawn (1920 wide)
 STEP = {
-    "hall": ("closet", 0.5, 0), "sizes": ("kansas", 0.35, 0), "drive": ("drive", 2.2, 0), "waits": ("drive", 0.1, 0), "kids": ("mom", 0.35, 0),
-    "rail": ("1", 0.1, 0), "you": ("2", 0.15, 40), "tear": ("3", 0.1, 0), "door": ("4", 0.1, 0),
+    "hall": ("closet", 0.5, 0), "sizes": ("kansas", 0.35, 0), "drive": ("drive", 1.6, 0), "waits": ("drive", 0.1, 0), "kids": ("mom", 0.35, 0),
+    "rail": ("1", 0.1, 0), "photos": ("volunteers", 0.1, 0), "you": ("2", 0.75, 40), "tear": ("3", 0.1, 0), "door": ("4", 0.1, 0),
 }
 
 
