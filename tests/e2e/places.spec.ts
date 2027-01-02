@@ -1,8 +1,8 @@
 import { CALM, atTheRail, expect, inFront, noted, openTheCounter, slideTo, test, type Page } from "./help";
 
-/** Finding one's way: the same four places on every page, and one screen that says what this is. */
+/** Finding one's way: the same five places on every page, and one screen that says what this is. */
 
-const PLACES = ["Coats", "Kids’ coats", "How it works", "Volunteers"];
+const PLACES = ["Coats", "Kids’ coats", "Coat pool", "How it works", "Volunteers"];
 const menu = (page: Page) => page.getByRole("navigation", { name: "SameTag" });
 const what = (page: Page) => page.getByRole("heading", { name: "Take a coat. Bring a small one." });
 
@@ -14,6 +14,7 @@ test.describe("the menu", () => {
       ["/practice", "Coats"],
       ["/practice#how", "How it works"],
       ["/practice/small", "Kids’ coats"],
+      ["/practice/pool", "Coat pool"],
       ["/practice/counter", "Volunteers"],
       ["/practice/counter#over", "Volunteers"],
       ["/practice/t/nothing-is-under-this-key-0000000", "Coats"],
@@ -32,6 +33,7 @@ test.describe("the menu", () => {
     const signs: Record<string, () => Promise<void>> = {
       Coats: () => expect(page.getByRole("slider", { name: "Coats on the rail" })).toBeVisible(),
       "Kids’ coats": () => expect(page.getByRole("heading", { name: "Kids’ coats are free, always." })).toBeVisible(),
+      "Coat pool": () => expect(page.getByRole("heading", { name: "Hand-me-downs for the whole town." })).toBeVisible(),
       "How it works": () => expect(what(page)).toBeVisible(),
       Volunteers: () => expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible(),
     };
@@ -40,9 +42,9 @@ test.describe("the menu", () => {
       await signs[name]!();
       await expect(menu(page).locator("[aria-current]")).toHaveText([name]);
     };
-    const way = ["How it works", "Kids’ coats", "Volunteers", "How it works", "Volunteers", "Kids’ coats", "Coats", "Volunteers", "Coats"];
+    const way = ["How it works", "Kids’ coats", "Coat pool", "Volunteers", "Coat pool", "How it works", "Volunteers", "Kids’ coats", "Coats", "Coat pool", "Coats"];
     for (const name of way) await go(name);
-    for (const name of ["Volunteers", "Coats", "Kids’ coats", "Volunteers", "How it works", "Volunteers", "Kids’ coats", "How it works", "Coats"]) {
+    for (const name of ["Coat pool", "Coats", "Kids’ coats", "Volunteers", "How it works", "Coat pool", "Volunteers", "Coat pool", "Kids’ coats", "How it works", "Coats"]) {
       await page.goBack();
       await signs[name]!();
     }
@@ -61,7 +63,7 @@ test.describe("the menu", () => {
 
   test("lies over nothing at the end of any page, and stays where it is", async ({ page, isMobile }) => {
     test.skip(!isMobile, "on a wide screen it is the first line of the page");
-    for (const at of ["/practice", "/practice#how", "/practice#tag", "/practice/small", "/practice/counter", "/practice/counter#hang", "/practice/counter#sizes"]) {
+    for (const at of ["/practice", "/practice#how", "/practice#tag", "/practice/small", "/practice/pool", "/practice/counter", "/practice/counter#hang", "/practice/counter#sizes", "/practice/counter#old"]) {
       await page.goto("about:blank");
       await page.goto(at);
       await expect(menu(page)).toBeVisible();
@@ -113,6 +115,8 @@ test.describe("somebody who comes for the first time", () => {
     await expect(page.getByRole("heading", { name: "Take it. It’s free." })).toBeVisible();
     await page.goto("/practice/small");
     await expect(page.getByRole("heading", { name: "Kids’ coats are free, always." })).toBeVisible();
+    await page.goto("/practice/pool");
+    await expect(page.getByRole("heading", { name: "Hand-me-downs for the whole town." })).toBeVisible();
     await page.goto("/practice/counter");
     await expect(page.getByRole("heading", { name: "Pick what just happened." })).toBeVisible();
   });

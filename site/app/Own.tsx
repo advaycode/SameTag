@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 
 import { HomePage } from "@/components/home/HomePage";
+import { PoolPage } from "@/components/pool/PoolPage";
 import { SmallPage } from "@/components/small/SmallPage";
 import { createApi } from "@/lib/client/api";
 import { lastRail, rememberRail } from "@/lib/client/rail";
@@ -82,6 +83,25 @@ export function OwnSmall({ wall, plain, data }: Walls & { data: SmallResponse })
   return (
     <Theirs key="theirs">
       <SmallPage where="practice" wall={own.wall} data={own.data} />
+    </Theirs>
+  );
+}
+
+/** The example is the same for everybody. Only the wall is their own. */
+export function OwnPool({ wall, plain }: Walls) {
+  const known = () => {
+    const rail = lastRail("practice");
+    return rail && wallOf(rail, plain);
+  };
+  const own = useOwn(wall, known, async () => {
+    const rail = await api.rail();
+    rememberRail("practice", rail);
+    return wallOf(rail, plain);
+  });
+  if (own === null) return <Made key="made" />;
+  return (
+    <Theirs key="theirs">
+      <PoolPage where="practice" wall={own} />
     </Theirs>
   );
 }

@@ -2,9 +2,10 @@ import "server-only";
 
 import { createHash, randomBytes, randomInt } from "node:crypto";
 
-import { DIMENSIONS, ROOM_TO_GROW, whatReaches, whoItReaches, type Lengths } from "@/lib/closet/match";
+import { DIMENSIONS, ROOM_TO_GROW, type Lengths, type Need } from "@/lib/closet/match";
+import { passDown, type Pass, type Plan, type PoolCoat, type PoolKid } from "@/lib/closet/pool";
 import { UM_PER_CM, isValidLengthUm } from "@/lib/measure/units";
-import type { AskDTO, Audience, CountsDTO, ProviderCall, TakesDTO, WrongPart } from "@/lib/shared/contract";
+import type { AskDTO, Audience, Card, CountsDTO, ProviderCall, TakesDTO, WrongPart } from "@/lib/shared/contract";
 
 /**
  * Everything one clothing closet knows.
@@ -12,7 +13,9 @@ import type { AskDTO, Audience, CountsDTO, ProviderCall, TakesDTO, WrongPart } f
  *   pieces    coats, with a picture and what the tape says
  *   hangers   children who are waiting. A child here is two numbers: no
  *             name, no age, no photo, no contact. The family keeps a private
- *             link, and nothing else exists that could find them
+ *             link, and nothing else exists that could find them. One with a
+ *             hook is in the coat pool: it stays when they have a coat, and
+ *             waits again when that gets too small (docs/POOL.md)
  *   tags      one number, two halves. One half goes home on a grown-up's
  *             coat, the other goes on the small coat that comes in
  *   model     the one adult volunteer who is shown wearing the coats
@@ -86,11 +89,42 @@ export interface Piece {
   asks: boolean;
   /** The waiting child whose size is on its tag. */
   askFor: string | null;
-  status: "rail" | "aside" | "gone";
+  /** "basket": an old coat from the pool that is back, and nobody has looked it over yet. */
+  status: "rail" | "aside" | "basket" | "gone";
   createdAt: number;
   leftAt: number | null;
   /** A small coat that somebody brought: were they giving it away anyway? null: not said. */
   already?: boolean | null;
+  /** How many kids have gone home in it. Not counted before there was a pool: then it is one, or none. */
+  kids?: number;
+  /** The coat that set this one free, followed back to the first of its line. Not set: this is the first. */
+  first?: string;
+  /** How many kids have gone home in a coat because of this one: in it, or in one that it set free. */
+  moved?: number;
+}
+
+/** A kid in the coat pool. */
+export interface Hook {
+  /** The picture over it. Whoever put it up knows which kid that is, and nobody else does. */
+  card: Card;
+  /** The coat they went home in. null: none from here. */
+  wears: string | null;
+  /** They have one that did not come from here. What the tape says of it, nobody here knows. */
+  own: boolean;
+  /** The one before. They have a better one now, and this one has not come back yet. One that is not from here has no title and no lengths. */
+  old: string | null;
+  /** When somebody last opened its link, to the day. */
+  seen: number;
+  /** How often a coat was kept for them and nobody came, since somebody last opened the link. */
+  away?: number;
+  /** The coat that is kept for them is at home already, and they try it on there. It is from the closet, or a bigger kid at home has outgrown it. */
+  tries?: true;
+  /** Tried on at home, and no good. Not one of these has come back yet. */
+  back?: string[];
+  /** They keep the old one. The counter looks out for it no more, but a smaller kid at home may still get it. */
+  keeps?: true;
+  /** The coat that is kept for them a second time, because nobody came for it the first time. */
+  again?: string;
 }
 
 export interface Hanger {
@@ -101,6 +135,7 @@ export interface Hanger {
   code: string;
   /** What people call the size. Volunteers only. */
   size: string;
+  /** Both are 0 once a coat fits. Nobody needs them any more, so they are deleted. */
   sleeveReach: number;
   flatWidth: number;
   /** "asked" is not on any tag yet: a volunteer hangs it up first. */
@@ -116,8 +151,14 @@ export interface Hanger {
   doneAt: number | null;
   /** By a small coat that came in here, or by the closet some other way. */
   filledBy: "swap" | "closet" | null;
-  /** Coats that did not fit, or that nobody came for. Never offered again. */
+  /** Coats that did not fit, or that they did not want. Never offered again. */
   tried: string[];
+  /** Coats that were kept for them, and nobody came. Theirs once more, if nobody else needs them and somebody has opened the link. */
+  missed?: string[];
+  /** In the coat pool. Every kid of one home has the same key, and a code of their own. */
+  hook?: Hook;
+  /** Made up, for a practice closet. It gets what nobody has asked for. */
+  example?: true;
 }
 
 export interface Tag {
@@ -213,6 +254,8 @@ export interface ClosetOptions {
   maxHangers?: number;
   /** How many of those may be sizes left from home that nobody has read. The rest is the counter's. */
   maxUnread?: number;
+  /** Hooks on one link. */
+  maxHooks?: number;
   maxTagsPerVisitor?: number;
   /** How much of each rail can be kept from home at one time. The rest hangs there for whoever comes. */
   share?: number;
@@ -230,6 +273,19 @@ export interface NewPiece {
   cut: Cut | null;
 }
 
+/** A kid joins the pool. */
+export interface NewHook extends Need {
+  /** The link it goes on. null: a new one. */
+  key: string | null;
+  card: Card;
+  /** They have a coat that is too small. Otherwise they have none. */
+  has: boolean;
+  show: boolean;
+  up: boolean;
+}
+
+export type JoinResult = { ok: true; hanger: Hanger } | { ok: false; reason: "full" | "link" | "card" | "enough" };
+
 export interface HandIn {
   piece: Piece;
   /** The child it is now kept for, or null when it went on the rail. */
@@ -243,9 +299,18 @@ const DAY = 24 * 60 * 60 * 1000;
 const KEEP_FILLED = 30 * DAY;
 /** How long one stays that was left from home, when no volunteer reads it. */
 const KEEP_UNREAD = 30 * DAY;
+/** How long a hook stays when nobody opens its link any more: a winter, and the next one. */
+const KEEP_HOOK = 400 * DAY;
+/** So often a coat waits a week for somebody who does not come. Then their hook rests until somebody opens its link. */
+const MAX_AWAY = 2;
+/** So long somebody can try a coat on at home. Then it fits. And so long nobody loses their place in line if it was no good after all, or waits for what a bigger one there has outgrown. */
+const TRY_AT_HOME = 14 * DAY;
+/** So many times as many hooks as kids can wait: theirs stay while a coat fits. */
+const MOST_HOOKS = 5;
 /** No B, I, O, S or Z: they are misread as digits on a paper slip. */
 const LETTERS = "ACDEFGHJKLMNPQRTUVWXY";
 const MAX_TAKES = 1000;
+const NOT_TAPED: Lengths = { sleeveReach: null, flatWidth: null, backLength: null };
 
 export function holderOf(sessionId: string): string {
   return createHash("sha256").update(`holder:${sessionId}`).digest("hex").slice(0, 24);
@@ -270,6 +335,12 @@ export function askOf(hanger: Pick<Hanger, "sleeveReach">): AskDTO {
   return { from, to: Math.max(from, Math.floor((hanger.sleeveReach + ROOM_TO_GROW.sleeveReach) / UM_PER_CM)) };
 }
 
+/** A coat was kept for them twice, and nobody came or looked. Others would wait for each of these weeks. */
+export const rests = ({ hook }: Pick<Hanger, "hook">): boolean => (hook?.away ?? 0) >= MAX_AWAY;
+
+/** An old coat that is not from here, before anybody at the counter has taped it. */
+const isUnknown = ({ title }: Piece): boolean => title === "";
+
 /** "kdt 417", "KDT417" and "KDT-417" are the same code. */
 export function normalCode(code: string): string {
   return code.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -283,6 +354,7 @@ export class ClosetStore {
   readonly #maxPieces: number;
   readonly #maxHangers: number;
   readonly #maxUnread: number;
+  readonly #maxHooks: number;
   readonly #maxTags: number;
   readonly #share: number;
   readonly #onDropped: (shas: string[]) => void;
@@ -295,6 +367,8 @@ export class ClosetStore {
   #ours: Run | null = null;
   #takes: number[] = [];
   #missed = 0;
+  /** Who gets what, as of the last change. */
+  #plan: Plan = { lines: [], left: [], spare: [], wanted: [] };
 
   constructor(options: ClosetOptions) {
     this.#now = options.now;
@@ -304,6 +378,7 @@ export class ClosetStore {
     this.#maxPieces = options.maxPieces ?? 400;
     this.#maxHangers = options.maxHangers ?? 400;
     this.#maxUnread = options.maxUnread ?? 100;
+    this.#maxHooks = options.maxHooks ?? 12;
     this.#maxTags = options.maxTagsPerVisitor ?? 2;
     this.#share = options.share ?? 1;
     this.#onDropped = options.onDropped ?? (() => undefined);
@@ -315,14 +390,22 @@ export class ClosetStore {
     // Copied, so a visitor's practice closet never changes the one it came from.
     const copy = structuredClone(state);
     for (const all of [this.#pieces, this.#hangers, this.#tags]) all.clear();
-    for (const piece of copy.pieces) this.#pieces.set(piece.id, piece);
-    for (const hanger of copy.hangers) this.#hangers.set(hanger.id, hanger);
+    for (const piece of copy.pieces) {
+      // From before there was a pool: then nobody counted, and it was one kid.
+      if (piece.audience === "child" && piece.status === "gone") Object.assign(piece, { kids: piece.kids ?? 1, moved: piece.moved ?? 1 });
+      this.#pieces.set(piece.id, piece);
+    }
+    for (const hanger of copy.hangers) {
+      // Once a coat fits, nobody needs their two numbers. That was not so from the start.
+      if (hanger.status === "filled") hanger.sleeveReach = hanger.flatWidth = 0;
+      this.#hangers.set(hanger.id, hanger);
+    }
     for (const tag of copy.tags) this.#tags.set(tag.key, { ...tag, asked: tag.asked ?? null });
     this.#model = copy.model;
     this.#run = copy.run && copy.run.id === this.#ours?.id ? this.#ours : copy.run;
     this.#takes = copy.takes;
     this.#missed = copy.missed;
-    this.#askAgain();
+    this.#settle();
   }
 
   /** Nobody comes back to this one. What is still being made for it is written down nowhere. */
@@ -367,10 +450,15 @@ export class ClosetStore {
     return this.#pieces.get(tag.pieceId) ?? null;
   }
 
-  /** Every child still waiting, longest wait first. */
+  /** A coat that somebody has on, or had on. */
+  worn(id: string | null): Piece | null {
+    return this.#pieces.get(id ?? "") ?? null;
+  }
+
+  /** Every child still waiting, longest wait first. Not who is trying one on at home: there is nothing to do for them. */
   hangers(): Hanger[] {
     this.sweep();
-    return [...this.#hangers.values()].filter((hanger) => hanger.status !== "filled").sort((a, b) => a.since - b.since || a.id.localeCompare(b.id));
+    return [...this.#hangers.values()].filter((hanger) => hanger.status !== "filled" && !hanger.hook?.tries).sort((a, b) => a.since - b.since || a.id.localeCompare(b.id));
   }
 
   hanger(id: string | null): Hanger | null {
@@ -388,6 +476,43 @@ export class ClosetStore {
     const wanted = normalCode(code);
     for (const hanger of this.#hangers.values()) if (normalCode(hanger.code) === wanted) return hanger;
     return null;
+  }
+
+  /** Every kid behind one link, in the order their hooks went up. */
+  hooksOf(key: string): Hanger[] {
+    this.sweep();
+    return this.#hooks(key);
+  }
+
+  #hooks(key: string): Hanger[] {
+    return [...this.#hangers.values()].filter((hanger) => hanger.key === key && hanger.hook !== undefined);
+  }
+
+  /** Coats that may still come back, with the code of whoever has them: an old one, one that was no good at home, or one they are trying on there. */
+  out(): Array<{ hanger: Hanger; piece: Piece }> {
+    this.sweep();
+    return [...this.#hangers.values()].flatMap((hanger) => {
+      const { hook, pieceId } = hanger;
+      if (!hook) return [];
+      const theirs = [hook.keeps ? null : hook.old, ...(hook.back ?? []), hook.tries && !this.#giver(hanger) ? pieceId : null];
+      return theirs.flatMap((id) => {
+        const piece = this.#pieces.get(id ?? "");
+        return piece ? [{ hanger, piece }] : [];
+      });
+    });
+  }
+
+  /** How many kids can move up, one after the other, because of this coat. */
+  lineOf(pieceId: string): number {
+    return this.#plan.lines.find(([first]) => first?.coat === pieceId)?.length ?? 0;
+  }
+
+  /** The one coat that would help the most, if it came in: what somebody in line needs, and how many kids could move up. */
+  best(): { need: Need; helps: number } | null {
+    // Kids without a coat come first in that list, also where such a coat would help nobody else.
+    const most = this.#plan.wanted.find(({ helps }) => helps > 1);
+    const hanger = most && this.#hangers.get(most.kid);
+    return hanger ? { need: { sleeveReach: hanger.sleeveReach, flatWidth: hanger.flatWidth }, helps: most.helps } : null;
   }
 
   hangerFor(pieceId: string): Hanger | null {
@@ -444,9 +569,12 @@ export class ClosetStore {
     return hanger ? askOf(hanger) : null;
   }
 
-  /** Children whose size may be put on a tag, longest wait first. */
+  /** Children whose size may be put on a tag: first who has no coat at all, then the longest wait. */
   #openHangers(): Hanger[] {
-    return [...this.#hangers.values()].filter((hanger) => hanger.status === "waiting" && hanger.show).sort((a, b) => a.since - b.since || a.id.localeCompare(b.id));
+    const has = ({ hook }: Hanger) => Number(hook !== undefined && (hook.own || hook.wears !== null));
+    return [...this.#hangers.values()]
+      .filter((hanger) => hanger.status === "waiting" && hanger.show && !rests(hanger))
+      .sort((a, b) => has(a) - has(b) || a.since - b.since || a.id.localeCompare(b.id));
   }
 
   get model(): Model | null {
@@ -467,7 +595,7 @@ export class ClosetStore {
     for (const piece of this.#pieces.values()) {
       if (piece.already !== undefined) counts.smallIn += 1;
       if (piece.already === false) counts.extra += 1;
-      if (piece.audience === "child" && piece.status === "gone") counts.smallOut += 1;
+      if (piece.audience === "child") counts.smallOut += piece.kids ?? 0;
       if (piece.worn && piece.worn.verdict !== null) {
         counts.checked += 1;
         if (piece.worn.verdict) counts.true += 1;
@@ -482,6 +610,11 @@ export class ClosetStore {
     const half = sorted.length / 2;
     const middleMs = sorted.length % 2 === 1 ? sorted[Math.floor(half)]! : Math.round((sorted[half - 1]! + sorted[half]!) / 2);
     return { count: sorted.length, middleMs, slowestMs: sorted[sorted.length - 1]!, missed: this.#missed };
+  }
+
+  /** How many kids have gone home in a coat because this one came in. */
+  movedBy(pieceId: string): number {
+    return this.#pieces.get(pieceId)?.moved ?? 0;
   }
 
   /** Every picture this closet still needs, by its SHA. */
@@ -520,13 +653,17 @@ export class ClosetStore {
     const piece = this.#add({ ...input, no, audience: "adult" });
     if (!piece) return null;
     piece.asks = input.asks;
-    this.#askAgain();
+    this.#settle();
     this.#save();
     return piece;
   }
 
   #add(input: NewPiece & { no: string | null; audience: Audience }): Piece | null {
     if ([...this.#pieces.values()].filter((piece) => piece.status !== "gone").length >= this.#maxPieces) return null;
+    return this.#write(input);
+  }
+
+  #write(input: NewPiece & { no: string | null; audience: Audience }): Piece {
     const piece: Piece = {
       id: newId(),
       no: input.no,
@@ -558,11 +695,13 @@ export class ClosetStore {
       if (tag.pieceId === id && tag.status === "aside") this.#tags.delete(key);
       else if (tag.small?.pieceId === id && tag.small.fit !== true) tag.small = null;
     }
-    this.#pieces.delete(id);
-    for (const hanger of again) this.#match(hanger);
-    this.#askAgain();
+    const pictures = [piece.photo?.sha, piece.cut?.sha, piece.worn?.picture.sha];
+    // Worn out. What it has done for the kids who had it still counts, and whoever brought it still reads so on their half.
+    if (piece.kids || piece.moved) Object.assign(piece, { status: "gone", leftAt: this.#now(), photo: null, cut: null, worn: null } satisfies Partial<Piece>);
+    else this.#pieces.delete(id);
+    this.#settle();
     this.#save();
-    this.#drop([piece.photo?.sha, piece.cut?.sha, piece.worn?.picture.sha]);
+    this.#drop(pictures);
     return true;
   }
 
@@ -692,7 +831,7 @@ export class ClosetStore {
    * program, from emptying the closet from a distance. Two always work.
    */
   #keptEnough(audience: Audience): boolean {
-    const here = [...this.#pieces.values()].filter((piece) => piece.audience === audience && piece.status !== "gone");
+    const here = [...this.#pieces.values()].filter((piece) => piece.audience === audience && (piece.status === "rail" || piece.status === "aside"));
     const kept = here.filter((piece) => piece.status === "aside" && (audience === "adult" || this.hangerFor(piece.id)?.read === false)).length;
     return kept >= Math.max(2, Math.ceil(here.length * this.#share));
   }
@@ -756,14 +895,23 @@ export class ClosetStore {
 
   /** A size that is not here. Straight on a tag only when a volunteer wrote it down. */
   askForSize(input: { size: string; sleeveReach: number; flatWidth: number; show: boolean; up: boolean }): Hanger | null {
-    if (!isValidLengthUm(input.sleeveReach) || !isValidLengthUm(input.flatWidth)) return null;
     this.sweep();
+    const hanger = this.#newHanger({ ...input, key: newKey() });
+    if (!hanger) return null;
+    this.#settle();
+    this.#save();
+    return hanger;
+  }
+
+  #newHanger(input: Need & { key: string; size: string; show: boolean; up: boolean }): Hanger | null {
+    if (!isValidLengthUm(input.sleeveReach) || !isValidLengthUm(input.flatWidth)) return null;
+    // A hook stays when its kid has a coat, and takes no place in line then. Only there have to be fewer than somebody could make up.
     const open = [...this.#hangers.values()].filter((hanger) => hanger.status !== "filled");
-    if (open.length >= this.#maxHangers) return null;
+    if (open.length >= this.#maxHangers || this.#hangers.size >= MOST_HOOKS * this.#maxHangers) return null;
     if (!input.up && open.filter((hanger) => !hanger.read).length >= this.#maxUnread) return null;
     const hanger: Hanger = {
       id: newId(),
-      key: newKey(),
+      key: input.key,
       code: this.#newCode(),
       size: input.size,
       sleeveReach: input.sleeveReach,
@@ -779,9 +927,6 @@ export class ClosetStore {
       tried: [],
     };
     this.#hangers.set(hanger.id, hanger);
-    this.#match(hanger);
-    this.#askAgain();
-    this.#save();
     return hanger;
   }
 
@@ -792,8 +937,7 @@ export class ClosetStore {
     if (!hanger || hanger.status !== "asked") return false;
     hanger.read = true;
     hanger.status = "waiting";
-    this.#match(hanger);
-    this.#askAgain();
+    this.#settle();
     this.#save();
     return true;
   }
@@ -804,7 +948,7 @@ export class ClosetStore {
     if (!hanger || hanger.status === "filled") return false;
     hanger.show = show;
     if (!show) this.#unwrite(id);
-    this.#askAgain();
+    this.#settle();
     this.#save();
     return true;
   }
@@ -814,28 +958,30 @@ export class ClosetStore {
     this.#catchUp();
     const hanger = this.#hangers.get(id);
     if (!hanger) return false;
-    const pieceId = hanger.status === "ready" ? hanger.pieceId : null;
-    this.#hangers.delete(id);
-    this.#unwrite(id);
-    if (pieceId) this.#offer(pieceId);
-    this.#askAgain();
+    this.#forget(hanger);
+    this.#settle();
     this.#save();
     return true;
+  }
+
+  /** And nothing about them stays behind. */
+  #forget(hanger: Hanger): void {
+    // It went home with them, and they need no hook any more. So it fits.
+    if (hanger.hook?.tries && !this.#giver(hanger)) this.#sure(hanger);
+    this.#waitAgain(hanger);
+    if (hanger.hook) this.#noOld(hanger.hook);
+    this.#hangers.delete(hanger.id);
+    this.#unwrite(hanger.id);
   }
 
   /** The closet bought or found one itself: no child should wait for a stranger. */
   filledElsewhere(id: string): boolean {
     this.#catchUp();
     const hanger = this.#hangers.get(id);
-    if (!hanger || hanger.status === "filled") return false;
-    const pieceId = hanger.status === "ready" ? hanger.pieceId : null;
-    hanger.status = "filled";
-    hanger.filledBy = "closet";
-    hanger.doneAt = this.#now();
-    hanger.pieceId = null;
-    hanger.readyUntil = null;
-    if (pieceId) this.#offer(pieceId);
-    this.#askAgain();
+    if (!hanger || hanger.status === "filled" || hanger.hook?.tries) return false;
+    this.#waitAgain(hanger);
+    this.#fits(hanger, null);
+    this.#settle();
     this.#save();
     return true;
   }
@@ -848,14 +994,14 @@ export class ClosetStore {
     if (hanger.status !== "asked" && hanger.status !== "waiting") return "taken";
     if (!hanger.read && this.#keptEnough("child")) return "enough";
     this.#ready(hanger, piece);
-    this.#askAgain();
+    this.#settle();
     this.#save();
     return "kept";
   }
 
   /**
    * A small coat comes over the counter. It gets the other half of a tag,
-   * and is kept for the child who has waited longest of those it reaches.
+   * and is kept for the child who is first in line for it.
    *
    * With a number, it carries that number. Without one, or when that number
    * has no half left here, it completes the oldest coat that has gone home
@@ -868,48 +1014,392 @@ export class ClosetStore {
     if (!piece) return null;
     piece.already = input.already;
     if (tag) tag.small = { pieceId: piece.id, at: this.#now(), already: input.already, fit: null };
-    const hanger = this.#offer(piece.id);
-    this.#askAgain();
+    this.#settle();
     this.#save();
-    return { piece, hanger, tag };
+    return { piece, hanger: this.hangerFor(piece.id), tag };
   }
 
-  /** A child simply put on a coat from the rail for kids. */
-  smallHome(id: string): boolean {
+  /** A child simply put on a coat from the rail for kids. With a code: one who is in line, and then their wait is over. */
+  smallHome(id: string, code: string | null = null): boolean {
     const piece = this.piece(id);
     if (!piece || piece.audience !== "child" || piece.status !== "rail") return false;
+    if (code !== null) {
+      const hanger = this.hangerByCode(code);
+      if (!hanger || hanger.status === "filled" || hanger.hook?.tries) return false;
+      // Another one was kept for them, and they like this one better.
+      this.#waitAgain(hanger);
+      this.#ready(hanger, piece);
+      return this.collected(code, id, "fits") !== null;
+    }
     this.#goesHome(piece);
+    this.#settle();
     this.#save();
     return true;
   }
 
   #goesHome(piece: Piece): void {
     for (const tag of this.#tags.values()) if (tag.small?.pieceId === piece.id) tag.small.fit = true;
+    piece.kids = (piece.kids ?? 0) + 1;
+    const first = this.#pieces.get(piece.first ?? "") ?? piece;
+    for (const each of new Set([piece, first])) each.moved = (each.moved ?? 0) + 1;
     piece.status = "gone";
     piece.leftAt = this.#now();
   }
 
-  /** The child has it on. "Not this one" keeps their place and never offers it again. */
-  collected(code: string, fit: boolean): Hanger | null {
+  /** They have one that fits. Nobody needs their two numbers any more, so they are gone. null: it did not come from here. */
+  #fits(hanger: Hanger, piece: Piece | null): void {
+    const { hook } = hanger;
+    hanger.status = "filled";
+    hanger.filledBy = piece ? "swap" : "closet";
+    hanger.doneAt = this.#now();
+    hanger.pieceId = piece?.id ?? null;
+    hanger.readyUntil = null;
+    hanger.sleeveReach = hanger.flatWidth = 0;
+    hanger.tried = [];
+    delete hanger.missed;
+    if (!hook) return;
+    delete hook.tries;
+    const last = hook.wears ?? (hook.own ? this.#unknown().id : null);
+    if (last !== null) {
+      this.#noOld(hook);
+      hook.old = last;
+    }
+    hook.wears = piece?.id ?? null;
+    hook.own = piece === null;
+  }
+
+  /** The coat they came in, if it is not from here. Nobody has taped it, so nobody can plan with it before it is back. */
+  #unknown(): Piece {
+    const piece = this.#write({ title: "", color: "#8d9296", lengths: NOT_TAPED, photo: null, cut: null, no: null, audience: "child" });
+    return Object.assign(piece, { status: "gone", leftAt: this.#now(), kids: 0, moved: 0 } satisfies Partial<Piece>);
+  }
+
+  /** Nobody asks for their last one any more. */
+  #noOld(hook: Hook): void {
+    const piece = this.#pieces.get(hook.old ?? "");
+    if (piece && isUnknown(piece) && piece.status === "gone") this.#pieces.delete(piece.id);
+    hook.old = null;
+    delete hook.keeps;
+  }
+
+  /**
+   * At the counter, with the very coat that the volunteer has in hand. By now
+   * another one may be kept under that code. "no": it keeps their place, and
+   * is never offered to them again. "tries": only from the pool, where they
+   * can say on their page how it went.
+   */
+  collected(code: string, pieceId: string, how: "fits" | "no" | "tries"): Hanger | null {
     const hanger = this.hangerByCode(code);
-    const piece = hanger?.pieceId ? this.#pieces.get(hanger.pieceId) : undefined;
-    if (!hanger || hanger.status !== "ready" || !piece) return null;
-    if (fit) {
+    const piece = this.#pieces.get(pieceId);
+    if (!hanger || hanger.status !== "ready" || hanger.pieceId !== pieceId || !piece || hanger.hook?.tries || (how === "tries" && !hanger.hook)) return null;
+    // A volunteer has met them now.
+    hanger.read = true;
+    if (how === "fits") {
       this.#goesHome(piece);
-      hanger.status = "filled";
-      hanger.filledBy = "swap";
-      hanger.doneAt = this.#now();
-      hanger.readyUntil = null;
+      this.#fits(hanger, piece);
+    } else if (how === "tries") {
+      hanger.hook!.tries = true;
+      hanger.readyUntil = this.#now() + TRY_AT_HOME;
+      Object.assign(piece, { status: "gone", leftAt: this.#now(), kids: piece.kids ?? 0, moved: piece.moved ?? 0 } satisfies Partial<Piece>);
     } else {
       hanger.tried.push(piece.id);
-      hanger.read = true;
       this.#waitAgain(hanger);
-      this.#offer(piece.id);
-      this.#match(hanger);
     }
-    this.#askAgain();
+    this.#settle();
     this.#save();
     return hanger;
+  }
+
+  /** They had it at home, and it fits. */
+  #sure(hanger: Hanger): void {
+    const piece = this.#pieces.get(hanger.pieceId!)!;
+    const hook = this.#giver(hanger)?.hook;
+    if (hook) {
+      piece.first = this.#firstOf(hook.wears, piece);
+      this.#noOld(hook);
+    }
+    this.#goesHome(piece);
+    this.#fits(hanger, piece);
+  }
+
+  /** At home, and no good. If it is not what somebody there has outgrown, it has to come back. */
+  #noGood(hanger: Hanger): void {
+    const hook = hanger.hook!;
+    if (!this.#giver(hanger)) hook.back = [...(hook.back ?? []), hanger.pieceId!];
+    hanger.tried.push(hanger.pieceId!);
+    this.#waitAgain(hanger);
+  }
+
+  /** Whose old one they are trying on. */
+  #giver({ key, pieceId }: Hanger): Hanger | undefined {
+    return this.#hooks(key).find(({ hook }) => pieceId !== null && hook!.old === pieceId);
+  }
+
+  /** The picture over the hook of whoever has outgrown what this one is trying on. */
+  handedDownBy(hanger: Hanger): Card | null {
+    return hanger.hook?.tries ? (this.#giver(hanger)?.hook!.card ?? null) : null;
+  }
+
+  /* ------------------------------- the pool ------------------------------ */
+
+  /** One more kid in the pool, on a new link or next to the others of the same home. */
+  join(input: NewHook): JoinResult {
+    this.sweep();
+    const others = input.key === null ? [] : this.#hooks(input.key);
+    if (input.key !== null && others.length === 0) return { ok: false, reason: "link" };
+    if (others.length >= this.#maxHooks) return { ok: false, reason: "enough" };
+    // Two with the same picture on one link, and nobody knows any more which kid is which.
+    if (others.some(({ hook }) => hook!.card === input.card)) return { ok: false, reason: "card" };
+    const hanger = this.#newHanger({ ...input, key: input.key ?? newKey(), size: "" });
+    if (!hanger) return { ok: false, reason: "full" };
+    hanger.hook = { card: input.card, wears: null, own: input.has, old: null, seen: this.#now() };
+    this.#settle();
+    this.#save();
+    return { ok: true, hanger };
+  }
+
+  /** They have a coat from here and no hook yet. With one they can say so when it gets too small. */
+  keepHook(id: string, card: Card): boolean {
+    this.#catchUp();
+    const hanger = this.#hangers.get(id);
+    if (!hanger || hanger.hook || hanger.status !== "filled") return false;
+    hanger.hook = { card, wears: hanger.pieceId, own: hanger.pieceId === null, old: null, seen: this.#now() };
+    // They were at the counter for it.
+    hanger.read = true;
+    this.#save();
+    return true;
+  }
+
+  /** Somebody opened the link. Written down once a day, so that a hook nobody looks at can go one day. */
+  look(key: string): Hanger[] {
+    const hooks = this.hooksOf(key);
+    let changed = false;
+    for (const hanger of hooks) {
+      const hook = hanger.hook!;
+      // They did not come for it, and nobody else needs it. Here they are.
+      const again = hanger.status === "ready" ? undefined : hanger.missed?.find((id) => this.#plan.spare.includes(id));
+      if (again !== undefined) {
+        hanger.missed = hanger.missed!.filter((id) => id !== again);
+        hook.again = again;
+      }
+      if (again === undefined && !hook.away && hook.seen > this.#now() - DAY) continue;
+      Object.assign(hook, { seen: this.#now(), away: 0 });
+      changed = true;
+    }
+    // What one kid has outgrown is for a smaller one at home to try on. Only now, and not when the better one left
+    // the closet: a list there that loses two kids at once says who lives together.
+    for (const { coat, from, to } of this.#heirs(key)) {
+      if (from !== null) continue;
+      Object.assign(this.#hangers.get(to)!, { status: "ready", pieceId: coat, readyUntil: this.#now() + TRY_AT_HOME } satisfies Partial<Hanger>).hook!.tries = true;
+      changed = true;
+    }
+    if (changed) {
+      this.#settle();
+      this.#save();
+    }
+    return hooks;
+  }
+
+  /**
+   * They need another one: it got too small, or it is gone. `has`: until then
+   * they go on wearing what they have. Whoever was in line already keeps
+   * their place, and only the size is another one. So does whoever got one
+   * only days ago that turned out to be no good.
+   */
+  measure(id: string, need: Need, has: boolean): boolean {
+    this.sweep();
+    const hanger = this.#hangers.get(id);
+    if (!hanger?.hook || !isValidLengthUm(need.sleeveReach) || !isValidLengthUm(need.flatWidth)) return false;
+    const { hook } = hanger;
+    if (hook.tries) this.#noGood(hanger);
+    if (hanger.status === "filled") {
+      if ((hanger.doneAt ?? 0) <= this.#now() - TRY_AT_HOME) hanger.since = this.#now();
+      hanger.doneAt = null;
+      hanger.filledBy = null;
+    }
+    // A coat that is being kept was for the size before.
+    this.#waitAgain(hanger);
+    this.#unwrite(id);
+    hanger.sleeveReach = need.sleeveReach;
+    hanger.flatWidth = need.flatWidth;
+    if (!has) hook.wears = null;
+    hook.own = has && hook.wears === null;
+    this.#settle();
+    this.#save();
+    return true;
+  }
+
+  /**
+   * From home, about the coat that their page shows. Not this one: their place
+   * in line stays, and somebody else gets it. If they have it at home, it has
+   * to come back first. `fit`: they have tried it on there, and it fits.
+   */
+  answer(id: string, pieceId: string, fit: boolean): boolean {
+    this.sweep();
+    const hanger = this.#hangers.get(id);
+    const tries = hanger?.hook?.tries === true;
+    if (!hanger || hanger.status !== "ready" || hanger.pieceId !== pieceId || (fit && !tries)) return false;
+    if (fit) this.#sure(hanger);
+    else if (tries) this.#noGood(hanger);
+    else {
+      hanger.tried.push(pieceId);
+      this.#waitAgain(hanger);
+    }
+    this.#settle();
+    this.#save();
+    return true;
+  }
+
+  /** The old link is in the wrong hands. Every hook on it gets a new one, and the old one opens nothing. */
+  newLink(key: string): string | null {
+    const hooks = this.hooksOf(key);
+    if (hooks.length === 0) return null;
+    const next = newKey();
+    for (const hanger of hooks) hanger.key = next;
+    this.#save();
+    return next;
+  }
+
+  /**
+   * What one kid has outgrown stays at home if a smaller one there can wear
+   * it. It never has to come to the closet for that, and nobody has to ask.
+   * Who would get it there, and who theirs, and so on. `since`: outgrown
+   * after that.
+   */
+  #heirs(key: string, since = 0): Pass[] {
+    const home = this.#hooks(key);
+    const tried = new Set(home.map(({ hook, pieceId }) => (hook!.tries ? pieceId : null)));
+    const old = home.flatMap(({ hook, doneAt }) => (hook!.old !== null && !tried.has(hook!.old) && (doneAt ?? 0) >= since ? (this.#pieces.get(hook!.old) ?? []) : []));
+    if (old.length === 0) return [];
+    const kids = home.filter(({ status }) => status === "waiting" || status === "asked").map((each) => this.#kid(each));
+    return passDown(kids, [...old, ...this.#worn(kids)], this.#now()).lines.flat();
+  }
+
+  /** They keep their old one, and nobody at the counter asks for it again. */
+  keepsOld(code: string): boolean {
+    const hook = this.hangerByCode(code)?.hook;
+    const old = this.#pieces.get(hook?.old ?? "");
+    if (!hook || !old || hook.keeps) return false;
+    // Nobody can plan with one that was never taped, not even for a smaller one there.
+    if (isUnknown(old)) this.#noOld(hook);
+    else hook.keeps = true;
+    this.#save();
+    return true;
+  }
+
+  /** One of `out` is back. It goes in the basket until somebody has looked it over: nobody does that in front of whoever wore it. */
+  cameBack(code: string, pieceId: string): Piece | null {
+    const hanger = this.hangerByCode(code);
+    const piece = this.#pieces.get(pieceId);
+    const hook = hanger?.hook;
+    if (!hook || !piece) return null;
+    if (hook.old === pieceId) {
+      // A smaller one at home was to try it on.
+      const heir = this.#hooks(hanger.key).find((each) => each.hook!.tries && each.pieceId === pieceId);
+      if (heir) this.#waitAgain(heir);
+      hook.old = null;
+      delete hook.keeps;
+      piece.first = this.#firstOf(hook.wears, piece);
+      // The half it came with has done its work.
+      piece.no = null;
+    } else {
+      // They had it at home, and it was no good. Maybe this is how they say so.
+      if (hook.tries && hanger.pieceId === pieceId && !this.#giver(hanger)) this.#noGood(hanger);
+      if (!hook.back?.includes(pieceId)) return null;
+      hook.back = hook.back.filter((id) => id !== pieceId);
+    }
+    piece.status = "basket";
+    piece.leftAt = null;
+    this.#settle();
+    this.#save();
+    return piece;
+  }
+
+  /** What is in the basket, as it came in. */
+  basket(): Piece[] {
+    this.sweep();
+    return [...this.#pieces.values()].filter((piece) => piece.status === "basket");
+  }
+
+  /** Clean, whole and without a name in it. Now it may go to the next kid. `taped`: what it is, if it is not from here. */
+  wearable(id: string, taped: NewPiece | null = null): Piece | null {
+    const piece = this.piece(id);
+    if (!piece || piece.status !== "basket" || isUnknown(piece) !== (taped !== null)) return null;
+    if (taped) Object.assign(piece, { ...taped, lengths: cleanLengths(taped.lengths) });
+    piece.status = "rail";
+    piece.createdAt = this.#now();
+    this.#settle();
+    this.#save();
+    return piece;
+  }
+
+  /** Whose coming in made this one free: the coat they wear now, or what made that one free. */
+  #firstOf(wears: string | null, piece: Piece): string | undefined {
+    const better = this.#pieces.get(wears ?? "");
+    const first = better?.first ?? better?.id;
+    return first === piece.id ? undefined : first;
+  }
+
+  /** As the engine sees them: two lengths, a wait, what they wear, and who they live with. */
+  #kid(hanger: Hanger): PoolKid {
+    const { id, hook, since, tried, missed = [], key, status, pieceId } = hanger;
+    return {
+      id,
+      need: { sleeveReach: hanger.sleeveReach, flatWidth: hanger.flatWidth },
+      wears: hook?.wears ?? (hook?.own ? `own:${id}` : null),
+      waits: true,
+      since,
+      next: status === "ready" ? pieceId : null,
+      not: [...tried, ...missed, ...(hook?.old ? [hook.old] : [])],
+      home: hook ? key : undefined,
+    };
+  }
+
+  /** What these kids have on. Nobody has taped a coat that is not from here. */
+  #worn(kids: readonly PoolKid[]): PoolCoat[] {
+    return kids.flatMap(({ wears }) => (wears === null ? [] : [{ id: wears, lengths: this.#pieces.get(wears)?.lengths ?? NOT_TAPED }]));
+  }
+
+  /**
+   * After every change all kids and all coats are planned anew, at once. Only
+   * the first coat of a line is here, so that one is kept for its kid. What
+   * comes after it is a plan and no promise, and nobody is told of it.
+   */
+  #settle(): void {
+    // What a smaller kid at home is going to get is as good as theirs, so nothing else is kept for them. They hear of it when somebody opens the link.
+    const homes = new Set([...this.#hangers.values()].flatMap(({ key, hook }) => (hook?.old ? [key] : [])));
+    const heirs = new Map([...homes].flatMap((key) => this.#heirs(key, this.#now() - TRY_AT_HOME)).map(({ coat, to }) => [to, coat]));
+    const kids = [...this.#hangers.values()]
+      .filter((hanger) => (hanger.status === "waiting" && !rests(hanger)) || hanger.status === "ready")
+      .map((hanger) => this.#kid(hanger))
+      .map((kid) => ({ ...kid, next: kid.next ?? heirs.get(kid.id) ?? null }));
+    const coats = new Map<string, PoolCoat>(this.#worn(kids).map((coat) => [coat.id, coat]));
+    for (const piece of this.#pieces.values()) if (piece.audience === "child" && (piece.status === "rail" || piece.status === "aside")) coats.set(piece.id, piece);
+    for (const { next } of kids) if (next !== null) coats.set(next, this.#pieces.get(next)!);
+    this.#plan = this.#passDown(kids, [...coats.values()]);
+    for (const [first] of this.#plan.lines) {
+      const [hanger, piece] = [this.#hangers.get(first!.to), this.#pieces.get(first!.coat)];
+      if (hanger?.status === "waiting" && piece?.status === "rail") this.#ready(hanger, piece);
+    }
+    this.#askAgain();
+  }
+
+  /** Who gets which coat. Made-up sizes come after everybody who is there. */
+  #passDown(kids: readonly PoolKid[], coats: readonly PoolCoat[]): Plan {
+    const examples = kids.filter(({ id }) => this.#hangers.get(id)!.example);
+    const theirs = new Set(examples.map(({ next }) => next));
+    const plan = passDown(
+      kids.filter((kid) => !examples.includes(kid)),
+      coats.filter(({ id }) => !theirs.has(id)),
+      this.#now(),
+    );
+    if (examples.length === 0) return plan;
+    const rest = passDown(
+      examples,
+      coats.filter(({ id }) => theirs.has(id) || plan.spare.includes(id)),
+      this.#now(),
+    );
+    return { lines: [...plan.lines, ...rest.lines], left: [...plan.left, ...rest.left], spare: rest.spare, wanted: [...plan.wanted, ...rest.wanted] };
   }
 
   /* -------------------------------- upkeep ------------------------------- */
@@ -926,57 +1416,42 @@ export class ClosetStore {
         changed = true;
       }
     }
-    const again: Hanger[] = [];
     for (const hanger of this.#hangers.values()) {
       if (hanger.status === "ready" && hanger.readyUntil !== null && hanger.readyUntil <= now) {
-        again.push(hanger);
-        const pieceId = hanger.pieceId;
-        // Once is enough: otherwise it goes back and forth between the first two in line, and the third never hears of it.
-        if (pieceId && hanger.read) hanger.tried.push(pieceId);
-        this.#waitAgain(hanger);
-        // Offered to the others first. If nobody else needs it, it hangs on
-        // the rail, where this family can still find it.
-        if (pieceId) this.#offer(pieceId, hanger.id);
         changed = true;
+        if (hanger.hook?.tries) {
+          // What they took home fits. But if it was only there already, and nobody has said a word, they are in line again.
+          if (this.#giver(hanger)) this.#waitAgain(hanger);
+          else this.#sure(hanger);
+          continue;
+        }
+        // Once is enough: otherwise it goes back and forth between the first two in line, and the third never hears of it.
+        // If nobody else needs it, it hangs on the rail, and a family with a hook gets a second chance. A third would
+        // let somebody who only ever looks keep it from everybody.
+        if (hanger.pieceId && hanger.read) {
+          if (hanger.hook?.again === hanger.pieceId) hanger.tried.push(hanger.pieceId);
+          else hanger.missed = [...(hanger.missed ?? []), hanger.pieceId];
+        }
+        if (hanger.hook) hanger.hook.away = (hanger.hook.away ?? 0) + 1;
+        this.#waitAgain(hanger);
       }
     }
-    // Another one in their size may have come to the rail for kids while theirs was kept.
-    for (const hanger of again) this.#match(hanger);
     // A filled size has done its work. Until then the family's page still says so. One that nobody ever read has nobody looking for it.
-    for (const [id, hanger] of this.#hangers) {
-      const filled = hanger.status === "filled" && hanger.doneAt !== null && hanger.doneAt <= now - KEEP_FILLED;
-      if (filled || (hanger.status === "asked" && hanger.since <= now - KEEP_UNREAD)) {
-        this.#hangers.delete(id);
+    // A hook stays for the next winter, for as long as somebody still opens its link.
+    for (const hanger of [...this.#hangers.values()]) {
+      const { status, doneAt, hook, since } = hanger;
+      const over = hook ? hook.seen <= now - KEEP_HOOK : status === "filled" && doneAt !== null && doneAt <= now - KEEP_FILLED;
+      if (over || (status === "asked" && (hook?.seen ?? since) <= now - KEEP_UNREAD)) {
+        this.#forget(hanger);
         changed = true;
       }
     }
     if (changed) {
-      this.#askAgain();
+      this.#settle();
       this.#save();
     }
     // The volunteer's release has an end date, and this is what it means.
     if (this.#model && this.#model.until <= now) this.removeModel();
-  }
-
-  /** Give a small coat to whoever has waited longest of those it reaches. */
-  #offer(pieceId: string, except: string | null = null): Hanger | null {
-    const piece = this.#pieces.get(pieceId);
-    if (!piece || piece.status === "gone") return null;
-    piece.status = "rail";
-    const line = [...this.#hangers.values()]
-      .filter((hanger) => hanger.status === "waiting" && hanger.id !== except && !hanger.tried.includes(pieceId))
-      .map((hanger) => ({ id: hanger.id, since: hanger.since, lengths: { sleeveReach: hanger.sleeveReach, flatWidth: hanger.flatWidth }, hanger }));
-    const first = whoItReaches(piece.lengths, line)[0]?.hanger ?? null;
-    if (first) this.#ready(first, piece);
-    return first;
-  }
-
-  /** The other way round: something on the rail for kids may reach this child already. */
-  #match(hanger: Hanger): void {
-    if (hanger.status !== "waiting") return;
-    const rail = [...this.#pieces.values()].filter((piece) => piece.audience === "child" && piece.status === "rail" && !hanger.tried.includes(piece.id));
-    const [piece] = whatReaches(hanger, rail);
-    if (piece) this.#ready(hanger, piece);
   }
 
   #ready(hanger: Hanger, piece: Piece): void {
@@ -992,8 +1467,10 @@ export class ClosetStore {
     for (const tag of this.#tags.values()) if (tag.askFor === hangerId) tag.asked = null;
   }
 
-  /** Back in line, in the same place as before. */
+  /** Back in line, in the same place as before. What was kept for them hangs there again. */
   #waitAgain(hanger: Hanger): void {
+    if (hanger.status === "ready" && hanger.pieceId) this.#backOnRail(hanger.pieceId);
+    delete hanger.hook?.tries;
     hanger.status = hanger.read ? "waiting" : "asked";
     hanger.pieceId = null;
     hanger.readyUntil = null;

@@ -23,6 +23,7 @@ const tag = (over: Partial<TagDTO>): TagDTO => ({
   until: null,
   pickup: null,
   other: "closet",
+  moved: 0,
   ...over,
 });
 
@@ -93,14 +94,14 @@ describe("what a grown-up's half of the tag says", () => {
 
   it("has its link to copy for as long as there is something to come back for", () => {
     const read = (over: Partial<TagDTO>, where: "practice" | "closet" = "closet") => renderToStaticMarkup(createElement(HalfPage, { where, wall: "#dfe3e5", tagKey: "k", data: tag(over) })).replace(/<[^>]+>/g, "");
-    for (const over of [{ status: "aside" }, { status: "aside", ask: null }, {}, { other: "small-coat" }] as const) {
+    for (const over of [{ status: "aside" }, { status: "aside", ask: null }, {}, { other: "small-coat" }, { other: "home", moved: 1 }] as const) {
       expect(read(over)).toContain("Copy this page’s link");
       // "Your tag" on the rail leads back here as well, but only until the visit ends or the coat has left.
-      expect(read(over)).toContain("Its link is the only sure way back here, so keep it.");
+      expect(read(over)).toContain("Save this page. Its link is the only sure way back.");
       // A practice closet lives in one browser. On another phone its link would open nothing.
       expect(read(over, "practice")).toContain("In practice its link opens only in this browser.");
     }
-    for (const over of [{ other: "home" }, { ask: null }] as const) expect(read(over)).not.toContain("Copy this page’s link");
+    expect(read({ ask: null })).not.toContain("Copy this page’s link");
   });
 });
 

@@ -47,6 +47,11 @@ export async function firstSmall(where: Where): Promise<First<SmallResponse>> {
   return { where, wall: wallOf(closet), data: smallView(closet) };
 }
 
+/** The example there is the same for everybody, and a hook is only found by its link. */
+export async function firstPool(where: Where): Promise<Omit<First<never>, "data">> {
+  return { where, wall: wallOf((await open(where)).closet) };
+}
+
 export async function firstTag(where: Where, key: string): Promise<First<TagDTO | null>> {
   const { closet } = await open(where);
   const tag = closet.store.tag(key);

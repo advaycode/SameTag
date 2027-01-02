@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
 import { nearly, type Need } from "@/lib/closet/match";
@@ -7,12 +8,13 @@ import { LENGTH_NAME, count, day, reachLine, sizeLine } from "@/lib/closet/words
 import type { Where } from "@/lib/client/api";
 import { arrived } from "@/lib/client/door";
 import { closeHash, leaveHash } from "@/lib/client/hash";
-import { keepPlace, onward } from "@/lib/client/place";
+import { gently, keepPlace, onward, toGap } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
 import { onWall } from "@/lib/client/wall";
 import { formatLength, UM_PER_CM, type Unit } from "@/lib/measure/units";
-import type { FamilyDTO, SmallCoatDTO, SmallResponse } from "@/lib/shared/contract";
+import type { Card, FamilyDTO, SmallCoatDTO, SmallResponse } from "@/lib/shared/contract";
 
+import { Cards } from "../pool/Cards";
 import { EmptyFor, HungCoat, MITTEN_LENGTH, Mitten, Rail, cuffs, extent } from "../things/Hung";
 import { UnitSwitch, isEmpty, useLength, widest, type Length } from "../ui/Length";
 import { KeepLink } from "../ui/KeepLink";
@@ -58,7 +60,7 @@ function Door({ where, wall, data }: SmallPageProps) {
       {behind.at === "rail" ? (
         <OnTheRail small={small} />
       ) : behind.at === "family" ? (
-        <Family small={small} family={behind.family} />
+        <Family small={small} family={behind.family} link={behind.link} />
       ) : (
         <div className={styles.words}>
           <h1>{behind.at === "looking" ? "One moment." : behind.said === "taken-down" ? "Taken down. Nothing about it is left here." : "Nothing is waiting under this link."}</h1>
@@ -115,11 +117,11 @@ function OnTheRail({ small }: { small: Small }) {
   const rail = useRef<HTMLUListElement>(null);
   const front = child ? hanging[0]?.coat.id : null;
   useEffect(() => {
-    if (front) rail.current?.scrollTo({ left: 0, behavior: "smooth" });
+    if (front) rail.current?.scrollTo({ left: 0, behavior: gently() });
   }, [front]);
 
   // Everything on the rail has to fit the screen at one scale, so the page needs to know how much that is.
-  const sizes = coats.map(({ hung }) => extent(hung));
+  const sizes = coats.map(extent);
   const tall = Math.max(50, ...sizes.map(({ down }) => down));
   const measures = { "--tall": tall.toFixed(1), "--all": (sizes.reduce((sum, { left, right }) => sum + left + right + GAP, 0) || 80).toFixed(1) };
   return (
@@ -129,7 +131,7 @@ function OnTheRail({ small }: { small: Small }) {
       </h1>
       <form className={styles.sizes} style={widest([sleeve, width])} onInput={small.clear} onSubmit={(event) => event.preventDefault()} onKeyDown={onward}>
         <div className={styles.how}>
-          <p>Measure a jacket that fits them now.</p>
+          <p>Measure a hoodie or a jacket that fits them now.</p>
           <UnitSwitch />
         </div>
         <Size dimension="sleeveReach" length={sleeve} how="Middle of the back of the neck to the cuff." />
@@ -170,7 +172,7 @@ function Choices({ busy, onChoose }: { busy: boolean; onChoose: (show: boolean) 
       <button type="button" className={ui.go} disabled={busy} aria-describedby={`${id}-tag`} onClick={() => onChoose(true)}>
         Yes, put the size on a tag
       </button>
-      <p id={`${id}-tag`}>The tag of a grown-up’s coat then asks for this sleeve. No name, no age, no photo.</p>
+      <p id={`${id}-tag`}>The next free tag of a grown-up’s coat asks for this sleeve. No name, no age, no photo.</p>
       <button type="button" className={ui.go} disabled={busy} aria-describedby={`${id}-off`} onClick={() => onChoose(false)}>
         Yes, but not on a tag
       </button>
@@ -214,7 +216,7 @@ const FIRST_SCREEN = 8;
 
 function SmallCoat({ coat, reach, near, keep, busy, eager, tall }: OnRail & { near: boolean; keep: (() => void) | null; busy: boolean; eager: boolean; tall: number }) {
   const unit = useUnit();
-  const { left, right, down } = extent(coat.hung);
+  const { left, right, down } = extent(coat);
   // How much longer the arm is than the sleeve: exactly that much bare yarn.
   const out = reach?.delta.sleeveReach == null ? AT_REST : -reach.delta.sleeveReach / UM_PER_CM;
   const ends = coat.hung ? cuffs(coat.hung) : null;
@@ -222,7 +224,7 @@ function SmallCoat({ coat, reach, near, keep, busy, eager, tall }: OnRail & { ne
   return (
     <li className={styles.coat} data-answer={reach?.answer} style={{ "--left": left.toFixed(1), "--right": right.toFixed(1), "--down": down.toFixed(1) } as CSSProperties}>
       <div className={styles.at}>
-        <HungCoat hung={coat.hung} title={coat.title} color={coat.color} small eager={eager}>
+        <HungCoat hung={coat.hung} lengths={coat.lengths} title={coat.title} color={coat.color} small eager={eager}>
           {ends && (
             <>
               <Mitten side="left" cuff={ends.left} out={out} most={tall + FREE - MITTEN_LENGTH - ends.left[1]} />
@@ -254,9 +256,15 @@ function SmallCoat({ coat, reach, near, keep, busy, eager, tall }: OnRail & { ne
 
 const spoken = (code: string) => code.replace(/-/g, " ");
 
-function Family({ small, family }: { small: Small; family: FamilyDTO }) {
+function Family({ small, family, link }: { small: Small; family: FamilyDTO; link: string }) {
   const unit = useUnit();
   const [sure, setSure] = useState(false);
+  // It hangs in the coat pool by now. That page knows all about it, and this one only its size.
+  const router = useRouter();
+  const pool = small.small.practice ? "/practice/pool" : "/pool";
+  useEffect(() => {
+    if (family.pool) router.replace(`${pool}#k=${link}`);
+  }, [family.pool, pool, link, router]);
   const { status, coat, code, until, show } = family;
   const size = `Sleeve ${formatLength(family.sleeveReach, unit)}, width ${formatLength(family.flatWidth, unit)}.`;
 
@@ -286,6 +294,7 @@ function Family({ small, family }: { small: Small; family: FamilyDTO }) {
           </p>
         )}
         <Trouble error={small.error} />
+        {status === "filled" && <NextOne small={small} />}
         {status !== "filled" && <KeepLink practice={small.small.practice}>We have no name and no number to call.</KeepLink>}
         {(status === "asked" || status === "waiting") && (
           <button type="button" className={ui.plain} disabled={small.busy} onClick={() => void small.act(show ? "keep-private" : "show")}>
@@ -316,6 +325,29 @@ function Family({ small, family }: { small: Small; family: FamilyDTO }) {
   );
 }
 
+/** They have what they came for. Once it gets too small, the same kid needs the next one, and a smaller kid needs this one. */
+function NextOne({ small }: { small: Small }) {
+  const [card, setCard] = useState<Card | null>(null);
+  const [tried, setTried] = useState(false);
+  const pictures = useRef<HTMLDivElement>(null);
+  const put = () => {
+    setTried(true);
+    if (card === null) return toGap(pictures.current, "input");
+    void small.act("keep-hook", card);
+  };
+  return (
+    <>
+      <p className={ui.text}>When it gets too small, we look for a bigger one, and this one can go to a smaller kid.</p>
+      <div ref={pictures}>
+        <Cards question="Want a hook for the next one? Pick a picture." name="next-card" value={card} missing={tried} onChange={setCard} />
+      </div>
+      <button type="button" className={ui.go} disabled={small.busy} onClick={put}>
+        Put up the hook
+      </button>
+    </>
+  );
+}
+
 const HEAD: Record<FamilyDTO["status"], string> = {
   asked: "We will look for this one.",
   waiting: "We are looking for this one.",
@@ -336,9 +368,9 @@ function Kept({ coat, reachCm }: { coat: SmallCoatDTO | null; reachCm: number })
   }
   const ends = coat.hung ? cuffs(coat.hung) : null;
   return (
-    <div className={styles.kept} style={{ "--tall": extent(coat.hung).down } as CSSProperties}>
+    <div className={styles.kept} style={{ "--tall": extent(coat).down } as CSSProperties}>
       <div className={styles.at}>
-        <HungCoat hung={coat.hung} title={coat.title} color={coat.color} small eager>
+        <HungCoat hung={coat.hung} lengths={coat.lengths} title={coat.title} color={coat.color} small eager>
           {ends && (
             <>
               <Mitten side="left" cuff={ends.left} out={AT_REST} />

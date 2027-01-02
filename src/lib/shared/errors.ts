@@ -85,6 +85,8 @@ const TEMPLATES = {
   ASK_LIMIT: ["That is as many sizes as one visit can leave", "A volunteer at the closet can write down more.", "none"],
   LIST_FULL: ["Our list is full for now", "Please ask at the closet. A volunteer can still write it down.", "none"],
   FAMILY_UNKNOWN: ["Nothing is waiting under this link", "Once a size is taken down or filled, nothing of it is kept for long.", "none"],
+  CARD_TAKEN: ["Another kid on this link has that picture", "Pick a different one, so you can tell them apart.", "none"],
+  HOOKS_ENOUGH: ["That is as many hooks as you can put up here", "A volunteer at the closet can write down more sizes.", "none"],
 
   // The counter
   VOLUNTEER_CODE_REQUIRED: ["The counter is for volunteers", "Type the volunteer code.", "code"],

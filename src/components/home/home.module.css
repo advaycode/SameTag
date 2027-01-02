@@ -21,6 +21,9 @@
   /* The words come first. In a small window the coats to their left step aside. */
   --bank-l: clamp(6vw, var(--person) - 0.21 * var(--pic-h) - 13.75rem, 18.3vw);
   --bank-r: 27.5vw;
+  /* How the picture ends: on both sides, and below, where its lowest edge is only seen if the words go on there. */
+  --aside: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  --under: linear-gradient(#000 97%, transparent);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -91,8 +94,7 @@
   max-width: none;
   height: 100%;
   transform: translateX(-50%);
-  /* Its lowest edge is only seen where the words go on below it. */
-  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent), linear-gradient(#000 97%, transparent);
+  mask-image: var(--aside), var(--under);
   mask-composite: intersect;
   user-select: none;
   visibility: hidden;
@@ -700,8 +702,22 @@
 }
 
 /* The words go on below the picture: whoever scrolls down sees where it ends. */
-.room[data-long] .person img {
-  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent), linear-gradient(#000 85%, transparent 98%);
+.room[data-long] {
+  --under: linear-gradient(#000 85%, transparent 98%);
+}
+
+/* A room with a dark door beside a light wall, say. Up to their sleeve it is the painted wall, on which every word can be read. */
+@media (min-aspect-ratio: 102 / 100) and (width >= 40rem) {
+  .room[data-mixed] {
+    --aside: linear-gradient(90deg, transparent calc(50% - 0.23 * var(--pic-h)), #000 calc(50% - 0.16 * var(--pic-h)), #000 85%, transparent);
+  }
+
+  /* Closer to them the menu goes across all of it. */
+  .room[data-mixed]:not([data-view="rail"]) .top {
+    --on-wall: var(--ink);
+    background: var(--card);
+    box-shadow: var(--lift);
+  }
 }
 
 /* Phones, and windows with too little room for words beside a picture: 400% zoom is one of them. */
@@ -718,6 +734,7 @@
     --mm: min(0.4777vw, max(0.00135 * var(--free), min(0.002 * var(--free), (var(--free) - 20.5rem) / 260)));
     --bank-l: 7vw;
     --bank-r: 7.5vw;
+    --under: linear-gradient(#000 82%, transparent 94%);
   }
 
   .set {
@@ -743,10 +760,6 @@
   .arrow[data-side="right"][data-low] {
     z-index: 5;
     top: calc(var(--tag-end) + 0.5rem);
-  }
-
-  .person img {
-    mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent), linear-gradient(#000 82%, transparent 94%);
   }
 
   /* The words are as wide as the room, and it may have two walls. Below the picture there is one floor. */

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { PARTS, clock, count, day, listOf, matching, paperLine, partName, placeLine, reasonsOf, seconds, sizeLine } from "@/lib/closet/words";
+import { PARTS, bestLine, clock, count, day, listOf, matching, paperLine, partName, placeLine, reasonsOf, seconds, sizeLine } from "@/lib/closet/words";
 import { useNow } from "@/lib/client/clock";
 import { onward } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
@@ -660,6 +660,7 @@ export const Volunteer: Task = ({ counter: { state, send, busy, error, clear } }
 
 export const Sizes: Task = ({ counter }) => {
   const { state, send, busy, error, clear } = counter;
+  const unit = useUnit();
   const say = useSay();
   const [sure, setSure] = useState<{ act: "take-down" | "filled"; id: string } | null>(null);
   const [fresh, setFresh] = useState(false);
@@ -688,55 +689,65 @@ export const Sizes: Task = ({ counter }) => {
   const move = was ? placeLine(was) : found ? `${found.title} is their size. Take it off the rail for kids and keep it behind the counter for ${found.keptFor}.` : null;
   const order: StaffHangerDTO["status"][] = ["asked", "waiting", "ready"];
   const sizes = [...state.waiting].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  const [real, examples] = [sizes.filter(({ example }) => !example), sizes.filter(({ example }) => example)];
+  const list = (of: readonly StaffHangerDTO[]) => (
+    <ul className={styles.sizes} data-fresh={fresh || undefined}>
+      {of.map((size) => (
+        <Size key={size.id} size={size}>
+          {size.status === "asked" ? (
+            <button type="button" className={ui.inline} disabled={busy} onClick={() => act({ act: "hang-up", id: size.id }, "It is on the list.")}>
+              Put it on the list
+            </button>
+          ) : null}
+          {sure?.id === size.id ? (
+            <>
+              {/* Not the same buttons as before: the keyboard goes to the answer that changes nothing. */}
+              <button
+                key="no"
+                type="button"
+                className={ui.inline}
+                autoFocus
+                onClick={() => {
+                  clear();
+                  setSure(null);
+                }}
+              >
+                No, keep it on the list
+              </button>
+              <button key="yes" type="button" className={ui.inline} disabled={busy || fresh} onClick={() => act(sure, sure.act === "filled" ? "Filled another way." : "Taken off the list.")}>
+                {sure.act === "filled" ? "Yes, it is filled" : "Yes, take it off"}
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className={ui.inline} disabled={busy} onClick={() => ask({ act: "filled", id: size.id })}>
+                Filled another way
+              </button>
+              <button type="button" className={ui.inline} disabled={busy} onClick={() => ask({ act: "take-down", id: size.id })}>
+                Not needed any more
+              </button>
+            </>
+          )}
+        </Size>
+      ))}
+    </ul>
+  );
   return (
     <>
       <Title>Sizes we are looking for</Title>
       <div className={ui.form}>
-        {state.practice ? <p className={ui.text}>Example sizes. No child is waiting for these.</p> : null}
+        {state.best ? <p className={ui.text}>{bestLine(state.best, unit)}</p> : null}
         <Trouble error={error} />
         {move ? <Said key={move}>{move}</Said> : null}
         <WriteAgain counter={counter} />
         {sizes.length === 0 ? <p className={styles.said}>Nobody is waiting.</p> : null}
-        <ul className={styles.sizes} data-fresh={fresh || undefined}>
-          {sizes.map((size) => (
-            <Size key={size.id} size={size}>
-              {size.status === "asked" ? (
-                <button type="button" className={ui.inline} disabled={busy} onClick={() => act({ act: "hang-up", id: size.id }, "It is on the list.")}>
-                  Put it on the list
-                </button>
-              ) : null}
-              {sure?.id === size.id ? (
-                <>
-                  {/* Not the same buttons as before: the keyboard goes to the answer that changes nothing. */}
-                  <button
-                    key="no"
-                    type="button"
-                    className={ui.inline}
-                    autoFocus
-                    onClick={() => {
-                      clear();
-                      setSure(null);
-                    }}
-                  >
-                    No, keep it on the list
-                  </button>
-                  <button key="yes" type="button" className={ui.inline} disabled={busy || fresh} onClick={() => act(sure, sure.act === "filled" ? "Filled another way." : "Taken off the list.")}>
-                    {sure.act === "filled" ? "Yes, it is filled" : "Yes, take it off"}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button type="button" className={ui.inline} disabled={busy} onClick={() => ask({ act: "filled", id: size.id })}>
-                    Filled another way
-                  </button>
-                  <button type="button" className={ui.inline} disabled={busy} onClick={() => ask({ act: "take-down", id: size.id })}>
-                    Not needed any more
-                  </button>
-                </>
-              )}
-            </Size>
-          ))}
-        </ul>
+        {real.length > 0 ? list(real) : null}
+        {examples.length > 0 ? (
+          <>
+            <p className={ui.text}>{real.length > 0 ? "And example sizes. No child is waiting for these." : "Example sizes. No child is waiting for these."}</p>
+            {list(examples)}
+          </>
+        ) : null}
         <a className={ui.go} href="#missing">
           Add a size
         </a>
@@ -754,11 +765,13 @@ function Size({ size, children }: { size: StaffHangerDTO; children: React.ReactN
         : "New, asked for on a phone. Look for it quietly, on no tag."
       : size.status === "ready"
         ? `${size.coatTitle ?? "A coat"} is kept for them.`
-        : size.tags.length > 0
-          ? `On the tag of ${size.tags.join(", ")}.`
-          : size.show
-            ? "Waiting for a tag."
-            : "We look for it quietly, on no tag.";
+        : size.rests
+          ? "Nobody came for it twice. We look again when they open their page."
+          : size.tags.length > 0
+            ? `On the tag of ${size.tags.join(", ")}.`
+            : size.show
+              ? "Waiting for a tag."
+              : "We look for it quietly, on no tag.";
   return (
     <li>
       <p className={styles.name}>
@@ -766,7 +779,8 @@ function Size({ size, children }: { size: StaffHangerDTO; children: React.ReactN
         {sizeLine(size, unit)}
       </p>
       <p className={ui.text}>
-        {size.code}. {where}
+        {size.code}. {size.has === false ? "Has no coat. " : ""}
+        {where}
       </p>
       <p className={styles.acts}>{children}</p>
     </li>

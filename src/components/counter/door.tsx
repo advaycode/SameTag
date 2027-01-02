@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 
-import { day, listOf, paperLine, placeLine, sizeLine } from "@/lib/closet/words";
+import { day, listOf, movesLine, paperLine, placeLine, sizeLine } from "@/lib/closet/words";
 import { linkToHalf, pageAt } from "@/lib/client/address";
 import { onward } from "@/lib/client/place";
 import { useUnit } from "@/lib/client/unit";
-import type { CounterDone, CounterResponse, StaffCoatDTO } from "@/lib/shared/contract";
+import { formatLength } from "@/lib/measure/units";
+import type { CounterDone, CounterResponse, SmallCoatDTO, StaffCoatDTO } from "@/lib/shared/contract";
 import { toUiError } from "@/lib/shared/errors";
 
 import { Lengths, isEmpty, useLength } from "../ui/Length";
@@ -16,6 +17,7 @@ import { Qr } from "../ui/Qr";
 import { useSay } from "../ui/Say";
 import { Trouble } from "../ui/Trouble";
 import ui from "../ui/ui.module.css";
+import { LeftOld, TheSame, named } from "./old";
 import { CoatLine, Rack, Said, Title, WriteAgain, toFirstGap, type Task } from "./parts";
 
 /** What happens at the door: somebody is standing there, so each of these is short. */
@@ -205,7 +207,8 @@ export function halvesLine({ openHalves, coats }: Pick<CounterResponse, "openHal
 }
 
 export const HandIn: Task = ({ counter, param }) => {
-  const { state, send, busy, error } = counter;
+  const { state, send, busy, error, clear } = counter;
+  const unit = useUnit();
   const examples = state.examples.filter((example) => example.audience === "child");
   const [example, setExample] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -215,8 +218,31 @@ export const HandIn: Task = ({ counter, param }) => {
   const photo = usePhoto("garment");
   const [sleeve, width] = [useLength("sleeveReach"), useLength("flatWidth")];
   const [done, setDone] = useState<Kind<"handed-in"> | null>(null);
+  /** Which of those that went home from here it may be. */
+  const [again, setAgain] = useState<string | null>(null);
+  /** It is that one. */
+  const [back, setBack] = useState(false);
   const title = <Title>A small coat came in</Title>;
 
+  if (back) {
+    return (
+      <>
+        {title}
+        <div className={ui.form}>
+          <Said>It is back. Put it in the basket.</Said>
+          <p className={ui.text}>Check it later, not in front of them.</p>
+          <Pair>
+            <a className={ui.go} href="#">
+              Done
+            </a>
+            <a className={ui.go} href="#old">
+              Check it now
+            </a>
+          </Pair>
+        </div>
+      </>
+    );
+  }
   if (done) {
     const wanted = done.code !== null;
     return (
@@ -226,7 +252,7 @@ export const HandIn: Task = ({ counter, param }) => {
           <Said>{wanted ? "It fits someone who asked." : "Nobody on the list is this size today. We still want it."}</Said>
           <p className={ui.text}>
             {done.no ? `Tie on the half with number ${done.no}. ` : ""}
-            {wanted ? `Then keep it behind the counter for ${done.code}.` : "Then hang it on the rail for kids."}
+            {wanted ? `Pin a note with ${done.code} to it, and keep it behind the counter. That is the code they will say.` : "Hang it on the rail for kids."} {movesLine(done.moves)}
           </p>
           <WriteAgain counter={counter} />
           <Pair>
@@ -244,6 +270,25 @@ export const HandIn: Task = ({ counter, param }) => {
             )}
           </Pair>
         </div>
+      </>
+    );
+  }
+
+  const out = state.out.map(({ code, coat }) => ({ ...named(coat), code }));
+  const same = out.find((one) => one.id === again);
+  if (same) {
+    return (
+      <>
+        {title}
+        <TheSame
+          counter={counter}
+          coat={same}
+          onYes={() => setBack(true)}
+          onNo={() => {
+            clear();
+            setAgain(null);
+          }}
+        />
       </>
     );
   }
@@ -276,7 +321,16 @@ export const HandIn: Task = ({ counter, param }) => {
           </CoatLine>
         ) : (
           <>
-            <Rack label="No small coat at hand? Take ours" coats={examples} onPick={(one) => setExample(one.id)} />
+            <Rack
+              label="Is it one of these? We are expecting them"
+              coats={out}
+              onPick={(one) => {
+                clear();
+                setAgain(one.id);
+              }}
+              note={(one) => one.code}
+            />
+            <Rack label="No small coat at hand? Take one of ours" coats={examples} onPick={(one) => setExample(one.id)} note={({ lengths: { sleeveReach } }) => (sleeveReach === null ? null : `Sleeve ${formatLength(sleeveReach, unit)}`)} />
             <div className={ui.field}>
               <label className={ui.name} htmlFor="title">
                 What is it?
@@ -300,18 +354,22 @@ export const HandIn: Task = ({ counter, param }) => {
             </PhotoField>
           </>
         )}
-        <div className={ui.field}>
-          <label className={ui.name} htmlFor="half">
-            Number on their half of the tag
-          </label>
-          <input id="half" className={ui.big} inputMode="numeric" enterKeyHint="next" autoComplete="off" size={4} value={no} onChange={(event) => setNo(digits(event.target.value))} aria-describedby="half-how" />
-          <p id="half-how" className={ui.how}>
-            {halvesLine(state, no)}
-          </p>
-        </div>
+        {/* Only if a tag is waiting for its other half. */}
+        {state.openHalves.length > 0 || no !== "" ? (
+          <div className={ui.field}>
+            <label className={ui.name} htmlFor="half">
+              Number on their half of the tag
+            </label>
+            <input id="half" className={ui.big} inputMode="numeric" enterKeyHint="next" autoComplete="off" size={4} value={no} onChange={(event) => setNo(digits(event.target.value))} aria-describedby="half-how" />
+            <p id="half-how" className={ui.how}>
+              {halvesLine(state, no)}
+            </p>
+          </div>
+        ) : null}
         <Choice
           question="Was this coat already on its way to a charity?"
           name="already"
+          how="Ask them. We count the coats that came only because somebody asked."
           value={already}
           options={[
             { value: "no", text: "No" },
@@ -343,34 +401,39 @@ export const Collect: Task = ({ counter, param }) => {
     type(next);
   };
   const [picked, setPicked] = useState<string | null>(null);
-  const [done, setDone] = useState<{ fit: boolean; tagged: boolean; coat: string; off: boolean } | null>(null);
+  /** `coat`: the one in the volunteer's hand. `listed`: under a code. `old`: what they had on, if it may come back now. */
+  const [done, setDone] = useState<{ how: Kind<"collected">["how"]; tagged: boolean; coat: string; listed: boolean; old: SmallCoatDTO | null } | null>(null);
+  /** Has somebody said what becomes of the old one? */
+  const [settled, setSettled] = useState(false);
   const unit = useUnit();
-  const title = <Title>A child is collecting a coat</Title>;
+  const title = <Title small>A child is collecting a coat</Title>;
 
   if (done) {
     // The closet has looked again, and something on the rail for kids is their size, too.
-    const next = done.fit ? undefined : state.waiting.find((one) => one.status === "ready" && plainCode(one.code) === plainCode(code));
+    const next = done.how === "no" ? state.waiting.find((one) => one.status === "ready" && plainCode(one.code) === plainCode(code)) : undefined;
     // The one that did not fit. Another child may be waiting for just that one.
     const first = state.small.find((one) => one.id === done.coat);
     return (
       <>
         {title}
         <div className={ui.form}>
-          <Said>{done.fit ? "It fits. It went home." : next ? `Not this one. ${next.coatTitle ?? "Another one"} is their size too.` : "Not this one. Their place in line is kept."}</Said>
+          <Said>{done.how === "tries" ? "It went home with them." : done.how === "fits" ? "It fits. It went home." : next ? `Not this one. ${next.coatTitle ?? "Another one"} is their size too.` : "Not this one. Their place in line is kept."}</Said>
           <p className={ui.text}>
-            {done.fit
-              ? done.tagged
-                ? "Whoever has the other half of the tag can see that now. They can’t see who, or when."
-                : null
-              : [
-                  next ? "It is kept for them now, so take it off the rail for kids." : null,
-                  first ? (next && !first.keptFor ? `${first.title} goes there instead.` : placeLine(first)) : null,
-                  next ? null : "It won’t be offered to this one again.",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
+            {done.how === "tries"
+              ? "They say on their page whether it fits. If it doesn’t, they keep their place in line. After two weeks without a word it counts as theirs."
+              : done.how === "fits"
+                ? done.tagged
+                  ? "Whoever has the other half of the tag can see that now. They can’t see who, or when."
+                  : null
+                : [
+                    next ? "It is kept for them now, so take it off the rail for kids." : null,
+                    first ? (next && !first.keptFor ? `${first.title} goes there instead.` : placeLine(first)) : null,
+                    next ? null : "It won’t be offered to this one again.",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
           </p>
-          {done.fit && done.off && state.waiting.length > 0 ? (
+          {done.how === "fits" && !done.listed && state.waiting.length > 0 ? (
             // Nobody typed a code for this one, so the closet would go on looking for them.
             <p className={ui.text}>
               Were they on the list?{" "}
@@ -379,8 +442,9 @@ export const Collect: Task = ({ counter, param }) => {
               </a>
             </p>
           ) : null}
+          {done.old ? <LeftOld counter={counter} code={code} coat={done.old} onSettled={() => setSettled(true)} /> : null}
           <WriteAgain counter={counter} />
-          {next ? (
+          {done.old && !settled ? null : next ? (
             <Pair label="Do they try it on?">
               <button type="button" className={ui.go} onClick={() => setDone(null)}>
                 They try it on
@@ -407,15 +471,17 @@ export const Collect: Task = ({ counter, param }) => {
   const unknown = coat === null && plainCode(code).length >= 6;
   /** Theirs is a good code. There is only nothing for them yet. */
   const early = unknown ? state.waiting.find((one) => plainCode(one.code) === plainCode(code)) : undefined;
+  /** Off the rail. If they have said a code, their wait is over with it. */
   const wear = async (one: StaffCoatDTO) => {
-    if (await send((api) => api.act({ act: "small-home", id: one.id }))) setDone({ fit: true, tagged: one.no !== null, coat: one.id, off: true });
+    const said = await send((api) => api.act({ act: "small-home", id: one.id, ...(early && { code: early.code }) }));
+    if (said) setDone({ how: "fits", tagged: one.no !== null, coat: one.id, listed: Boolean(early), old: said.kind === "collected" ? said.old : null });
   };
   if (off) {
     return (
       <>
         {title}
         <div className={ui.form}>
-          <CoatLine coat={off}>On the rail for kids, kept for nobody.</CoatLine>
+          <CoatLine coat={off}>{early ? `On the rail for kids. ${early.code} asked for: ${sizeLine(early, unit).toLowerCase()}.` : "On the rail for kids, kept for nobody."}</CoatLine>
           <Trouble error={error} />
           <Pair label="Does it fit?">
             <button type="button" className={ui.go} disabled={busy} onClick={() => void wear(off)}>
@@ -436,9 +502,11 @@ export const Collect: Task = ({ counter, param }) => {
       </>
     );
   }
-  const answer = async (fit: boolean) => {
-    const said = await send((api) => api.act({ act: "collected", code, fit }));
-    if (said?.kind === "collected" && coat) setDone({ fit, tagged: coat.no !== null, coat: coat.id, off: false });
+  /** About the coat on this screen. By now another one may be kept under that code. */
+  const answer = async (how: Kind<"collected">["how"]) => {
+    if (!coat) return;
+    const said = await send((api) => api.act({ act: "collected", code, id: coat.id, how }));
+    if (said?.kind === "collected") setDone({ how, tagged: coat.no !== null, coat: coat.id, listed: true, old: said.old });
   };
   return (
     <>
@@ -458,13 +526,19 @@ export const Collect: Task = ({ counter, param }) => {
             <CoatLine coat={coat}>{size ? `They asked for: ${sizeLine(size, unit).toLowerCase()}.` : null}</CoatLine>
             <Trouble error={error} />
             <Pair label="Does it fit?">
-              <button type="button" className={ui.go} disabled={busy} onClick={() => void answer(true)}>
+              <button type="button" className={ui.go} disabled={busy} onClick={() => void answer("fits")}>
                 It fits
               </button>
-              <button type="button" className={ui.go} disabled={busy} onClick={() => void answer(false)}>
+              <button type="button" className={ui.go} disabled={busy} onClick={() => void answer("no")}>
                 It doesn’t
               </button>
             </Pair>
+            {/* Only from the pool: they can say on their page how it went. */}
+            {size && size.has !== null ? (
+              <button type="button" className={ui.plain} disabled={busy} onClick={() => void answer("tries")}>
+                They try it on at home
+              </button>
+            ) : null}
           </>
         ) : (
           <>

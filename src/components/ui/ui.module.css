@@ -40,6 +40,19 @@
   max-width: 30rem;
 }
 
+.keep[data-wide] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  max-width: none;
+  padding: 0.25rem var(--edge) 0.5rem;
+}
+
+.keep[data-wide] .go {
+  flex: none;
+}
+
 .text {
   font-size: var(--t-2);
   line-height: 1.35;
@@ -165,8 +178,9 @@
 
 .big:focus-visible,
 .words:focus-visible {
+  margin-bottom: -4px;
+  border-bottom-width: 8px;
   outline: none;
-  box-shadow: 0 4px 0 currentColor;
 }
 
 /* ------------------------------- answers ------------------------------- */
@@ -261,9 +275,10 @@
   }
 }
 
+/* Under each other where a longer answer would be a tower of single words. */
 .options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5rem, (100% - 0.875rem) / 2)), 1fr));
   gap: 0.875rem;
   margin-top: 0.875rem;
 }
@@ -287,16 +302,24 @@
   text-align: center;
 }
 
+/* Dark, because what is white can still be pressed. */
 .options input:checked + span {
-  background: var(--card);
+  background: var(--ink);
   box-shadow: var(--lift);
-  color: var(--ink);
+  color: var(--card);
   font-weight: 740;
+  outline: 2px solid var(--on-wall);
 }
 
 .options input:focus-visible + span {
   outline: 3px solid var(--on-wall);
   outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .options input:checked + span {
+    outline: 4px solid Highlight;
+  }
 }
 
 .check {

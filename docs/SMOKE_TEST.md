@@ -33,11 +33,11 @@ first, on an iPhone and on an Android phone if you can get both.
 
 ## Have ready
 
-- [ ] Clothsy is running again. On December 25, 2026 it was down: it took photos but no orders. [The contest's
-      updates page](https://hackthefashion-global-26.devpost.com/updates) says when it is back.
+- [ ] Clothsy is running. In the last week of December 2026 it took photos but no orders. Its team says that it is
+      [back since January 1, 2027](https://hackthefashion-global-26.devpost.com/updates/48579-we-re-back-online-200-free-api-credits-applications-reopened).
 - [ ] The `CLOTHSY_API_KEY`. Whoever holds it is 18 or older.
-- [ ] [Clothsy's terms](https://clothsyai.fabricvton.com/tos) still say "Last updated December 24, 2026". They
-      changed twice that week. If the date is newer, read them first: the app and the release say what the
+- [ ] [Clothsy's terms](https://clothsyai.fabricvton.com/tos) still say "Last updated January 1, 2027". They
+      changed three times in two weeks. If the date is newer, read them first: the app and the release say what the
       terms of that day say. The date is in `src/lib/shared/contract.ts`, the release in `scripts/build-print.ts`.
 - [ ] **One adult** who signed [the release](print/release.pdf). They know that Clothsy keeps their
       photo and the pictures for 90 days and trains its AI on them. Second best: do it with yourself,
@@ -66,7 +66,7 @@ first, on an iPhone and on an Android phone if you can get both.
    SAMETAG_CREDIT_FLOOR=50
    ```
 
-   On an account with 20 credits, use a floor of 6.
+   On an account with only 20 credits, use a floor of 6.
 
 2. See what is on the key. This is free. Write the number down.
 

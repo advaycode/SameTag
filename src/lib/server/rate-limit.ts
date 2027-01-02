@@ -80,3 +80,5 @@ export const LIMITS = {
 
 /** Sizes one visitor may leave with the closet. A family rarely has more. */
 export const MAX_ASKS = 5;
+/** Kids one visitor may bring into the coat pool. As many as go on one link: somebody may look after a whole house, and nobody asks who they are. */
+export const MAX_HOOKS = 12;

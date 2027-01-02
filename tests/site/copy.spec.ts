@@ -5,7 +5,7 @@ import { CALM, atTheRail, expect, inFront, onTheFloor, placed, slideTo, test, ty
 test.use(CALM);
 
 const FOLDER = placed("/").slice(0, -1);
-const PAGES = ["/", "/practice", "/practice/small", "/practice/counter", "/practice/t/nothing-is-under-this-key-0000000"];
+const PAGES = ["/", "/practice", "/practice/small", "/practice/pool", "/practice/counter", "/practice/t/nothing-is-under-this-key-0000000"];
 
 /** Everything a page asks for, apart from its own files. Before it fetches a page it asks whether that is there, with HEAD. */
 function watch(page: Page, others: string[]): void {

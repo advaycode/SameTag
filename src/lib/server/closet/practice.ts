@@ -2,6 +2,7 @@ import "server-only";
 
 import { UM_PER_CM } from "@/lib/measure/units";
 import practice from "@/lib/practice/garments.json";
+import pool from "@/lib/practice/pool.json";
 import { TERMS_DATE, type Audience, type WrongPart } from "@/lib/shared/contract";
 
 import { emptyCloset, type ClosetState, type Cut, type Hanger, type NewPiece, type Photo, type Piece } from "./store";
@@ -42,6 +43,9 @@ const GARMENTS = practice.garments as PracticeGarment[];
 /** Not on the rail yet, so whoever plays the volunteer has something to hang. The small ones all fit the first size below. */
 export const EXAMPLES = ["rust-puffer", "sunny-puffer", "teal-fleece", "navy-parka"] as const;
 
+/** Smaller ones, from the page of the coat pool. Whoever has put up a hook can play the one who hands in its coat, too. */
+export const SMALLER = ["gray", "blue", "mint"] as const;
+
 /** Sleeve and width in centimetres. The first one is what the examples can fill. */
 const WAITING: ReadonlyArray<{ size: string; sleeve: number; width: number }> = [
   { size: "10", sleeve: 62, width: 41 },
@@ -76,22 +80,48 @@ const lengthsOf = (garment: PracticeGarment) => ({
 
 /** A coat that can be hung or handed in without taking a photo. */
 export function practiceExample(id: string, audience: Audience): NewPiece | null {
+  const smaller = audience === "child" ? smallerOnes().find((one) => one.id === id) : undefined;
+  if (smaller) return { title: smaller.title, color: smaller.color, lengths: smaller.lengths, photo: smaller.cut, cut: smaller.cut };
   const garment = GARMENTS.find((one) => one.id === id && one.for === audience);
   if (!garment) return null;
   const cut = cutOf(garment);
   return { title: garment.title, color: garment.color, lengths: lengthsOf(garment), photo: cut, cut };
 }
 
-export function practiceExamples(): Array<{ id: string; title: string; color: string; audience: Audience; lengths: NewPiece["lengths"]; cut: Cut }> {
-  return GARMENTS.filter((garment) => (EXAMPLES as readonly string[]).includes(garment.id)).map((garment) => ({
-    id: garment.id,
-    title: garment.title,
-    color: garment.color,
-    audience: garment.for === "child" ? "child" : "adult",
-    lengths: lengthsOf(garment),
-    cut: cutOf(garment),
-  }));
+interface PracticeExample {
+  id: string;
+  title: string;
+  color: string;
+  audience: Audience;
+  lengths: NewPiece["lengths"];
+  cut: Cut;
 }
+
+export function practiceExamples(): PracticeExample[] {
+  const garments = GARMENTS.filter((garment) => (EXAMPLES as readonly string[]).includes(garment.id)).map(
+    (garment): PracticeExample => ({
+      id: garment.id,
+      title: garment.title,
+      color: garment.color,
+      audience: garment.for === "child" ? "child" : "adult",
+      lengths: lengthsOf(garment),
+      cut: cutOf(garment),
+    }),
+  );
+  return [...garments, ...smallerOnes()];
+}
+
+const smallerOnes = (): PracticeExample[] =>
+  pool
+    .filter(({ id }) => (SMALLER as readonly string[]).includes(id))
+    .map(({ id, title, color, sleeve, width, sha, hung: { url, hook, cuffL, cuffR, ...hung } }) => ({
+      id,
+      title,
+      color,
+      audience: "child",
+      lengths: { sleeveReach: Math.round(sleeve * UM_PER_CM), flatWidth: Math.round(width * UM_PER_CM), backLength: null },
+      cut: { ...hung, sha, file: url, type: "image/webp", wall: ["#ffffff", "#ffffff"], hook: point(hook), cuffL: point(cuffL), cuffR: point(cuffR) },
+    }));
 
 /** The photo that stands in for the visitor's own, so nobody has to send one to a pretend AI. */
 export const STAND_IN: Photo = photoOf(practice.you, "image/jpeg");
@@ -136,6 +166,7 @@ export function practiceStart(now: number): ClosetState {
       doneAt: null,
       filledBy: null,
       tried: [],
+      example: true,
     }),
   );
   const onRail = GARMENTS.filter((garment) => !(EXAMPLES as readonly string[]).includes(garment.id));

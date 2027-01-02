@@ -69,7 +69,12 @@ export async function handleFamily(ctx: AppContext, request: Request, where: Whe
   const closet = closetOf(ctx, where, session);
   const hanger = closet.store.hangerByKey(parsed.data.key);
   if (!hanger) return failure(404, "FAMILY_UNKNOWN", "Nothing is waiting under this link.", {}, headers);
+  // By now it is a hook in the coat pool, and maybe one of several on this link. That page knows which.
+  if (hanger.hook && parsed.data.act !== "look") return failure(409, "ALREADY_DONE", "There is a hook for this one already.", {}, headers);
   switch (parsed.data.act) {
+    case "keep-hook":
+      if (!parsed.data.card || !closet.store.keepHook(hanger.id, parsed.data.card)) return failure(409, "ALREADY_DONE", "Only a kid who has a coat from here can go on to a hook.", {}, headers);
+      break;
     case "show":
       closet.store.setShow(hanger.id, true);
       break;

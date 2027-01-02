@@ -167,6 +167,8 @@ export const place = async (page: Page) => Number(await slider(page).inputValue(
 /** Until no coat is on its way any more. */
 export async function atRest(page: Page): Promise<void> {
   await page.waitForTimeout(150);
+  // The rail says that it moves when it is drawn, and a busy computer may not have drawn it yet.
+  await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
   await expect(page.locator("main[data-flying]")).toHaveCount(0);
 }
 

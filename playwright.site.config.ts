@@ -18,6 +18,7 @@ process.env.SITE_FOLDER = FOLDER;
 export default defineConfig({
   ...own,
   testDir: "tests",
+  outputDir: `test-results/${PORT}`,
   testMatch: ["e2e/*.spec.ts", "site/*.spec.ts"],
   grepInvert: /@server/,
   // Every visitor of the copy has a closet of their own in their own browser, so nobody is in anybody's way.

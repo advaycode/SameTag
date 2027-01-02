@@ -4,8 +4,10 @@ import type {
   CoatDTO,
   CounterResponse,
   FamilyDTO,
+  HookDTO,
   HungDTO,
   PictureDTO,
+  PoolResponse,
   SmallCoatDTO,
   SmallResponse,
   StaffCoatDTO,
@@ -15,7 +17,7 @@ import type {
 
 import { publicWorn, type Closet, type Where } from "./closet";
 import { practiceExamples, WRONG_ON_PURPOSE } from "./practice";
-import { holderOf, type Cut, type Hanger, type Photo, type Piece, type Tag, type Worn } from "./store";
+import { holderOf, rests, type Cut, type Hanger, type Photo, type Piece, type Tag, type Worn } from "./store";
 
 /**
  * What leaves this server, and nothing more. Everything a page can ever learn
@@ -88,10 +90,11 @@ export function tagDTO(closet: Closet, tag: Tag): TagDTO | null {
     until: tag.status === "aside" ? time(tag.expiresAt) : null,
     pickup: tag.status === "aside" ? closet.pickup : null,
     other: !tag.small ? "closet" : tag.small.fit === true ? "home" : "small-coat",
+    moved: tag.small ? closet.store.movedBy(tag.small.pieceId) : 0,
   };
 }
 
-function smallCoat(where: Where, piece: Piece): SmallCoatDTO {
+export function smallCoat(where: Where, piece: Piece): SmallCoatDTO {
   return { id: piece.id, title: piece.title, color: piece.color, lengths: piece.lengths, hung: hungDTO(where, piece.cut) };
 }
 
@@ -112,6 +115,44 @@ export function familyDTO(closet: Closet, hanger: Hanger): FamilyDTO {
     coat: piece ? smallCoat(closet.where, piece) : null,
     until: hanger.status === "ready" ? time(hanger.readyUntil) : null,
     pickup: hanger.status === "ready" ? closet.pickup : null,
+    pool: hanger.hook !== undefined,
+  };
+}
+
+/** Everything behind one link to the coat pool. Coats that have gone home are seen only by whoever wears them. */
+export function poolView(closet: Closet, key: string, hangers: readonly Hanger[]): PoolResponse {
+  const coat = (id: string | null) => {
+    const piece = closet.store.worn(id);
+    return piece ? smallCoat(closet.where, piece) : null;
+  };
+  return {
+    key,
+    hooks: hangers.flatMap((hanger): HookDTO[] => {
+      const { id, hook, code, status, show } = hanger;
+      if (!hook) return [];
+      const ready = status === "ready";
+      /** A smaller one is going to wear it. */
+      const handed = hangers.some((other) => other.hook?.tries && other.pieceId !== null && other.pieceId === hook.old);
+      return [
+        {
+          id,
+          card: hook.card,
+          code,
+          status: status === "filled" ? "fits" : hook.tries ? "tries" : status,
+          show,
+          sleeveReach: hanger.sleeveReach || null,
+          flatWidth: hanger.flatWidth || null,
+          has: hook.own || hook.wears !== null,
+          wears: coat(hook.wears),
+          coat: ready ? coat(hanger.pieceId) : null,
+          from: closet.store.handedDownBy(hanger),
+          until: ready ? time(hanger.readyUntil) : null,
+          pickup: ready && !hook.tries ? closet.pickup : null,
+          old: hook.keeps || handed ? null : coat(hook.old),
+          back: (hook.back ?? []).flatMap((each) => coat(each) ?? []),
+        },
+      ];
+    }),
   };
 }
 
@@ -148,12 +189,13 @@ function trickOf(adults: readonly Piece[]): CounterResponse["trick"] {
 export function counterView(closet: Closet, options: { credits: number | null }): Omit<CounterResponse, "staff"> {
   const { store, where } = closet;
   const adults = store.pieces("adult");
-  const small = store.pieces("child");
+  const small = store.pieces("child").filter(({ status }) => status !== "basket");
   const hangers = store.hangers();
   const used = new Set([...adults, ...small].map((piece) => piece.title));
   const model = store.model;
   const paid = closet.run.paid();
   const trick = where === "practice" ? trickOf(adults) : null;
+  const best = store.best();
   return {
     name: closet.name,
     practice: where === "practice",
@@ -172,7 +214,13 @@ export function counterView(closet: Closet, options: { credits: number | null })
       show: hanger.show,
       tags: adults.filter((piece) => piece.askFor === hanger.id && piece.no !== null).map((piece) => piece.no!),
       coatTitle: hanger.pieceId ? (store.piece(hanger.pieceId)?.title ?? null) : null,
+      has: hanger.hook ? hanger.hook.own || hanger.hook.wears !== null : null,
+      rests: hanger.status === "waiting" && rests(hanger),
+      example: hanger.example === true,
     })),
+    out: store.out().map(({ hanger, piece }) => ({ code: hanger.code, coat: smallCoat(where, piece) })),
+    basket: store.basket().map((piece) => smallCoat(where, piece)),
+    best: best && { ...best.need, helps: best.helps },
     openHalves: store.openHalves().map((tag) => tag.no),
     run: closet.run.view(),
     credits: options.credits,

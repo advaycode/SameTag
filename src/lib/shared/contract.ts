@@ -25,7 +25,7 @@ export const CONSENT_HEADER = "x-sametag-consent";
  * terms change, somebody rewrites the text, moves this date, and nobody can
  * agree to an old text any more.
  */
-export const TERMS_DATE = "2026-12-24";
+export const TERMS_DATE = "2027-01-01";
 export const TERMS_URL = "https://clothsyai.fabricvton.com/tos";
 export const SUPPORT_EMAIL = "support@fabricvton.com";
 
@@ -199,6 +199,8 @@ export interface TagDTO {
   pickup: string | null;
   /** Where the other half of the tag is. */
   other: "closet" | "small-coat" | "home";
+  /** How many kids have gone home in a coat because of the one they brought. */
+  moved: number;
 }
 
 export interface SmallCoatDTO {
@@ -228,7 +230,81 @@ export interface FamilyDTO {
   until: string | null;
   /** While a coat is kept for them: where and when it can be picked up, if the closet has said so. */
   pickup: string | null;
+  /** This link opens hooks in the coat pool by now. They are on another page. */
+  pool: boolean;
 }
+
+/* ------------------------------- the pool ------------------------------- */
+
+/**
+ * The pictures over the hooks. A kid in the coat pool has one of these and no
+ * name. Two kids of one home never have the same.
+ */
+export const CARDS = ["star", "moon", "boat", "leaf", "fish", "house", "cloud", "kite", "tree", "sun", "apple", "bell"] as const;
+export type Card = (typeof CARDS)[number];
+
+/** One kid in the pool, for whoever has the link. */
+export interface HookDTO {
+  id: string;
+  card: Card;
+  /** Read out at the counter. */
+  code: string;
+  /** "tries": it is at home, and they try it on there. "fits": they have a coat that fits, and nobody knows their size any more. */
+  status: "asked" | "waiting" | "ready" | "tries" | "fits";
+  /** May the size, and only the size, be put on a tag? */
+  show: boolean;
+  /** null once a coat fits. */
+  sleeveReach: number | null;
+  flatWidth: number | null;
+  /** They have a coat on, from here or not. Without one they come first. */
+  has: boolean;
+  /** The one they have on, if it is from here. */
+  wears: SmallCoatDTO | null;
+  /** The one that is kept for them, or that they try on. */
+  coat: SmallCoatDTO | null;
+  /** The picture of the bigger kid on this link who has outgrown what they try on. */
+  from: Card | null;
+  /** When somebody else gets it. Or, if they try it on at home, when it counts as one that fits. */
+  until: string | null;
+  pickup: string | null;
+  /** Their last one, while it has not come back. Without a title if it is not from here. */
+  old: SmallCoatDTO | null;
+  /** Tried on at home, no good, and not back yet. */
+  back: SmallCoatDTO[];
+}
+
+/** Everything behind one link. */
+export interface PoolResponse {
+  key: string;
+  hooks: HookDTO[];
+}
+
+const needSchema = { sleeveReach: lengthSchema, flatWidth: lengthSchema, /** They have one that is too small. Otherwise they have none. */ has: z.boolean() };
+
+export const joinSchema = z.strictObject({
+  /** The link it goes on. null: a new one. */
+  key: keySchema.nullable(),
+  card: z.enum(CARDS),
+  ...needSchema,
+  show: z.boolean(),
+});
+export type JoinRequest = z.infer<typeof joinSchema>;
+
+export const hooksSchema = z.discriminatedUnion("act", [
+  z.strictObject({ act: z.literal("look"), key: keySchema }),
+  /** It got too small, or it is gone. */
+  z.strictObject({ act: z.literal("measure"), key: keySchema, id: idSchema, ...needSchema }),
+  /** `coat`: the one their page shows. By now another one may be kept for them. */
+  z.strictObject({ act: z.literal("not-this-one"), key: keySchema, id: idSchema, coat: idSchema }),
+  /** Tried on at home. */
+  z.strictObject({ act: z.literal("it-fits"), key: keySchema, id: idSchema, coat: idSchema }),
+  z.strictObject({ act: z.literal("show"), key: keySchema, id: idSchema }),
+  z.strictObject({ act: z.literal("keep-private"), key: keySchema, id: idSchema }),
+  z.strictObject({ act: z.literal("take-down"), key: keySchema, id: idSchema }),
+  /** The old link opens nothing any more. */
+  z.strictObject({ act: z.literal("new-link"), key: keySchema }),
+]);
+export type HooksRequest = z.infer<typeof hooksSchema>;
 
 export const askSchema = z.strictObject({
   sleeveReach: lengthSchema,
@@ -241,7 +317,9 @@ export type AskRequest = z.infer<typeof askSchema>;
 
 export const familySchema = z.strictObject({
   key: keySchema,
-  act: z.enum(["look", "show", "keep-private", "take-down"]),
+  act: z.enum(["look", "show", "keep-private", "take-down", "keep-hook"]),
+  /** For a hook: its picture. */
+  card: z.enum(CARDS).optional(),
 });
 export type FamilyRequest = z.infer<typeof familySchema>;
 
@@ -275,6 +353,12 @@ export interface StaffHangerDTO {
   /** Numbers of the tags that ask for this size right now. */
   tags: string[];
   coatTitle: string | null;
+  /** In the coat pool: do they have a coat on that is too small, or none? null: not in it, so nobody asked. */
+  has: boolean | null;
+  /** A coat was kept for them twice and nobody came. None is kept until somebody opens their link. */
+  rests: boolean;
+  /** Made up, in a practice closet. */
+  example: boolean;
 }
 
 export interface RunItemDTO {
@@ -326,6 +410,12 @@ export interface CounterResponse {
   coats: StaffCoatDTO[];
   small: StaffCoatDTO[];
   waiting: StaffHangerDTO[];
+  /** Coats at home that may come back: old ones of kids who have a better one now, and what somebody tries on there. By the code they say. */
+  out: Array<{ code: string; coat: SmallCoatDTO }>;
+  /** Old coats that are back and have not been looked over. One that is not from here has no title and no lengths yet. */
+  basket: SmallCoatDTO[];
+  /** The one coat that would help the most kids, one after the other, if it came in. null: none would help more than one. */
+  best: { sleeveReach: number; flatWidth: number; helps: number } | null;
   /** Numbers whose other half is still at the closet, oldest first. */
   openHalves: string[];
   run: RunDTO | null;
@@ -343,6 +433,7 @@ export interface CounterResponse {
 
 const noSchema = z.string().trim().regex(/^\d{1,4}$/);
 const sizeSchema = z.string().trim().max(12);
+const codeSchema = z.string().trim().min(4).max(12);
 
 /** Sent with the photo when a coat is hung. */
 export const hangSchema = z.strictObject({
@@ -374,6 +465,8 @@ export const handInSchema = z.strictObject({
   no: noSchema.nullable(),
   /** "Was this coat already on its way to a charity?" null: not asked. */
   already: z.boolean().nullable(),
+  /** One from the basket that is not from here. It is taped now, and it completes no tag. */
+  old: idSchema.optional(),
   /** Practice closet only: a built-in small coat, with no photo to take. */
   example: idSchema.nullable(),
 });
@@ -398,9 +491,16 @@ export const counterActSchema = z.discriminatedUnion("act", [
   z.strictObject({ act: z.literal("hang-up"), id: idSchema }),
   z.strictObject({ act: z.literal("take-down"), id: idSchema }),
   z.strictObject({ act: z.literal("filled"), id: idSchema }),
-  /** A small coat straight off the rail for kids, on a child. */
-  z.strictObject({ act: z.literal("small-home"), id: idSchema }),
-  z.strictObject({ act: z.literal("collected"), code: z.string().trim().min(4).max(12), fit: z.boolean() }),
+  /** A small coat straight off the rail for kids, on a child. `code`: one who is in line. */
+  z.strictObject({ act: z.literal("small-home"), id: idSchema, code: codeSchema.optional() }),
+  /** `id`: the coat the volunteer has in hand. "tries": they take it home to try it on. */
+  z.strictObject({ act: z.literal("collected"), code: codeSchema, id: idSchema, how: z.enum(["fits", "no", "tries"]) }),
+  /** One from `out` is here. */
+  z.strictObject({ act: z.literal("old-back"), code: codeSchema, id: idSchema }),
+  /** They keep it, and nobody asks again. */
+  z.strictObject({ act: z.literal("old-stays"), code: codeSchema }),
+  /** An old one is clean and whole, and goes to the next kid. */
+  z.strictObject({ act: z.literal("wearable"), id: idSchema }),
   /** Practice closet only: as it was in the beginning. */
   z.strictObject({ act: z.literal("start-again") }),
 ]);
@@ -411,7 +511,8 @@ export interface CounterDone {
   state: CounterResponse;
   said:
     | { kind: "hung"; id: string; no: string; title: string; ask: AskDTO | null; cut: boolean }
-    | { kind: "handed-in"; id: string; title: string; no: string | null; code: string | null }
+    /** `moves`: how many kids can move up, one after the other, because of it. */
+    | { kind: "handed-in"; id: string; title: string; no: string | null; code: string | null; moves: number }
     | { kind: "missing"; code: string; key: string }
     /**
      * `asked`: its tag has a half with a hole in it.
@@ -419,7 +520,9 @@ export interface CounterDone {
      * `key`: only for somebody who took it off the rail here. Nobody has given them their link yet.
      */
     | { kind: "handed-over"; no: string; title: string; asked: boolean; torn: boolean; key: string | null }
-    | { kind: "collected"; fit: boolean }
+    /** `old`: in the coat pool, and they had another one. It may come back now. No title: it is not from here. */
+    | { kind: "collected"; how: "fits" | "no" | "tries"; old: SmallCoatDTO | null }
+    | { kind: "wearable"; title: string; code: string | null; moves: number }
     /** Another closet hangs here now, and it looks like the first one. */
     | { kind: "started-again" }
     | { kind: "ok" };

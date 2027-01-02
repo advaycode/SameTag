@@ -168,11 +168,10 @@ const LAST_PRESSES = 4;
  * hangs there twice, and no family is left without its link.
  */
 export async function once(ctx: AppContext, request: Request, work: () => Promise<Response>): Promise<Response> {
-  const id = request.headers.get(PRESS_HEADER);
-  if (id === null || !/^[0-9a-f-]{36}$/.test(id) || guardWrite(ctx, request)) return work();
+  const press = pressOf(request);
+  if (press === null || guardWrite(ctx, request)) return work();
   const presses = findSession(ctx, request)?.presses;
   if (!presses) return work();
-  const press = `${request.method} ${new URL(request.url).pathname} ${id}`;
   let answer = presses.get(press);
   if (!answer) {
     answer = work();
@@ -188,6 +187,22 @@ export async function once(ctx: AppContext, request: Request, work: () => Promis
     presses.delete(press);
     throw error;
   }
+}
+
+/** Which press this is. null: it came without an id. */
+function pressOf(request: Request): string | null {
+  const id = request.headers.get(PRESS_HEADER);
+  return id !== null && /^[0-9a-f-]{36}$/.test(id) ? `${request.method} ${new URL(request.url).pathname} ${id}` : null;
+}
+
+/**
+ * Forget what earlier presses were answered: something in there is not to be
+ * found any more. This one stays. If its own answer gets lost, a new link
+ * would be known to nobody.
+ */
+export function forgetPresses(session: Session, request: Request): void {
+  const mine = pressOf(request);
+  for (const press of [...session.presses.keys()]) if (press !== mine) session.presses.delete(press);
 }
 
 /** Per-minute ceilings. Nothing is counted unless every one of them allows it. */

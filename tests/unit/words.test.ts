@@ -10,7 +10,7 @@ describe("dates", () => {
     try {
       for (const zone of ["America/Los_Angeles", "America/New_York", "UTC", "Asia/Tokyo"]) {
         process.env.TZ = zone;
-        expect(day(TERMS_DATE, { year: true }), zone).toBe("Dec\u00a024, 2026");
+        expect(day(TERMS_DATE, { year: true }), zone).toBe("Jan\u00a01, 2027");
       }
     } finally {
       process.env.TZ = was;

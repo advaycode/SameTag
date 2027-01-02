@@ -146,7 +146,7 @@ async function releaseHtml(): Promise<string> {
   <div class="tick"><i></i><div><b>All of it being shown in public:</b> in the contest video on YouTube, on the SameTag website and on the project's Devpost page.</div></div>
 
   <h2>What Clothsy AI does with my photo</h2>
-  <p>It keeps my photo, the picture of the coat and the result for 90 days. Its staff can see them, to check quality and safety, and it uses them to train its AI. That includes tries that fail. It may keep an uploaded photo it never used for up to 35 days. Deleting a picture later does not undo what its AI has already learned. To ask for earlier deletion: support@fabricvton.com. Terms: clothsyai.fabricvton.com/tos (as of December 24, 2026).</p>
+  <p>It keeps my photo, the picture of the coat and the result for 90 days. Its staff can see them, to check quality and safety, and it uses them to train its AI. That includes tries that fail. A photo it got and never used is deleted within 2 days. Deleting a picture later does not undo what its AI has already learned. To ask for earlier deletion: support@fabricvton.com. Terms: clothsyai.fabricvton.com/tos (as of January 1, 2027).</p>
 
   <h2>What the contest may do</h2>
   <p>Its rules let the organizer and Devpost promote the project, and use the names, likenesses and voices in it, in contest materials for 3 years after the contest. The winners are due around January 31, 2027.</p>

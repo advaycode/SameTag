@@ -1,0 +1,861 @@
+/*
+ * Everything in the row is at one scale, as on the kids' page. The rail leans
+ * down from the biggest kid to the smallest, only here: a coat slides along it
+ * to the next one. Places are in centimetres, from the left end and the top.
+ */
+
+.page {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-height: 100dvh;
+  padding-bottom: var(--tabs);
+  overflow: clip;
+  background: var(--wall);
+  color: var(--on-wall);
+}
+
+/* ------------------------------ the example ----------------------------- */
+
+.first {
+  --x0: 101;
+  --x1: 163;
+  --x2: 221;
+  --x3: 276;
+  --x4: 328;
+  --x5: 380;
+  /* Where the rail is over the first hook, and how much lower it gets with every centimetre to the right. */
+  --high: 36;
+  --lean: 0.0963;
+  --angle: 5.5deg;
+  /* The words under the coats, and the room each has. Two of them never touch. */
+  --under: 118;
+  --column: 44;
+  /* All of it: with four kids. With five everything on the rail is a little further away. */
+  --wide: 353;
+  --deep: 163;
+  --near: 1;
+  --all: calc((100vw - 2 * var(--edge)) / var(--wide));
+  --cm: max(0.8 * var(--all), min(var(--all), (100dvh - var(--bar) - 7.5rem) / 147));
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(100dvh - var(--bar));
+  overflow: clip;
+}
+
+.first[data-later] {
+  --under: 127;
+  --column: 48;
+  --near: 0.872;
+}
+
+.say {
+  position: relative;
+  z-index: 3;
+  padding: 1rem var(--edge) 0 calc(var(--edge) + 71 * var(--cm));
+}
+
+.say h1 {
+  font-size: max(1.5rem, calc(13.6 * var(--cm)));
+  font-weight: 800;
+  font-stretch: 116%;
+  line-height: 1;
+  letter-spacing: -0.022em;
+}
+
+.say h1 span {
+  white-space: nowrap;
+}
+
+.lead {
+  margin-top: 0.625rem;
+  font-size: var(--t-2);
+  font-weight: 560;
+  line-height: 1.3;
+}
+
+.note {
+  margin-top: 0.25rem;
+  font-size: clamp(1.0625rem, 0.72rem + 0.82vw, 1.375rem);
+  line-height: 1.35;
+}
+
+/* Beside his head there is only wall, so that is where the words end. */
+.row {
+  position: relative;
+  grid-row: 3;
+  align-self: end;
+  width: calc(var(--wide) * var(--cm));
+  height: calc(var(--deep) * var(--cm));
+  margin: calc(-20 * var(--cm)) 0 0 var(--edge);
+}
+
+.rail {
+  top: calc(var(--high) * var(--cm));
+  right: calc(-80 * var(--cm));
+  left: calc(-80 * var(--cm));
+  transform: rotate(var(--angle));
+  transform-origin: calc((80 + var(--x0)) * var(--cm)) 0;
+}
+
+.man {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: calc(64.6 * var(--cm));
+}
+
+.man img {
+  width: 100%;
+  height: auto;
+}
+
+/* It gets smaller towards a place on the rail, so whatever hangs stays on it. */
+.hung {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: scale(var(--near));
+  transform-origin: 0 calc((var(--high) - var(--x0) * var(--lean)) * var(--cm));
+  transition: transform 900ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+/* The place on the rail where something hangs. */
+.kid,
+.coat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  translate: calc((var(--x) + var(--push, 0)) * var(--cm)) calc((var(--high) + (var(--x) + var(--push, 0) - var(--x0)) * var(--lean)) * var(--cm));
+}
+
+.row [data-at="0"] {
+  --x: var(--x0);
+}
+
+.row [data-at="1"] {
+  --x: var(--x1);
+}
+
+.row [data-at="2"] {
+  --x: var(--x2);
+}
+
+.row [data-at="3"] {
+  --x: var(--x3);
+}
+
+.row [data-at="4"] {
+  --x: var(--x4);
+}
+
+.row [data-at="5"] {
+  --x: var(--x5);
+}
+
+.kids,
+.kids + div {
+  position: absolute;
+  inset: 0;
+}
+
+/* The one that lands hangs in front of the one that has to go, and pushes it along. */
+.coat {
+  z-index: var(--turn);
+  transition: translate 560ms cubic-bezier(0.5, 0, 0.35, 1);
+}
+
+.coat[data-loose] {
+  --push: 20;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.sway {
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.coat[data-going] .sway {
+  animation: sway 1500ms linear both;
+}
+
+@keyframes sway {
+  0% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: 9deg;
+    animation-timing-function: ease-in-out;
+  }
+  40% {
+    rotate: -8deg;
+    animation-timing-function: ease-in-out;
+  }
+  58% {
+    rotate: 4.5deg;
+    animation-timing-function: ease-in-out;
+  }
+  76% {
+    rotate: -2.2deg;
+    animation-timing-function: ease-in-out;
+  }
+  90% {
+    rotate: 0.8deg;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+.over {
+  position: absolute;
+  bottom: calc(4 * var(--cm));
+  left: calc(-7.5 * var(--cm));
+  width: calc(15 * var(--cm));
+  height: calc(15 * var(--cm));
+}
+
+/* What is written does not get smaller with the rest. */
+.fit,
+.came {
+  position: absolute;
+  top: calc((var(--under) - var(--high) - (var(--x) - var(--x0)) * var(--lean)) * var(--cm));
+  left: calc(var(--column) / -2 * var(--cm));
+  width: calc(var(--column) * var(--cm));
+  font-size: calc(1rem / var(--near));
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.fit strong,
+.came strong {
+  display: block;
+  font-size: 1.25em;
+  font-weight: 760;
+  font-stretch: 108%;
+  line-height: 1.15;
+}
+
+.first[data-later] .fit strong {
+  font-stretch: 100%;
+}
+
+.fit > span:not(:global(.sr)) {
+  display: block;
+  margin-top: 0.25em;
+  white-space: nowrap;
+}
+
+.came {
+  top: calc(var(--under) * var(--cm));
+  left: calc((var(--x0) - 29) * var(--cm));
+  width: calc(58 * var(--cm));
+  transition: opacity 300ms ease-out;
+}
+
+.came[data-gone] {
+  opacity: 0;
+}
+
+.do {
+  position: absolute;
+  right: var(--edge);
+  bottom: 1.75rem;
+  left: calc(var(--edge) + (var(--x1) - 26) * var(--cm));
+  z-index: 3;
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.do button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.do button:not(:first-child) {
+  font-size: 1.25rem;
+}
+
+/* Something else: what they can do themselves. */
+.do .own {
+  margin-left: auto;
+}
+
+/* Less wide or less high than that, and there is more room over the rail than under the coats. */
+@media (width < 80rem), (height < 40rem) {
+  .do {
+    position: relative;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    grid-row: 2;
+    padding: 1.25rem var(--edge) 0 calc(var(--edge) + 71 * var(--cm));
+  }
+
+  .do .own {
+    margin-left: 0;
+  }
+
+  .fit > span:not(:global(.sr)) {
+    white-space: normal;
+  }
+}
+
+/* Small coats side by side, so what is written under them is smaller, too. */
+@media (min-aspect-ratio: 102 / 100) and (width > 48rem) and ((width < 60rem) or (height < 34rem)) {
+  .first {
+    --deep: 177;
+  }
+
+  .fit,
+  .came {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .fit strong,
+  .came strong {
+    font-size: 1.0625em;
+    font-stretch: 90%;
+  }
+
+  .came {
+    left: calc((var(--x0) - 35) * var(--cm));
+    width: calc(70 * var(--cm));
+  }
+}
+
+/* A phone on its side: as much of the row as there can be. */
+@media (height < 34rem) {
+  .say {
+    padding-top: 0;
+  }
+
+  .say h1 {
+    font-size: 1.5rem;
+  }
+
+  .lead {
+    margin-top: 0.25rem;
+    font-size: 1.125rem;
+  }
+
+  .note {
+    margin-top: 0.125rem;
+    font-size: 0.9375rem;
+  }
+
+  .do {
+    gap: 1.25rem;
+    padding-top: 0.5rem;
+  }
+
+  .do button:first-child {
+    min-height: 2.75rem;
+    padding-block: 0.375rem;
+    font-size: 1.25rem;
+  }
+
+  .do button:not(:first-child) {
+    font-size: 1.0625rem;
+  }
+}
+
+/* -------------------------- in front of the wall ------------------------- */
+
+/* The counter he stands behind. */
+.front {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  gap: 3.5rem;
+  align-content: start;
+  padding: 3rem var(--edge) 3.5rem;
+  background: linear-gradient(rgb(21 23 26 / 0.22), rgb(21 23 26 / 0.07) 1.5rem), var(--wall);
+  border-top: 0.75rem solid color-mix(in srgb, var(--wall), white 62%);
+}
+
+/* Their hook, and beside it what goes on it. */
+.join {
+  --gap: clamp(2rem, 4vw, 4.5rem);
+  display: grid;
+  grid-template-columns: minmax(10rem, 15rem) repeat(2, minmax(0, 1fr));
+  gap: 2rem var(--gap);
+}
+
+/* Who it is for, and then how big. Each runs down by itself, so that the button is on the first screen. */
+.side {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+}
+
+.about {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  justify-items: start;
+}
+
+.about h2:focus {
+  outline: none;
+}
+
+.join .about {
+  grid-column: 2 / -1;
+}
+
+.join .about .text {
+  max-width: none;
+}
+
+.yours {
+  --cm: clamp(2.6px, 0.47dvh, 5px);
+  position: relative;
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  min-height: calc(110 * var(--cm));
+  margin: calc(21 * var(--cm)) 0 0 calc(-1 * var(--edge));
+}
+
+/* From the left edge of the page to here. */
+.short {
+  top: 0;
+}
+
+.at {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.yours .over,
+.hanging .over {
+  top: calc(-19 * var(--cm));
+  bottom: auto;
+  left: calc(50% - 7.5 * var(--cm));
+}
+
+.blank {
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+
+.measure .name {
+  margin-bottom: 0.875rem;
+}
+
+.put {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.put label {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+/* The button, and what comes of it: beside it, or under it where the lines would get too short. */
+.up {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
+
+.up button {
+  flex: none;
+}
+
+.up p {
+  flex: 1 1 15rem;
+  line-height: 1.4;
+}
+
+.order {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem clamp(1.5rem, 4vw, 4rem);
+  padding-top: 2.25rem;
+  border-top: 2px solid rgb(21 23 26 / 0.35);
+}
+
+.order > :not(.text) {
+  grid-column: 1 / -1;
+}
+
+/* ---------------------------- a private link ---------------------------- */
+
+.words {
+  display: grid;
+  gap: 1.5rem;
+  align-content: center;
+  justify-items: start;
+  max-width: 44rem;
+  padding: 1.5rem var(--edge) 3rem;
+}
+
+.words h1 {
+  max-width: 16ch;
+  font-size: var(--t-1);
+  font-weight: 800;
+  font-stretch: 116%;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.behind {
+  --cm: clamp(2.6px, 0.4dvh, 5px);
+  display: grid;
+  align-content: start;
+  padding-bottom: 3rem;
+}
+
+/* How they find back here: before anything else. */
+.save > [role="alert"] {
+  padding: 0 var(--edge) 0.75rem;
+}
+
+.hooks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 3rem 0;
+}
+
+/* What is said begins at the same height for all that hang side by side. */
+.hook {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.hanging {
+  position: relative;
+  height: calc(var(--down) * var(--cm));
+  margin-top: calc(22 * var(--cm));
+}
+
+/* One rail for all of them, to the right edge of the page. */
+.hook:last-child .short {
+  width: 100vw;
+}
+
+.hook .about {
+  padding-inline: var(--edge);
+  /* A coat is named by whoever took it in. */
+  overflow-wrap: anywhere;
+}
+
+.hook form {
+  margin-top: 1rem;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1.5rem 0;
+  align-items: start;
+  margin-top: 3rem;
+}
+
+.link > div {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  padding-inline: var(--edge);
+}
+
+.link p {
+  max-width: 30rem;
+}
+
+/* As high as a finger, without pushing the lines of the text apart. */
+.link p button {
+  min-height: 0;
+  margin-block: -0.75rem;
+  padding-block: 0.75rem;
+}
+
+/* One kid: the coat, what is said about it, and the link, side by side under the rail. */
+.behind[data-one] {
+  --cm: clamp(3px, 0.58dvh, 7px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: start;
+}
+
+.behind[data-one] .save {
+  grid-column: 1 / -1;
+}
+
+.behind[data-one] .hooks {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.behind[data-one] .hook {
+  grid-row: auto;
+  grid-template-rows: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.behind[data-one] .about {
+  padding: calc(32 * var(--cm)) 0 0;
+}
+
+.behind[data-one] .link {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+  padding: calc(32 * var(--cm)) var(--edge) 0 clamp(1.5rem, 3vw, 4rem);
+}
+
+.behind[data-one] .link > div {
+  padding: 0;
+}
+
+.code {
+  white-space: nowrap;
+  font-weight: 800;
+  font-stretch: 116%;
+}
+
+.acts {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+/* -------------------------------- phones -------------------------------- */
+
+@media (max-width: 48rem), (max-aspect-ratio: 102 / 100) {
+  .first {
+    --x0: 79;
+    --x1: 33;
+    --x2: 85;
+    --x3: 137;
+    --x4: 188;
+    --x5: 238;
+    --high: 84;
+    --lean: 0.05;
+    --angle: 2.86deg;
+    --under: 160;
+    --column: 48;
+    --wide: 216;
+    --deep: 192;
+    /* What came in hangs by itself, next to the picture of who brought it. */
+    --top: 1;
+    --all: calc(100vw / var(--wide));
+    --cm: var(--all);
+    grid-template-rows: none;
+    min-height: 0;
+  }
+
+  .first[data-later] {
+    --under: 167;
+    --column: 48;
+    --near: 0.8;
+    --top: -18.7;
+  }
+
+  /* One more line under each coat: how many kids have worn it. */
+  .first[data-worn] {
+    --deep: 203;
+  }
+
+  .say {
+    display: contents;
+  }
+
+  .say h1 {
+    grid-row: 1;
+    padding: 0.25rem var(--edge) 0.75rem;
+    font-size: min((100vw - 2 * var(--edge)) / 10.6, 3.5rem);
+    text-wrap: balance;
+  }
+
+  .lead {
+    z-index: 3;
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    margin: 0;
+    padding: 0.25rem var(--edge) 0 calc(114 * var(--cm));
+    font-size: clamp(0.9375rem, 10.6 * var(--cm), 2rem);
+    text-wrap: balance;
+  }
+
+  .note {
+    grid-row: 3;
+    margin: 0;
+    padding: 0 var(--edge);
+    text-wrap: pretty;
+  }
+
+  .row {
+    grid-row: 2;
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .rail {
+    top: calc((var(--high) + (var(--x1) - var(--x0)) * var(--lean)) * var(--cm));
+    transform-origin: calc((80 + var(--x1)) * var(--cm)) 0;
+  }
+
+  /* As the picture he got. */
+  .man {
+    top: calc(1 * var(--cm));
+    bottom: auto;
+    left: var(--edge);
+    width: calc(36 * var(--cm));
+    height: calc(54 * var(--cm));
+    overflow: clip;
+    border: calc(1.6 * var(--cm)) solid var(--card);
+    background: #a9cdb0;
+    box-shadow: var(--lift);
+  }
+
+  .man img {
+    width: 130%;
+    max-width: none;
+    margin: 12% 0 0 -14.5%;
+  }
+
+  .row .coat[data-at="0"] {
+    --x: calc(79 / var(--near));
+    translate: calc(var(--x) * var(--cm)) calc(var(--top) * var(--cm));
+  }
+
+  .came {
+    display: none;
+  }
+
+  .fit {
+    font-size: calc(clamp(0.8125rem, 8.9 * var(--cm), 1.5rem) / var(--near));
+  }
+
+  .fit strong {
+    font-size: 1.0625em;
+    font-stretch: 92%;
+  }
+
+  .first[data-later] .fit strong {
+    font-size: 1em;
+    font-stretch: 88%;
+  }
+
+  .fit > span:not(:global(.sr)) {
+    font-size: 0.875em;
+    white-space: normal;
+  }
+
+  .do {
+    position: static;
+    right: auto;
+    grid-row: 4;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0.25rem 1rem;
+    justify-content: space-between;
+    padding: 0.75rem var(--edge) 1.5rem;
+  }
+
+  .do button:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .do button:not(:first-child) {
+    font-size: 1rem;
+    white-space: normal;
+  }
+
+  .do .own {
+    margin: 0;
+  }
+
+  .front {
+    gap: 2.5rem;
+    padding: 2rem var(--edge) 2.5rem;
+  }
+
+  .join {
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    gap: 2rem 1.25rem;
+  }
+
+  .join > *,
+  .side {
+    grid-column: 1 / -1;
+  }
+
+  .join .about {
+    grid-column: 1;
+  }
+
+  .yours {
+    --cm: 1.9px;
+    grid-row: 1;
+    grid-column: 2;
+    min-height: calc(84 * var(--cm));
+    margin: calc(24 * var(--cm)) calc(-1 * var(--edge)) 0 0;
+  }
+
+  .order {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .behind[data-one] {
+    --cm: clamp(2.6px, 0.4dvh, 5px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .behind[data-one] .hook {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .behind[data-one] .about,
+  .behind[data-one] .link {
+    padding: 0 var(--edge);
+  }
+
+  .behind[data-one] .link {
+    margin-top: 2.5rem;
+  }
+
+  .behind[data-one] .link > div {
+    padding: 0;
+  }
+}
+
+/* The smallest phones: more room for the words beside the hook. */
+@media (max-width: 22.5rem) {
+  .join {
+    grid-template-columns: minmax(0, 1fr) 5rem;
+  }
+
+  .yours {
+    --cm: 1.5px;
+  }
+}
+
+/* A tablet held upright: all of it on one screen, too. */
+@media (width >= 40rem) and (max-aspect-ratio: 102 / 100) {
+  .first {
+    --cm: min(var(--all), (100dvh - 23rem) / var(--deep));
+  }
+}

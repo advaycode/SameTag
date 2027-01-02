@@ -237,7 +237,7 @@ function Front({ where, wall, data }: HomePageProps) {
   /** Nobody is wearing it, so it hangs beside them. On a phone that is in front of the words. */
   const beside = about.coat !== null && !about.stage.worn;
   const low = beside || places.some(({ id, worn }) => id !== null && !worn);
-  // Behind a visitor is the wall of their own photo. A room may have another wall on its right, but nothing is written there.
+  // Behind a visitor is the wall of their own photo. A room may have another wall on its right: see `paint` in ./Wall for the menu, which is all that is written there.
   const [behind] = (stage.who === "me" ? stage.picture : closet.bare)?.wall ?? [wall];
   const said = coat ? `Tag number ${coat.no}. ${tagLines(coat.ask).join(" ")}` : "";
 

@@ -1,7 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { asset } from "@/lib/client/address";
-import type { HungDTO } from "@/lib/shared/contract";
+import { UM_PER_CM } from "@/lib/measure/units";
+import type { HungDTO, LengthsDTO } from "@/lib/shared/contract";
 import { COAT_PATH, COAT_SIZE } from "@/lib/tag/shape";
 
 import styles from "./things.module.css";
@@ -42,14 +43,18 @@ export function cuffs(hung: HungDTO): { left: [number, number]; right: [number, 
   return { left: at(hung.cuffL), right: at(hung.cuffR) };
 }
 
+/** A coat without a picture is drawn, and as big as its sleeve says. Nobody measured it: like one with a sleeve of 62 cm. */
+const drawn = (lengths?: LengthsDTO) => (lengths?.sleeveReach ? lengths.sleeveReach / UM_PER_CM / 62 : 1);
+
 /** Reach of a coat to both sides of its hook, and down from it. */
-export function extent(hung: HungDTO | null): { left: number; right: number; down: number } {
-  if (!hung) return { left: 33, right: 33, down: 82 };
+export function extent({ hung, lengths }: { hung: HungDTO | null; lengths?: LengthsDTO }): { left: number; right: number; down: number } {
+  if (!hung) return { left: 33 * drawn(lengths), right: 33 * drawn(lengths), down: 10 + 72 * drawn(lengths) };
   return { left: hung.hook[0] / hung.ppcm, right: (hung.width - hung.hook[0]) / hung.ppcm, down: (hung.height - hung.hook[1]) / hung.ppcm };
 }
 
 interface HungCoatProps {
   hung: HungDTO | null;
+  lengths?: LengthsDTO;
   title: string;
   color: string;
   small?: boolean;
@@ -58,7 +63,7 @@ interface HungCoatProps {
   eager?: boolean;
 }
 
-export function HungCoat({ hung, title, color, small = false, children, eager = false }: HungCoatProps) {
+export function HungCoat({ hung, lengths, title, color, small = false, children, eager = false }: HungCoatProps) {
   return (
     <>
       {children}
@@ -78,7 +83,7 @@ export function HungCoat({ hung, title, color, small = false, children, eager = 
         />
       ) : (
         // No picture of it could be cut out. Its colour is known, so that is what hangs there.
-        <svg className={styles.hung} style={cm({ w: 66, x: 33, y: -10 })} viewBox={`${-COAT_SIZE.width / 2} 0 ${COAT_SIZE.width} ${COAT_SIZE.height}`} role="img" aria-label={`${title}, no picture`}>
+        <svg className={styles.hung} style={cm({ w: 66 * drawn(lengths), x: 33 * drawn(lengths), y: -10 })} viewBox={`${-COAT_SIZE.width / 2} 0 ${COAT_SIZE.width} ${COAT_SIZE.height}`} role="img" aria-label={`${title}, no picture`}>
           <path d={COAT_PATH} fill={color} />
         </svg>
       )}
@@ -101,7 +106,7 @@ const MITTENS = {
 export const MITTEN_LENGTH = 15.7;
 
 /** Where the wood of a small hanger ends, from its hook and in centimetres. */
-const SHOULDER = { x: 13.5, y: 11.9 };
+export const SHOULDER = { x: 13.5, y: 11.9 };
 
 /**
  * No coat, and still somebody: a small hanger, and the mittens of the child
@@ -123,10 +128,10 @@ export function EmptyFor({ reachCm }: { reachCm: number }) {
  * below the cuff, in centimetres. Less than nothing: the mitten is still
  * partly in the sleeve, which is what room to grow looks like.
  */
-export function Mitten({ side, cuff: [x, y], out, most = 20, free = false }: { side: "left" | "right"; cuff: [number, number]; out: number; /** Not further than this, for whatever is written below. */ most?: number; free?: boolean }) {
+export function Mitten({ side, cuff: [x, y], out, most = 20, free = false, stays = false }: { side: "left" | "right"; cuff: [number, number]; out: number; /** Not further than this, for whatever is written below. */ most?: number; free?: boolean; /** The coats around it change. It goes along to the next cuff. */ stays?: boolean }) {
   const { src, width, height, at, ppcm } = MITTENS[side];
   return (
-    <span className={styles.mitten} data-free={free || undefined} style={cm({ x, y, out: free ? out : Math.max(-14, Math.min(most, out)) })} aria-hidden="true">
+    <span className={styles.mitten} data-free={free || undefined} data-stays={stays || undefined} style={cm({ x, y, out: free ? out : Math.max(-14, Math.min(most, out)) })} aria-hidden="true">
       <span className={styles.yarn} />
       <img src={src} width={width} height={height} style={cm({ w: width / ppcm, x: at[0] / ppcm, y: at[1] / ppcm })} alt="" draggable={false} />
     </span>

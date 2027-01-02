@@ -73,7 +73,10 @@ describe("a coat swap in the practice closet, the way a judge tries it", () => {
     const handed = await said(await judge.form("/api/practice/counter/small", "coat", { title: example.title, color: null, lengths: example.lengths, no: "27", already: false, example: example.id }, null));
     expect(handed).toMatchObject({ kind: "handed-in", no: "27", code: "EXA-101" });
 
-    expect((await judge.act({ act: "collected", code: "exa 101", fit: true }, "practice")).said).toEqual({ kind: "collected", fit: true });
+    const { id } = handed as { id: string };
+    // However it is typed, and only with the very coat that is kept under it.
+    expect((await judge.post("/api/practice/counter/act", { act: "collected", code: "exa 101", id: first.id, how: "fits" })).status).toBe(404);
+    expect((await judge.act({ act: "collected", code: "exa 101", id, how: "fits" }, "practice")).said).toEqual({ kind: "collected", how: "fits", old: null });
     const after = await judge.act({ act: "hand-over", no: "27", kept: true }, "practice");
     expect(after.state.counts).toMatchObject({ smallIn: 1, smallOut: 1, coatsOut: 1, waiting: 2 });
     expect(await judge.get<TagDTO>(`/api/practice/tags/${tag.key}`)).toMatchObject({ status: "taken", other: "home", ask: null });
@@ -322,7 +325,7 @@ describe("a coat swap in a real closet", () => {
     expect(await grownUp.get<TagDTO>(`/api/closet/tags/${tag.key}`)).toMatchObject({ other: "small-coat" });
     expect(await t.family(missing.key)).toMatchObject({ status: "ready", code: missing.code, coat: { title: "Yellow puffer" } });
 
-    await t.staff.act({ act: "collected", code: missing.code, fit: true });
+    await t.staff.collected(missing.code);
     expect(await grownUp.get<TagDTO>(`/api/closet/tags/${tag.key}`)).toMatchObject({ other: "home" });
     expect((await t.staff.counter()).counts).toMatchObject({ smallIn: 1, smallOut: 1, coatsOut: 1, extra: 1 });
   });
@@ -484,7 +487,7 @@ describe("a coat swap in a real closet", () => {
     expect(both.map(({ status }) => status).sort()).toEqual([201, 409]);
     expect(await both.find(({ status }) => status === 409)!.json()).toMatchObject({ code: "NUMBER_TAKEN" });
     expect((await t.staff.post("/api/closet/counter/act", { act: "hand-over", no: "99", kept: false })).status).toBe(404);
-    expect((await t.staff.post("/api/closet/counter/act", { act: "collected", code: "AAA-000", fit: true })).status).toBe(404);
+    expect((await t.staff.post("/api/closet/counter/act", { act: "collected", code: "AAA-000", id: "x", how: "fits" })).status).toBe(404);
     expect((await t.staff.post("/api/closet/counter/act", { act: "invent", id: "x" })).status).toBe(400);
   });
 });
@@ -734,7 +737,7 @@ describe("the children's side", () => {
     await t.staff.hang("Camel wool overcoat");
     const parent = new Visitor(t.ctx);
     const { key, family } = await t.ask(parent, 59, 40);
-    expect(family).toEqual({ code: expect.stringMatching(/^[A-Z]{3}-\d{3}$/), status: "asked", show: true, sleeveReach: um(59), flatWidth: um(40), coat: null, until: null, pickup: null });
+    expect(family).toEqual({ code: expect.stringMatching(/^[A-Z]{3}-\d{3}$/), status: "asked", show: true, sleeveReach: um(59), flatWidth: um(40), coat: null, until: null, pickup: null, pool: false });
     expect((await parent.get<ClosetResponse>("/api/closet/rail")).coats[0]!.ask).toBeNull();
 
     const waiting = (await t.staff.counter()).waiting[0]!;
@@ -761,7 +764,9 @@ describe("the children's side", () => {
     expect(await late.json()).toMatchObject({ code: "COAT_TAKEN" });
     // Nothing is left behind by the one that came too late.
     expect(t.ctx.closet.store.hangers()).toHaveLength(1);
-    expect((await t.staff.act({ act: "collected", code: family.code, fit: true })).said).toEqual({ kind: "collected", fit: true });
+    // A kid with no hook has no page that could ask how it went, so nobody takes one home to try it on.
+    expect((await t.staff.post("/api/closet/counter/act", { act: "collected", code: family.code, id, how: "tries" })).status).toBe(404);
+    expect((await t.staff.collected(family.code)).said).toEqual({ kind: "collected", how: "fits", old: null });
   });
 
   it("always has half of the small coats for whoever comes", async () => {

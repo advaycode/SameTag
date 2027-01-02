@@ -41,7 +41,7 @@ test("a size nobody has is looked for without a name, and the family is told whe
     await shoot("counter-small", { page: staff, whole: true });
     await staff.getByRole("button", { name: "Take it in" }).click();
     await expect(staff.getByText("It fits someone who asked.")).toBeVisible();
-    await expect(staff.getByText(`keep it behind the counter for ${code}`)).toBeVisible();
+    await expect(staff.getByText(`Pin a note with ${code} to it, and keep it behind the counter.`)).toBeVisible();
     await shoot("counter-small-in", { page: staff, whole: true });
   });
 
@@ -82,7 +82,7 @@ test("Back finds the private page again, with the words to say at the counter", 
   await keepsThePlace(page);
   const code = (await page.locator("strong").first().textContent())!;
   expect(code).toMatch(/^[A-Z]{3}-\d{3}$/);
-  await expect(page.getByText("This page is private. In practice its link opens only in this browser.")).toBeVisible();
+  await expect(page.getByText("Save this page. In practice its link opens only in this browser.")).toBeVisible();
   await shoot("small-private", { whole: true });
   // Without https a browser lets no page copy anything. A button that does nothing would be worse than none.
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));

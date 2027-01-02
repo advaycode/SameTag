@@ -7,7 +7,7 @@ import { UM_PER_CM, UM_PER_IN, formatLength, formatNumber, type ParseFailure, ty
 
 import { WRONG_PARTS, type AskDTO, type CounterResponse, type ProviderCall, type TagDTO, type TakesDTO, type WrongPart } from "@/lib/shared/contract";
 
-import { DECIDES, nearly, type Dimension, type Reach } from "./match";
+import { DECIDES, ROOM_TO_GROW, nearly, type Dimension, type Need, type Reach } from "./match";
 
 /** What is looked at when a picture is held against the real coat, as a page says it. */
 export const partName = (part: WrongPart): string => (part === "colour" ? "color" : part);
@@ -28,7 +28,7 @@ export const LIMITS: Record<Dimension, readonly [least: number, most: number]> =
 
 /** One way to lay the tape, for every coat and for every child. */
 export const HOW_TO_TAPE: Record<Dimension, string> = {
-  sleeveReach: "middle of the back of the neck, over the shoulder, to the end of the sleeve.",
+  sleeveReach: "from the middle of the back of the neck, over the shoulder, to the end of the sleeve.",
   flatWidth: "zipped up and flat, armpit to armpit.",
   backLength: "neck seam to hem.",
 };
@@ -43,13 +43,27 @@ export function sizeLine(lengths: Partial<Record<Dimension, number | null>>, uni
   return line.charAt(0).toUpperCase() + line.slice(1);
 }
 
-/** What a tag asks for. The paper one is in centimetres, so that is what it is stored in. */
-export function askLine(ask: { from: number; to: number }, unit: Unit): string {
-  if (unit === "cm") return `Sleeve ${ask.from} to ${ask.to}\u00a0cm.`;
+/** "62 to 68 cm", from whole centimetres. */
+function range({ from, to }: { from: number; to: number }, unit: Unit): string {
+  if (unit === "cm") return `${from} to ${to}\u00a0cm`;
   // Rounded to a quarter inch, towards the inside, so it never asks for less.
   const quarter = (cm: number, round: (value: number) => number) => round((cm / 2.54) * 4) / 4;
-  return `Sleeve ${quarter(ask.from, Math.ceil)} to ${quarter(ask.to, Math.floor)}\u00a0in.`;
+  return `${quarter(from, Math.ceil)} to ${quarter(to, Math.floor)}\u00a0in`;
 }
+
+/** What a tag asks for. The paper one is in centimetres, so that is what it is stored in. */
+export const askLine = (ask: { from: number; to: number }, unit: Unit): string => `Sleeve ${range(ask, unit)}.`;
+
+/** What a coat has to measure to fit somebody who needs this much. */
+export const spanLine = (um: number, dimension: keyof Need, unit: Unit): string =>
+  range({ from: Math.ceil(um / UM_PER_CM), to: Math.floor((um + ROOM_TO_GROW[dimension]) / UM_PER_CM) }, unit);
+
+/** The one coat that would help the most, for whoever asks what to look out for. */
+export const bestLine = ({ sleeveReach, flatWidth, helps }: NonNullable<CounterResponse["best"]>, unit: Unit): string =>
+  `One coat could help up to ${helps} kids: sleeve ${spanLine(sleeveReach, "sleeveReach", unit)}, width ${spanLine(flatWidth, "flatWidth", unit)}.`;
+
+/** What one small coat sets off. Nobody is told who. */
+export const movesLine = (moves: number): string | null => (moves > 1 ? `Because of it, up to ${moves} kids can get one that fits, one after the other.` : null);
 
 /** The same inside a sentence, after a colon. */
 const askedFor = (ask: AskDTO, unit: Unit): string => askLine(ask, unit).replace("Sleeve", "sleeve");
@@ -169,6 +183,12 @@ export function day(iso: string, options: { time?: boolean; year?: boolean } = {
   const minutes = at.getMinutes();
   const hours = at.getHours();
   return `${date}, ${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}\u00a0${hours < 12 ? "am" : "pm"}`;
+}
+
+/** Until when somebody can come for something. Only on the last day does the hour matter. */
+export function beforeLine(iso: string, now = Date.now()): string {
+  const last = day(iso);
+  return last === day(new Date(now).toISOString()) ? `today before ${day(iso, { time: true }).split(", ").at(-1)}` : `before ${last}`;
 }
 
 export const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;

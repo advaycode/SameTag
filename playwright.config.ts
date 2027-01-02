@@ -23,6 +23,8 @@ const start = `npm run start -- --port ${PORT}`;
  */
 export default defineConfig({
   testDir: "tests/e2e",
+  // Each run clears its own folder first, and nobody else's.
+  outputDir: `test-results/${PORT}`,
   fullyParallel: false,
   workers: 1,
   retries: 0,

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { behindInk, onWall } from "@/lib/client/wall";
+import { behindInk, contrast, onWall } from "@/lib/client/wall";
 
 import styles from "./home.module.css";
 
@@ -13,14 +13,25 @@ import styles from "./home.module.css";
  */
 
 const ROWS = 40;
-/** Columns on either side. One side turns into the other within a quarter of the picture, right behind the person: words stand on one side only. */
+/** Columns on either side. One side turns into the other within a quarter of the picture, right behind the person: below the rail, words stand on one side only. */
 const SIDE = 12;
+/** A sleeve reaches this far from the middle of the picture, as a part of its height. What is further out is the room they stand in. */
+const SLEEVE = 0.23;
+/** Nobody can read letters that stand out less than this. A shadow on a plain wall is no darker than that. */
+const TOO_LITTLE = 3;
 
 type Sides = readonly [left: string, right: string];
 
+interface Painted {
+  /** The colour at the floor. */
+  floor: string;
+  /** There is a dark door beside a light wall, say, so no one ink can be read all over this photo. */
+  mixed: boolean;
+}
+
 export function Wall({ url, on, wall: [left, right] }: { url: string; on: boolean; wall: Sides }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [floor, setFloor] = useState<string | null>(null);
+  const [painted, setPainted] = useState<Painted | null>(null);
   useEffect(() => {
     let gone = false;
     const image = new Image();
@@ -28,7 +39,7 @@ export function Wall({ url, on, wall: [left, right] }: { url: string; on: boolea
     void image.decode().then(
       () => {
         if (gone || !canvas.current) return;
-        setFloor(paint(canvas.current, image, [left, right]));
+        setPainted(paint(canvas.current, image, [left, right]));
         canvas.current.style.setProperty("--wide", String(image.naturalWidth / image.naturalHeight));
       },
       () => undefined,
@@ -40,21 +51,23 @@ export function Wall({ url, on, wall: [left, right] }: { url: string; on: boolea
   // Below the picture the page goes on in the colour of the floor that is showing, with an ink that can be read on it.
   useEffect(() => {
     const room = canvas.current?.closest<HTMLElement>("[data-room]");
-    if (!on || !floor || !room) return;
-    room.style.setProperty("--floor", floor);
-    room.style.setProperty("--on-floor", onWall(floor));
+    if (!on || !painted || !room) return;
+    room.style.setProperty("--floor", painted.floor);
+    room.style.setProperty("--on-floor", onWall(painted.floor));
+    room.toggleAttribute("data-mixed", painted.mixed);
     return () => {
       room.style.removeProperty("--floor");
       room.style.removeProperty("--on-floor");
+      room.removeAttribute("data-mixed");
     };
-  }, [on, floor]);
+  }, [on, painted]);
   return <canvas ref={canvas} className={styles.wall} data-on={on || undefined} width={1} height={1} aria-hidden="true" />;
 }
 
 const hex = (colour: readonly number[]) => `#${colour.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
 
-/** Paints the wall and gives back the colour it has at the floor. */
-function paint(canvas: HTMLCanvasElement, image: HTMLImageElement, wall: Sides): string | null {
+/** Paints the wall, and says what it has seen on the way. */
+function paint(canvas: HTMLCanvasElement, image: HTMLImageElement, wall: Sides): Painted | null {
   const probe = document.createElement("canvas");
   const wide = 50;
   probe.width = wide;
@@ -88,13 +101,28 @@ function paint(canvas: HTMLCanvasElement, image: HTMLImageElement, wall: Sides):
   // One photo's height above it and below it, so that nothing ends when the picture comes closer.
   canvas.width = SIDE * 2;
   canvas.height = ROWS * 3;
-  sides.forEach((side, i) =>
-    side.forEach((colour, row) => {
-      out.fillStyle = behindInk(colour, wall[i]!);
-      const from = row === 0 ? 0 : ROWS + row;
-      out.fillRect(i * SIDE, from, SIDE, (row === ROWS - 1 ? canvas.height : ROWS + row + 1) - from);
-    }),
-  );
+  sides.forEach((side, i) => {
+    const fill = (colour: string, from: number, to: number) => {
+      out.fillStyle = colour;
+      out.fillRect(i * SIDE, from, SIDE, to - from);
+    };
+    // Over the rail is the menu, and it goes on from the left wall to the right one with one ink.
+    fill(behindInk(side[0]!, wall[0]), 0, ROWS);
+    side.forEach((colour, row) => fill(behindInk(colour, wall[i]!), ROWS + row, row === ROWS - 1 ? canvas.height : ROWS + row + 1));
+  });
   const [a, b] = sides.map((side) => Number.parseInt(side[ROWS - 1]!.slice(1), 16)) as [number, number];
-  return hex([16, 8, 0].map((bits) => (((a >> bits) & 255) + ((b >> bits) & 255)) / 2));
+  const floor = hex([16, 8, 0].map((bits) => (((a >> bits) & 255) + ((b >> bits) & 255)) / 2));
+
+  const ink = onWall(wall[0]);
+  const shape = image.naturalWidth / image.naturalHeight;
+  let [all, lost] = [0, 0];
+  for (let y = 0; y < ROWS * 0.85; y += 1) {
+    for (let x = 0; x < wide; x += 1) {
+      if (Math.abs((x + 0.5) / wide - 0.5) * shape < SLEEVE) continue;
+      all += 1;
+      if (contrast(ink, hex([...data.slice((y * wide + x) * 4, (y * wide + x) * 4 + 3)])) < TOO_LITTLE) lost += 1;
+    }
+  }
+  // A light switch is not a second wall.
+  return { floor, mixed: lost > all * 0.02 };
 }

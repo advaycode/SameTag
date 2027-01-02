@@ -3,6 +3,7 @@
    python art/people/wear.py volunteer camel-overcoat ...     one picture per coat -> public/closet/worn/<coat>.jpg
    python art/people/wear.py visitor bare                     without a coat       -> public/closet/you/bare.jpg
    python art/people/wear.py volunteer olive-parka-wrong      in the wrong colour, for whoever practises checking
+   python art/people/wear.py visitor camel-overcoat --alone   without the wall     -> public/closet/you/<coat>-alone.webp
 
 From back to front: the wall with the shadow (rendered), the legs, the coat (rendered), the hands, the
 head and the neck, and once more the part of the coat that lies in front of the neck. The portraits are
@@ -218,12 +219,12 @@ def legs(who):
     return q[..., :3], q[..., 3]
 
 
-def wear(who, gid, out=None, dye=None):
-    paint = WALLS[who]
+def dressed(who, gid, wall, dye=None):
+    """the person in the coat, in front of whatever `wall` makes, in linear light"""
     c, t = figure(who)
     lc, lt = legs(who)
     if gid == "bare":
-        lin = wall_of("empty_somebody", who)
+        lin = wall("empty_somebody")
         lin = over(lin, lc, lt)
         # Below the hands the trousers are those with the even edges.
         tips = min(tip for _, _, _, tip in hands(who))
@@ -234,7 +235,7 @@ def wear(who, gid, out=None, dye=None):
         fc, ft = coat_of(gid, "front", who)
         if dye:
             kc, fc = dyed(kc, **dye), dyed(fc, **dye)
-        lin = wall_of(f"{gid}_wall", who)
+        lin = wall(f"{gid}_wall")
         # legs, in the shadow of the hem
         hem = np.array([Z[r[-1]] if len(r := np.where(kt[:, i] > 0.5)[0]) else 99.0 for i in range(W)])
         hem = np.where(hem > 50, np.median(hem[np.abs(X) < 15]), hem)
@@ -275,13 +276,51 @@ def wear(who, gid, out=None, dye=None):
         shadow *= step(9, 1, Z)[:, None]
         lin = over(lin, c * (show * (1 - shadow))[..., None], t * show)
         lin = over(lin, fc, ft)
+    return lin
+
+
+def said(out):
+    print("wrote", os.path.relpath(out, os.path.join(HERE, "..", "..")), os.path.getsize(out) // 1024, "kB")
+
+
+def wear(who, gid, out=None, dye=None):
+    paint = WALLS[who]
+    lin = dressed(who, gid, lambda name: wall_of(name, who), dye)
     out = out or f"{PUB}/{FOLDER[who]}/{gid}.jpg"
     im = finish(lin, out, paint, seed=4 if who == "volunteer" else 9)
-    print("wrote", os.path.relpath(out, os.path.join(HERE, "..", "..")), os.path.getsize(out) // 1024, "kB")
+    said(out)
     return im
+
+
+def alone(who, gid, high=1100):
+    """
+    Only the person, to stand in front of any wall, such as the one of the website. Once in front of black and
+    once in front of white: what differs is how much of the wall one sees there. The file is cut to what is in it;
+    how many pixels a centimetre has, and where the middle and the top of the head are, is printed for the page.
+    """
+    black, white = (dressed(who, gid, lambda name, v=v: np.full((H, W, 3), v, np.float32)) for v in (0.0, 1.0))
+    t = np.clip(1 - (white - black).mean(-1), 0, 1)
+    t = np.where(t < 0.012, 0, t)
+    c = np.clip(black / np.maximum(t, 1e-3)[..., None], 0, 1)
+    rows, cols = np.where(t.max(1) > 0.02)[0], np.where(t.max(0) > 0.02)[0]
+    top, left, right = rows[0], cols[0], cols[-1] + 1
+    rgba = np.dstack([io.enc(c), t])[top:, left:right]
+    k = high / rgba.shape[0]
+    rgba[..., :3] *= rgba[..., 3:4]                             # what is not there must not bleed into the edge
+    small = cv2.resize(rgba.astype(np.float32), (round(rgba.shape[1] * k), high), interpolation=cv2.INTER_AREA)
+    small[..., :3] /= np.maximum(small[..., 3:4], 1e-3)
+    out = f"{PUB}/{FOLDER[who]}/{gid}-alone.webp"
+    Image.fromarray((np.clip(small, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out, quality=86, method=6, alpha_quality=92)
+    said(out)
+    print(f"{small.shape[1]} x {high}, {PP * k:.3f} pixels per cm, its middle at {(W / 2 - left) * k:.1f}")
 
 
 if __name__ == "__main__":
     for g in sys.argv[2:]:
+        if g == "--alone":
+            continue
+        if "--alone" in sys.argv:
+            alone(sys.argv[1], g)
+            continue
         wrong = g.endswith("-wrong")
         wear(sys.argv[1], g.removesuffix("-wrong"), f"{PUB}/{FOLDER[sys.argv[1]]}/{g}.jpg", WRONG if wrong else None)

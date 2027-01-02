@@ -4,6 +4,7 @@ import type { Where } from "./closet/closet";
 import type { AppContext } from "./context";
 import { handleJudge, handleVolunteer } from "./handlers/access";
 import { handleAct, handleCounter, handleHandIn, handleHang, handleModel } from "./handlers/counter";
+import { handleHooks, handleJoin } from "./handlers/pool";
 import { handleLetGo, handlePicture, handleRail, handleTag, handleTake } from "./handlers/rail";
 import { handleAsk, handleFamily, handleSmall } from "./handlers/small";
 import { handleClear, handleCreateTryOn, handleGetTryOn, handlePhoto, handleSeen } from "./handlers/tryon";
@@ -29,6 +30,8 @@ export const ROUTES: ReadonlyArray<readonly [method: "GET" | "POST" | "DELETE", 
   ["GET", ":where/small", handleSmall],
   ["POST", ":where/small/ask", handleAsk],
   ["POST", ":where/small/family", handleFamily],
+  ["POST", ":where/pool/join", handleJoin],
+  ["POST", ":where/pool/hooks", handleHooks],
   // See it on me: adults, after they agreed
   ["POST", ":where/photo", handlePhoto],
   ["POST", ":where/tryons", handleCreateTryOn],

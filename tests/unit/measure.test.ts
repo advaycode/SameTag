@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LIMITS, askLine, backLines, clock, count, day, lengthProblem, listOf, reachLine, rewriteLines, seconds, sizeLine, takesLine } from "@/lib/closet/words";
+import { LIMITS, askLine, backLines, beforeLine, bestLine, clock, count, day, lengthProblem, listOf, movesLine, reachLine, rewriteLines, seconds, sizeLine, spanLine, takesLine } from "@/lib/closet/words";
 import { reach } from "@/lib/closet/match";
 import type { ProviderCall } from "@/lib/shared/contract";
 import { UM_PER_CM, UM_PER_IN, formatForInput, formatLength, formatNumber, isValidLengthUm, parseLength } from "@/lib/measure/units";
@@ -106,6 +106,25 @@ describe("wording", () => {
       expect(low * 2.54).toBeGreaterThanOrEqual(from);
       expect(high * 2.54).toBeLessThanOrEqual(from + 6);
     }
+  });
+
+  it("names the one coat that would help the most kids, and never one that is too small for the first of them", () => {
+    const most = { sleeveReach: 62 * UM_PER_CM, flatWidth: 41 * UM_PER_CM, helps: 4 };
+    expect(bestLine(most, "cm")).toBe("One coat could help up to 4 kids: sleeve 62 to 68\u00a0cm, width 41 to 53\u00a0cm.");
+    expect(bestLine(most, "in")).toBe("One coat could help up to 4 kids: sleeve 24.5 to 26.75\u00a0in, width 16.25 to 20.75\u00a0in.");
+    expect(spanLine(62.3 * UM_PER_CM, "sleeveReach", "cm")).toBe("63 to 68\u00a0cm");
+  });
+
+  it("says by which day somebody has to come, and the hour only on that day", () => {
+    const last = new Date(2027, 0, 8, 13, 51);
+    expect(beforeLine(last.toISOString(), new Date(2027, 0, 1, 13, 51).getTime())).toBe("before Fri, Jan\u00a08");
+    expect(beforeLine(last.toISOString(), new Date(2027, 0, 7, 23, 59).getTime())).toBe("before Fri, Jan\u00a08");
+    expect(beforeLine(last.toISOString(), new Date(2027, 0, 8, 0, 1).getTime())).toMatch(/^today before 1:51\s?pm$/i);
+  });
+
+  it("says what one small coat sets off, unless that is one kid and no more", () => {
+    expect([0, 1].map(movesLine)).toEqual([null, null]);
+    expect(movesLine(3)).toBe("Because of it, up to 3 kids can get one that fits, one after the other.");
   });
 
   it("says how a coat reaches a child in a few words", () => {

@@ -7,12 +7,12 @@ import type { Where } from "@/lib/client/api";
 import styles from "./places.module.css";
 
 /**
- * The four places there are, by the same names and in the same order on every
+ * The five places there are, by the same names and in the same order on every
  * page: beside the name of the site, and on a phone under the thumb. A piece
  * of red yarn lies under the one somebody is at.
  */
 
-export type PlaceName = "coats" | "kids" | "how" | "volunteers";
+export type PlaceName = "coats" | "kids" | "pool" | "how" | "volunteers";
 
 interface PlacesProps {
   where: Where;
@@ -50,6 +50,10 @@ export function Places({ where, here, inside = false, front, className = "" }: P
         <Link href={`${base}/small`} aria-current={is("kids")} onClick={front && ((event) => front.kids(event, `${base}/small`))}>
           <Thing name="small" />
           Kids’ coats
+        </Link>
+        <Link href={`${base}/pool`} aria-current={is("pool")}>
+          <Thing name="pool" />
+          Coat pool
         </Link>
         {/* Not a <Link>: it would take a step in the history that this app cannot come back to. See hash.ts. */}
         <a href={`${pageAt(home)}#how`} aria-current={is("how")} onClick={stay(front?.how)}>

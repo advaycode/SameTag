@@ -182,8 +182,8 @@ function Half({ where, wall, tagKey, data }: HalfPageProps) {
   );
 }
 
-/** There is something to come back for: the coat itself, or what becomes of the other half. */
-const hasNews = ({ status, other, ask }: TagDTO) => status === "aside" || other === "small-coat" || (other === "closet" && ask !== null);
+/** There is something to come back for: the coat itself, or what becomes of the other half, and of that small coat after its first kid. */
+const hasNews = ({ status, other, ask, moved }: TagDTO) => status === "aside" || other === "small-coat" || (other === "closet" && ask !== null) || moved > 0;
 
 function Next({ tag, bring }: { tag: TagDTO; bring: string }): ReactNode {
   if (tag.status === "aside") {
@@ -194,7 +194,10 @@ function Next({ tag, bring }: { tag: TagDTO; bring: string }): ReactNode {
       </p>
     );
   }
-  if (tag.other === "home") return null;
+  // The old coat of that kid went on to a smaller one, and so on. Only how many: never who, and never when.
+  if (tag.other === "home") {
+    return <p className={ui.text}>{tag.moved > 1 ? `Because of that small coat, ${tag.moved} kids got one that fits.` : "When it gets too small, it can go to a smaller kid. Open this page again some day: it says how many kids got one."}</p>;
+  }
   if (tag.other === "small-coat") return <p className={ui.text}>This page will say when it has gone home with a child.</p>;
   return tag.ask ? <p className={ui.text}>If you find a small coat after all, bring it any day. Say {tag.no}.</p> : null;
 }

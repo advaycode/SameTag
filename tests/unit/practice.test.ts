@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 
 import { firstInFront } from "@/components/home/useHome";
 import { reach } from "@/lib/closet/match";
+import { UM_PER_CM } from "@/lib/measure/units";
 import practice from "@/lib/practice/garments.json";
+import pool from "@/lib/practice/pool.json";
 import { shaOf } from "@/lib/server/closet/disk";
 import { EXAMPLES, practiceExample, practiceExamples, practiceLook, practiceStart } from "@/lib/server/closet/practice";
 import { ClosetStore } from "@/lib/server/closet/store";
@@ -81,13 +83,23 @@ describe("the practice closet", () => {
   it("has an example coat that reaches the size on the first tag, so the swap can be finished", () => {
     const store = open();
     const child = store.hanger(store.pieces("adult").find((coat) => coat.no === "27")!.askFor)!;
-    const small = practiceExamples().filter((one) => one.audience === "child");
+    const small = practiceExamples().filter((one) => one.audience === "child" && (EXAMPLES as readonly string[]).includes(one.id));
     expect(small.length).toBeGreaterThanOrEqual(1);
     for (const example of small) expect(reach(example.lengths, child).answer, example.title).toBe("reaches");
     // And nothing on the rail already does, or the size would not be missing.
     for (const hanger of store.hangers()) {
       for (const coat of store.pieces("child")) expect(reach(coat.lengths, hanger).answer, `${coat.title} for ${hanger.size}`).not.toBe("reaches");
     }
+  });
+
+  it("has an example coat for every smaller kid, too, so a hook in the pool can get one", () => {
+    const small = practiceExamples().filter((one) => one.audience === "child");
+    for (const sleeve of [34, 38, 42, 46, 50, 54, 60, 64]) {
+      // Somebody with arms this long, as broad as most of them are.
+      const kid = { sleeveReach: sleeve * UM_PER_CM, flatWidth: Math.round(sleeve * 0.68 * UM_PER_CM) };
+      expect(small.filter((one) => reach(one.lengths, kid).answer === "reaches").length, `${sleeve} cm`).toBeGreaterThanOrEqual(1);
+    }
+    for (const { id, sha, hung } of pool) expect(shaOf(readFileSync(path.join(process.cwd(), "public", hung.url))), id).toBe(sha);
   });
 
   it("keeps the examples off the rail until somebody hangs them", () => {
@@ -102,6 +114,21 @@ describe("the practice closet", () => {
     for (const hanger of start.hangers) {
       expect(hanger.key).toContain("no-child");
       expect(hanger.code).toMatch(/^EXA-/);
+      expect(hanger.example).toBe(true);
     }
+  });
+
+  it("keeps a coat for whoever has put up a hook, before any made-up size", () => {
+    const store = open();
+    const joined = store.join({ key: null, card: "star", sleeveReach: 62 * UM_PER_CM, flatWidth: 41 * UM_PER_CM, has: true, show: true, up: true });
+    if (!joined.ok) throw new Error(joined.reason);
+    const bring = (id: string) => store.handIn({ ...practiceExample(id, "child")!, no: null, already: null })!;
+    // The same size has hung there for longer, and has no coat at all.
+    expect(start.hangers[0]).toMatchObject({ sleeveReach: joined.hanger.sleeveReach, flatWidth: joined.hanger.flatWidth });
+    expect(bring("sunny-puffer").hanger).toBe(joined.hanger);
+    // And what nobody has asked for is for an example.
+    const next = bring("navy-parka");
+    expect(next.hanger?.code).toBe("EXA-101");
+    expect([store.hangerFor(next.piece.id), store.hangers().filter(({ status }) => status === "waiting").map(({ code }) => code)]).toEqual([next.hanger, ["EXA-201", "EXA-301"]]);
   });
 });

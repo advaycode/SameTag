@@ -274,6 +274,84 @@ test.describe("for a child", () => {
   });
 });
 
+test.describe("in the coat pool", () => {
+  const head = (page: Page, text: string) => page.getByRole("heading", { level: 2, name: text, exact: true });
+
+  test("a hook goes up once, and a new link is not lost with its answer", { tag: "@server" }, async ({ page, troubles }) => {
+    const lose = await loses(page);
+    await page.goto("/practice/pool");
+    await page.getByRole("radio", { name: "star" }).check({ force: true });
+    await page.getByRole("textbox", { name: /^Sleeve/ }).fill("80");
+    await page.getByRole("textbox", { name: /^Width/ }).fill("60");
+    await page.getByRole("radio", { name: "None" }).check({ force: true });
+    const put = page.getByRole("button", { name: "Put up the hook" });
+    lose(2);
+    for (let i = 0; i < 2; i += 1) {
+      await put.click();
+      await expect(dropped(page)).toBeVisible();
+      await page.waitForTimeout(400);
+    }
+    await put.click();
+    await expect(head(page, "We are looking for the star’s coat.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
+    // At the counter there is one kid, too, although this was the first thing that anybody ever asked here.
+    const counter = await page.context().newPage();
+    await counter.goto("/practice/counter#sizes");
+    await expect(counter.getByRole("listitem").filter({ hasText: /80\scm/ })).toHaveCount(1);
+    await counter.close();
+
+    // The old link opens nothing by now, and nobody has heard of the new one. Only the same press brings it.
+    const before = page.url();
+    await page.getByRole("button", { name: "Make a new one" }).click();
+    const yes = page.getByRole("button", { name: "Yes, the old one stops working" });
+    lose();
+    await yes.click();
+    await expect(dropped(page)).toBeVisible();
+    await page.waitForTimeout(400);
+    await expect(head(page, "We are looking for the star’s coat.")).toBeVisible();
+    await yes.click();
+    await expect.poll(() => page.url()).not.toBe(before);
+    await expect(head(page, "We are looking for the star’s coat.")).toBeVisible();
+    await page.reload();
+    await expect(head(page, "We are looking for the star’s coat.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Take this hook down" }).click();
+    lose();
+    await page.getByRole("button", { name: "Yes, take it down" }).click();
+    await expect(page.getByRole("heading", { name: "Taken down. Nothing about it is left here." })).toBeVisible();
+    onlyLost(troubles, /status of 404/);
+  });
+
+  test("an old coat goes into the basket once, and out of it once", { tag: "@server" }, async ({ page }) => {
+    const lose = await loses(page);
+    await page.goto("/practice/pool");
+    await page.getByRole("radio", { name: "star" }).check({ force: true });
+    await page.getByRole("textbox", { name: /^Sleeve/ }).fill("58");
+    await page.getByRole("textbox", { name: /^Width/ }).fill("44");
+    await page.getByRole("radio", { name: "One that is too small" }).check({ force: true });
+    await page.getByRole("button", { name: "Put up the hook" }).click();
+    await expect(head(page, "A coat is here for the star.")).toBeVisible();
+    await page.goto(`/practice/counter#collect/${(await page.locator("strong[aria-label]").first().textContent())!}`);
+    const again = async (name: string) => {
+      const button = page.getByRole("button", { name, exact: true });
+      lose();
+      await button.click();
+      await expect(dropped(page)).toBeVisible();
+      await page.waitForTimeout(400);
+      await button.click();
+      await expect(dropped(page)).toHaveCount(0);
+    };
+    await again("It fits");
+    await again("Yes");
+    await expect(page.getByText("Put the old one in the basket. Check it later, not in front of them.")).toBeVisible();
+    await page.getByRole("link", { name: "Back to the counter" }).click();
+    await expect(page.getByRole("link", { name: /^Check old coats/ })).toContainText("1 in the basket");
+    await page.getByRole("link", { name: /^Check old coats/ }).click();
+    await again("Not fit to wear");
+    await expect(page.getByText("A coat from home is out of the basket.")).toBeVisible();
+  });
+});
+
 test.describe("for a grown-up", () => {
   test("a coat that is kept for them says so by itself, and so does one that is not any more", { tag: "@server" }, async ({ page, troubles }) => {
     const lose = await loses(page);

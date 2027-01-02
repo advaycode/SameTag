@@ -1,0 +1,218 @@
+[
+  {
+    "id": "yellow",
+    "title": "Yellow puffer coat",
+    "color": "#f9c130",
+    "sleeve": 65.7,
+    "width": 45.7,
+    "hung": {
+      "url": "/closet/pool/yellow.webp",
+      "width": 688,
+      "height": 720,
+      "ppcm": 11.05,
+      "hook": [
+        331.9,
+        7.5
+      ],
+      "cuffL": [
+        68.7,
+        656.4
+      ],
+      "cuffR": [
+        612.7,
+        650.8
+      ],
+      "hanger": true
+    },
+    "sha": "3f807b8cd74f25856eb461416261374e932fec7bac2ab100c1b0550bea448a53"
+  },
+  {
+    "id": "gray",
+    "title": "Gray parka",
+    "color": "#787e86",
+    "sleeve": 56,
+    "width": 40.8,
+    "hung": {
+      "url": "/closet/pool/gray.webp",
+      "width": 598,
+      "height": 720,
+      "ppcm": 12.313,
+      "hook": [
+        299.2,
+        16.7
+      ],
+      "cuffL": [
+        53.8,
+        652.6
+      ],
+      "cuffR": [
+        546.6,
+        655.3
+      ],
+      "hanger": true
+    },
+    "sha": "0eac448ea2399218dc56a03108327b609c1e6630a5eb404d3e139fff8317de74"
+  },
+  {
+    "id": "blue",
+    "title": "Blue fleece coat",
+    "color": "#3a62a0",
+    "sleeve": 48,
+    "width": 36.6,
+    "hung": {
+      "url": "/closet/pool/blue.webp",
+      "width": 784,
+      "height": 720,
+      "ppcm": 14.444,
+      "hook": [
+        378.2,
+        7.6
+      ],
+      "cuffL": [
+        70.5,
+        606.1
+      ],
+      "cuffR": [
+        717.6,
+        618.4
+      ],
+      "hanger": true
+    },
+    "sha": "4aaa7a2f07be1aad509170527b5bfce6094f56c42d47d30af3c7682318d05519"
+  },
+  {
+    "id": "mint",
+    "title": "Mint puffer coat",
+    "color": "#96c6b2",
+    "sleeve": 40,
+    "width": 34.4,
+    "hung": {
+      "url": "/closet/pool/mint.webp",
+      "width": 816,
+      "height": 720,
+      "ppcm": 16.792,
+      "hook": [
+        400.1,
+        7.7
+      ],
+      "cuffL": [
+        40.3,
+        574.1
+      ],
+      "cuffR": [
+        773.9,
+        570.9
+      ],
+      "hanger": true
+    },
+    "sha": "0c0838af78f332e465b3f0f9e8f0cb29bd4e78def87b24d1003bce3fc936620b"
+  },
+  {
+    "id": "green",
+    "title": "Green duffle coat",
+    "color": "#3a5c46",
+    "sleeve": 72,
+    "width": 54.3,
+    "hung": {
+      "url": "/closet/pool/green.webp",
+      "width": 527,
+      "height": 720,
+      "ppcm": 9.154,
+      "hook": [
+        265.2,
+        9.4
+      ],
+      "cuffL": [
+        49.6,
+        592.2
+      ],
+      "cuffR": [
+        480.2,
+        591.9
+      ],
+      "hanger": true
+    },
+    "sha": "f35d4888221f4cc2a0a0f247e03fb866a0ab530b14aa2a90240ea38ec4831533"
+  },
+  {
+    "id": "brown",
+    "title": "Brown duffle coat",
+    "color": "#8d6542",
+    "sleeve": 57,
+    "width": 43.0,
+    "hung": {
+      "url": "/closet/pool/brown.webp",
+      "width": 527,
+      "height": 720,
+      "ppcm": 11.563,
+      "hook": [
+        265.2,
+        9.4
+      ],
+      "cuffL": [
+        49.6,
+        592.2
+      ],
+      "cuffR": [
+        480.2,
+        591.9
+      ],
+      "hanger": true
+    },
+    "sha": "74a272e3bb1fa9f54c676cf6259268ed3d3acb6b15c64de2a1e967fea66cecff"
+  },
+  {
+    "id": "lilac",
+    "title": "Lilac puffer coat",
+    "color": "#ccb8e9",
+    "sleeve": 50,
+    "width": 43.0,
+    "hung": {
+      "url": "/closet/pool/lilac.webp",
+      "width": 816,
+      "height": 720,
+      "ppcm": 13.434,
+      "hook": [
+        400.1,
+        7.7
+      ],
+      "cuffL": [
+        40.3,
+        574.1
+      ],
+      "cuffR": [
+        773.9,
+        570.9
+      ],
+      "hanger": true
+    },
+    "sha": "1abf4057c08788aa5b274098930193939469f24f908edad896ea5fab258000a2"
+  },
+  {
+    "id": "olive",
+    "title": "Olive parka",
+    "color": "#76724a",
+    "sleeve": 42,
+    "width": 30.6,
+    "hung": {
+      "url": "/closet/pool/olive.webp",
+      "width": 598,
+      "height": 720,
+      "ppcm": 16.418,
+      "hook": [
+        299.2,
+        16.7
+      ],
+      "cuffL": [
+        53.8,
+        652.6
+      ],
+      "cuffR": [
+        546.6,
+        655.3
+      ],
+      "hanger": true
+    },
+    "sha": "6c619ef6d3f95c54035a1cd68777ee9de1fb5095a0544786ebe6a26fcc50d752"
+  }
+]

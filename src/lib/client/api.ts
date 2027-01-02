@@ -20,8 +20,11 @@ import {
   type FamilyRequest,
   type HandInRequest,
   type HangRequest,
+  type HooksRequest,
   type ImageKind,
+  type JoinRequest,
   type ModelRequest,
+  type PoolResponse,
   type SmallResponse,
   type TagDTO,
   type TakesDTO,
@@ -115,6 +118,17 @@ export function createApi(where: Where, fetchImpl: typeof fetch = (...args) => a
   }
 
   const get = <T>(path: string, signal?: AbortSignal) => send<T>(path, { signal });
+
+  /**
+   * The server knows a press again by the cookie, too. Most pages ask for
+   * something when they open, so they have it. One that has not been answered
+   * yet asks for something small before its first press.
+   */
+  async function met(): Promise<void> {
+    if (first) await first;
+    if (!first) await get(`${base}/small`);
+  }
+
   const post = <T>(path: string, body: unknown, signal?: AbortSignal, headers: Record<string, string> = {}) =>
     send<T>(path, { method: "POST", headers: { ...write, "Content-Type": "application/json", ...headers }, body: JSON.stringify(body), signal });
   const form = <T>(path: string, fields: Record<string, Blob | string | null>, headers: Record<string, string> = {}, signal?: AbortSignal) => {
@@ -139,6 +153,7 @@ export function createApi(where: Where, fetchImpl: typeof fetch = (...args) => a
     const mine = open?.what === what && open.photo === photo ? open : { what, photo, id: newId() };
     open = mine;
     try {
+      await met();
       const answer = await press({ [PRESS_HEADER]: mine.id });
       if (open === mine) open = null;
       return answer;
@@ -167,6 +182,11 @@ export function createApi(where: Where, fetchImpl: typeof fetch = (...args) => a
     /** The key is in the body, because addresses are written down on the way. */
     look: (key: string) => post<FamilyDTO>(`${base}/small/family`, { key, act: "look" } satisfies FamilyRequest),
     family: (body: FamilyRequest) => press<FamilyDTO | { gone: true }>(`${base}/small/family`, body),
+
+    /** One more kid in the coat pool. */
+    join: (body: JoinRequest) => press<PoolResponse>(`${base}/pool/join`, body),
+    lookAt: (key: string) => post<PoolResponse>(`${base}/pool/hooks`, { key, act: "look" } satisfies HooksRequest),
+    hooks: (body: HooksRequest) => press<PoolResponse>(`${base}/pool/hooks`, body),
 
     /** `agreed` has to be the date of the terms that were on the screen. `coat` is what the picture will be of. */
     sendPhoto: (photo: Blob, agreed: typeof TERMS_DATE, coat: string, signal?: AbortSignal) =>

@@ -1,0 +1,60 @@
+/* A white card with a picture on it, over a kid's hook. */
+
+.picture {
+  display: block;
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  color: var(--ink);
+}
+
+.cards {
+  display: grid;
+  /* Six in a row, or fewer where a finger would not find them. */
+  grid-template-columns: repeat(auto-fill, minmax(max(2.75rem, (100% - 3.75rem) / 6), 1fr));
+  gap: 0.75rem;
+  max-width: 29.25rem;
+  margin-top: 0.875rem;
+}
+
+.cards label {
+  position: relative;
+  cursor: pointer;
+}
+
+.cards svg {
+  width: 100%;
+  height: auto;
+  transition: transform 160ms var(--out);
+}
+
+.cards label:hover svg {
+  transform: translateY(-2px);
+}
+
+/* Dark, because what is white can still be pressed. */
+.cards input:checked + svg {
+  background: var(--ink);
+  color: var(--card);
+  outline: 2px solid var(--on-wall);
+}
+
+.cards input:focus-visible + svg {
+  outline: 3px solid var(--on-wall);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .cards input:checked + svg {
+    outline: 4px solid Highlight;
+  }
+}
+
+/* It hangs over a hook already. */
+.cards input:disabled + svg {
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}

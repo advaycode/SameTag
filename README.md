@@ -7,6 +7,11 @@ thing back: a small coat that some kid has outgrown, in a size the closet is mis
 two with the same number on both halves: one leaves with the big coat, the other goes on the small one.
 No small coat? Take the big one anyway.
 
+Then the small coats go round, in a **coat pool** that many families share. For each kid somebody types in two
+lengths from a tape measure. When a coat gets too small, the app works out which smaller kid it fits, and the
+coat moves on. So one coat that comes in can help several kids in a row. A children's home can put up its kids
+like any family. [docs/POOL.md](docs/POOL.md) says how it works.
+
 That works only if people want the big coats. So one adult volunteer is photographed once, and the
 Clothsy AI try-on API shows every one of them on a person, not on a hanger.
 
@@ -21,19 +26,21 @@ Built for HackTheFashion Global '26, track **Fashion for Everyone**.
 **[Try it in your browser: advaycode.github.io/SameTag](https://advaycode.github.io/SameTag/)**. That is the
 practice closet, all of it in your own browser. Nothing you do there is sent anywhere.
 
-**Status.** The calls to Clothsy are written against its published docs and tested with scripted answers. The
-demo pictures are stand-ins until its try-on API, down for every team since December, is back
-([the organizers' note](https://hackthefashion-global-26.devpost.com/updates/48457-important-update-hackthefashion-global-26-api-services-hackathon-extension)).
-Then a key and two consenting adults are all it takes: [docs/SMOKE_TEST.md](docs/SMOKE_TEST.md) is that first run.
+**Status.** No live picture has been made yet. The calls to Clothsy are written against its published docs and
+tested with scripted answers, and the demo pictures are stand-ins: its try-on API was down for every team in the
+last week of December, and is [back since January 1](https://hackthefashion-global-26.devpost.com/updates/48579-we-re-back-online-200-free-api-credits-applications-reopened).
+The first live run takes a key and two consenting adults: [docs/SMOKE_TEST.md](docs/SMOKE_TEST.md).
 
-## Try it in three minutes
+![The coat pool: a man in a camel coat, the yellow coat he brought, and four kids' hooks from big to small, each with a picture over it](docs/screens/pool.jpg)
+
+## Try it yourself
 
 Open [the practice closet](https://advaycode.github.io/SameTag/), or [start it here](#run-it) and open
 http://localhost:3000/practice. Its coats are our own, sewn in 3D, and the two people who wear them
 [do not exist](art/people/README.md): AI made them. It needs no code, no photo and no key, every visitor
 gets a private copy, and every page of it says that it is practice. The first screen says the whole swap in
-four steps, and the menu is the same on every page: Coats, Kids' coats, How it works, Volunteers. You can be
-everybody:
+four steps, and the menu is the same on every page: Coats, Kids' coats, Coat pool, How it works, Volunteers.
+You can be everybody:
 
 1. **Coats.** Press "See the coats". The arrows beside the coat bring the next one. You can push the coats too:
    finger, mouse, wheel or arrow keys. The coat you pushed is on the volunteer once it has passed. Tap the
@@ -56,12 +63,17 @@ everybody:
 5. **The other half.** Look at your pickup page again: "The other half went home. It fit." With the two tabs side
    by side you can watch it change.
 6. **Kids' coats.** Go back to the coats and press "Kids' coats" in the menu. The way there goes through the
-   hole in the tag, and through the coats on the rail. Measure a jacket that fits the child now and type a
+   hole in the tag, and through the coats on the rail. Measure a hoodie or a jacket that fits the child now and type a
    sleeve and a width. With 58 and 44 all three coats fit. With 80 and 60 nothing does: the yarn at each cuff
    shows how much of the arm a coat would leave bare, and the page asks whether the closet should look for one,
    with the size on a tag or not. A coat that is 2 cm too small at most can be kept all the same: 62 and 42
    show that.
-7. **A whole rail.** "Volunteers", in the menu, leads to the same counter. Press "Check the pictures", and
+7. **The coat pool.** It opens with an example. One coat came in, and four kids wait. Press "Pass them down":
+   the yellow coat goes to the biggest one, that one's old coat to the next, and so on. "Let them grow" goes on
+   with the same coats, and "Try a smaller coat" shows a shorter line. Then press "Get a coat for a kid" and put
+   up a hook of your own: a picture, "None", and a jacket of 58 and 44 cm. A coat is kept for it, with a code for
+   the counter. With 52 and 39 the closet has to look for one.
+8. **A whole rail.** "Volunteers", in the menu, leads to the same counter. Press "Check the pictures", and
    there "Make all 7 once more": now you see the queue at work, and one picture comes out wrong on purpose.
    Then check them, "It matches" or "It doesn't" for each: until somebody has, the rail shows the volunteer
    without that coat.
@@ -156,6 +168,7 @@ Print the [tag](docs/print/tag.pdf) at 100% on stiff white card.
 | A visitor's picture | On Clothsy's server. This app holds only the link. | The link dies after 24 hours. |
 | The volunteer's photo and pictures | `.data/` on this server | Until a volunteer presses one button, or the release ends. |
 | Coats, tags and sizes | `.data/` on this server | Until a volunteer removes them. A child's size goes 30 days after it is filled, or after 30 days in which no volunteer read it. A finished swap (its number and the two coats, no name) stays until `.data/` is deleted. |
+| A kid's hook in the pool: a picture out of twelve, two lengths, and which coat they wear | `.data/` on this server | The two lengths go when a coat fits. The hook stays until the family takes it down, or until nobody has opened its link for 400 days. |
 | Who took what | Nowhere. A tag has a number and a private link, never a name. | |
 
 Clothsy keeps the photo, the coat picture and the result for 90 days, failed tries too. Its staff can see
@@ -180,7 +193,7 @@ disk. A serverless host, or two instances, will not work as it is.
   without the third. A missing key never turns into a simulation.
 - Point `SAMETAG_DATA_DIR` at the disk that survives a restart.
 - Serve it over HTTPS. Behind a proxy that rewrites the Host header, set `SAMETAG_PUBLIC_ORIGIN`.
-- `SAMETAG_CREDIT_FLOOR=50` keeps 50 of 100 credits for judging, restarts included. With 20 credits, use 6.
+- `SAMETAG_CREDIT_FLOOR=50` keeps 50 credits for judging, restarts included. With only 20 credits, use 6.
   When judging opens, set it to 0, and `SAMETAG_GLOBAL_GENERATION_CAP` to at least the credits that are
   left. Its default of 40 counts every try-on since the server started, the rail's coats included.
 - Give judges the access code privately, in Devpost's testing notes. Everybody can use `/practice`
@@ -202,19 +215,20 @@ Pages `npm run site:publish` does that: it puts the files on the branch `gh-page
 
 ## Tests
 
-`npm run test` runs 710 unit and integration tests, and `npm run test:e2e` runs 311 browser tests
-on two screen sizes. `npm run test:site` takes 186 of them and of its own to the copy without a server. The
-provider is scripted or simulated in all of them: no test can reach Clothsy or spend a credit. Three things
+`npm run test` runs 815 unit and integration tests, and `npm run test:e2e` runs 345 browser tests
+on two screen sizes. `npm run test:site` takes 214 of them and of its own to the copy without a server. The
+provider is scripted or simulated in all of them: no test can reach Clothsy or spend a credit. Four things
 they hold on to:
 
 - nothing leaves the device before a yes, and one button takes it all away again;
 - a double tap, a lost answer, a reload or a restart while the rail is dressed never pays twice;
-- no private link, no name and no family's code is in anything public.
+- no private link, no name and no family's code is in anything public;
+- in 4,000 small made-up towns, no possible plan for the coats is better than the one the pool picks.
 
 ## The code
 
 ```
-src/lib/closet/        which coat reaches which child: pure rules over tape lengths
+src/lib/closet/        which coat reaches which child, and who gets which one: pure rules over tape lengths
 src/lib/measure/       lengths as whole micrometers, so cm and inches never drift
 src/lib/tag/           the tag as one drawing: the paper one and the one on screen
 src/lib/client/        what the browser does: the photo, the consent, one try-on at a time
@@ -226,7 +240,7 @@ src/lib/server/
 src/components/home/   the rail: WebGL cloth, hangers and a tag on yarn, over ordinary HTML
 src/components/passage/ from the rail to the kids' coats, through the hole in the tag
 src/components/ui/     the menu, the four steps, and the rest that every page has
-src/components/        small/ (kids' coats), counter/ (volunteers), half/ (a tag's private page)
+src/components/        small/ (kids' coats), pool/ (the coat pool), counter/ (volunteers), half/ (a tag's private page)
 art/                   how the practice coats were sewn and rendered in Blender, and who wears them
 site/                  the copy without a server: its pages, and stand-ins for what only a server has
 film/                  the demo film: its words, its scenes and its sound (film/NOTES.md says how it is made)
@@ -238,9 +252,11 @@ opens its page.
 ## What it does not do
 
 - **It never says a coat fits a grown-up.** The AI picture shows a look. It can get lengths wrong.
-- **It never decides for a child.** A tape measure and a volunteer do. The rule (sleeve up to 6 cm
-  longer, width up to 12 cm wider) comes from 40 pairs of published youth jacket sizes and has not
-  been tried on real coats.
+- **It never sees a child.** It knows two lengths, and says which coats are long and wide enough to try. Whether
+  one really fits, the family says. The rule (sleeve up to 6 cm longer, width up to 12 cm wider) comes from 40
+  pairs of published youth jacket sizes and has not been tried on real coats.
+- **It promises one coat at a time.** The pool plans a whole line of kids, but it only tells a family about a
+  coat that hangs at the closet. No closet, family or children's home uses it yet.
 - **It does not check ages.** "I am 18 or older" is somebody's word. There is no face recognition.
 - **HEIC photos are refused** with a message. Clothsy takes JPEG and PNG.
 - **One closet per server.** Two places need two.

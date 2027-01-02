@@ -228,15 +228,21 @@ test("nobody is corrected in the middle of a number", async ({ page }) => {
 });
 
 test("the key that says next goes on to the next box, and never sends half a form", async ({ page }, { project }) => {
-  await page.goto("/practice/counter#small");
-  const words = page.getByLabel("What is it?");
-  await words.fill("A green parka");
-  // With a name and nothing else it could be taken in: the rest may stay empty.
-  for (const next of [page.getByLabel(/^Sleeve/), page.getByLabel(/^Width/), page.getByLabel("Number on their half of the tag"), page.getByRole("radio", { name: "No" })]) {
-    await page.keyboard.press("Enter");
-    await expect(next).toBeFocused();
-  }
-  await expect(page.getByRole("button", { name: "Take it in" })).toBeVisible();
+  /** With a name and nothing else it could be taken in: the rest may stay empty. */
+  const through = async (...boxes: Locator[]) => {
+    await page.goto("about:blank");
+    await page.goto("/practice/counter#small");
+    await page.getByLabel("What is it?").fill("A green parka");
+    for (const next of [page.getByLabel(/^Sleeve/), page.getByLabel(/^Width/), ...boxes, page.getByRole("radio", { name: "No" })]) {
+      await page.keyboard.press("Enter");
+      await expect(next).toBeFocused();
+    }
+    await expect(page.getByRole("button", { name: "Take it in" })).toBeVisible();
+  };
+  const half = page.getByLabel("Number on their half of the tag");
+  // No tag has gone home yet, so nobody is asked for the number of one.
+  await through();
+  await expect(half).toHaveCount(0);
 
   await page.goto("/practice/counter#hang");
   await page.getByLabel(/^Back/).press("Enter");
@@ -251,6 +257,8 @@ test("the key that says next goes on to the next box, and never sends half a for
   await expect(page.getByRole("button", { name: "They are taking it" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Navy peacoat, number 28, has gone home.")).toBeVisible();
+  // Its other half waits for a small coat now.
+  await through(half);
 
   await page.goto("/practice/small");
   const [sleeve, width] = [page.getByRole("textbox", { name: /^Sleeve/ }), page.getByRole("textbox", { name: /^Width/ })];
@@ -569,10 +577,20 @@ test("a picture stays in front until it is judged, and a new one never comes und
   await page.getByRole("button", { name: "It doesn’t" }).click();
   await expect(page.getByText("What is wrong?")).toBeVisible();
   checked = { [one]: true, [two]: null, [three]: true };
+  // The answers can be pressed again after a second, and a busy computer may need longer than that to look. So this looks when the next picture comes up.
+  const answers = await page.evaluateHandle((next) => {
+    const seen = { then: [] as string[] };
+    new MutationObserver((_, watch) => {
+      if (!document.querySelector("main h1")?.textContent?.startsWith(`${next} `)) return;
+      watch.disconnect();
+      seen.then = [...document.querySelectorAll<HTMLButtonElement>("main button")].filter((button) => /^It (matches|doesn’t)$/.test(button.textContent ?? "")).map((button) => (button.disabled ? "waits" : "can be pressed"));
+    }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+    return seen;
+  }, two);
   await look();
   await expect(name).toHaveText(new RegExp(`^${two} `));
   await expect(page.getByText("What is wrong?")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "It matches" })).toBeDisabled();
+  expect(await answers.evaluate((seen) => seen.then)).toEqual(["waits", "waits"]);
   await expect(page.getByRole("button", { name: "It matches" })).toBeEnabled();
 });
 

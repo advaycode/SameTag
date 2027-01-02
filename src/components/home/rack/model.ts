@@ -144,6 +144,8 @@ export function layout(W: number, H: number, aspect: number, { upright = W <= H 
 
   // On a low phone the tag is smaller, so that the buttons below it are on the screen.
   const mm = wide ? Math.min(free * 0.0031, W * 0.002) : Math.min((W * 0.86) / 180, Math.max(free * 0.00135, Math.min(free * 0.002, (free - 20.5 * rem) / 260)));
+  // The coat behind the tag may be as dark as the menu. On a phone on its side it stands a little further right, so that the menu ends before it.
+  const clear = Math.min(35.25 * rem, W - 6 - (TAG_WIDE / 2) * mm);
   // The tag hangs on the coat that waits. All of it should be on the screen.
   const inside = (W - 6 - (TAG_WIDE / 2) * k - cx) / S / (P / (P - COLLAR.z)) - COLLAR.upright;
   const near = 0.235 * P;
@@ -165,7 +167,7 @@ export function layout(W: number, H: number, aspect: number, { upright = W <= H 
     mm,
     tagX,
     tagTop,
-    tagAt: wide ? { x: W * 0.665, y: bar + free * 0.525 } : { x: W / 2, y: Math.max(railY + 0.6 * S, bar + free * 0.066) + 130 * mm },
+    tagAt: wide ? { x: Math.max(W * 0.665, clear), y: bar + free * 0.525 } : { x: W / 2, y: Math.max(railY + 0.6 * S, bar + free * 0.066) + 130 * mm },
     tight: wide ? Math.max(H / 72, W / 126) : Math.max(W / 47, H / 112),
     slotR,
     slotL,

@@ -135,10 +135,14 @@ export function Lengths({ fields, strict = false, optional = false, more = false
           );
         })}
       </div>
-      <p id={`${id}-how`} className={styles.how}>
-        {fields.map(([dimension]) => `${LENGTH_NAME[dimension]}: ${HOW_TO_TAPE[dimension]}`).join(" ")}
-        {optional ? " Not taped yet? Leave it empty." : ""}
-      </p>
+      <div id={`${id}-how`} className={styles.how}>
+        {fields.map(([dimension]) => (
+          <p key={dimension}>
+            <strong>{LENGTH_NAME[dimension]}:</strong> {HOW_TO_TAPE[dimension]}
+          </p>
+        ))}
+        {optional ? <p>Not taped yet? Leave it empty.</p> : null}
+      </div>
       <UnitSwitch />
     </div>
   );

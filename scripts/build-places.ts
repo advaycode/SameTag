@@ -1,6 +1,6 @@
 /**
- * The four little pictures in the menu of a phone: a coat, a small coat, the
- * tag and a hanger, from the app's own things.
+ * The five little pictures in the menu of a phone: a coat, a small coat, three
+ * that get smaller, the tag and a hanger, from the app's own things.
  *
  *   npx tsx scripts/build-places.ts
  */
@@ -28,8 +28,20 @@ const tag = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -34 ${TAG.widt
   <path d="${tagOutline()}${tagHoles(true)}" fill="#fbfaf7" fill-rule="evenodd" stroke="#15171a" stroke-width="7" stroke-linejoin="round"/>
 </svg>`;
 
+/** From the big kid to the small one. All three stand on one line. */
+const pool = async () => {
+  const row = await Promise.all(
+    ([["mint", 50, 60], ["blue", 66, 29], ["yellow", 80, 0]] as const).map(async ([id, height, left]) => {
+      const input = await sharp(path.join(CLOSET, "pool", `${id}.webp`)).trim().resize({ height }).png().toBuffer();
+      return { input, left, top: 88 - height };
+    }),
+  );
+  return sharp(await sharp({ create: { width: 120, height: SIZE, channels: 4, background: NOTHING } }).composite(row).png().toBuffer()).trim();
+};
+
 mkdirSync(TO, { recursive: true });
 void Promise.all([
+  pool().then((picture) => save("pool", picture, 10)),
   save("coat", sharp(path.join(CLOSET, "coats", "camel-overcoat.webp")).trim()),
   save("small", sharp(path.join(CLOSET, "small", "yellow-raincoat.webp")).trim(), 13),
   save("hanger", sharp(path.join(CLOSET, "props", "hanger.webp")).trim()),

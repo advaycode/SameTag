@@ -17,8 +17,8 @@ import type { Closet, Where } from "../closet/closet";
 import { keepPicture } from "../closet/pictures";
 import { practiceExample } from "../closet/practice";
 import type { StartAnswer } from "../closet/run";
-import type { Cut, NewPiece, Photo } from "../closet/store";
-import { counterView, pictureDTO } from "../closet/view";
+import type { Cut, NewPiece, Photo, Piece } from "../closet/store";
+import { counterView, pictureDTO, smallCoat } from "../closet/view";
 import type { AppContext } from "../context";
 import { cutGarment } from "../cutout";
 import { ensureSession, failure, guardWrite, json, readForm, readJson, takeLimits } from "../http";
@@ -162,7 +162,7 @@ export async function handleHandIn(ctx: AppContext, request: Request, where: Whe
   if (!parts.ok) return parts.response;
   const parsed = handInSchema.safeParse(parts.meta);
   if (!parsed.success) return failure(400, "BAD_REQUEST", "Something about this coat is missing or not a length.", {}, headers);
-  const { title, color, lengths, no, already, example } = parsed.data;
+  const { title, color, lengths, no, already, old, example } = parsed.data;
   if (no !== null && !closet.store.tagByNo(no)) return failure(404, "TAG_UNKNOWN", `No coat has left, or is being kept, with number ${no}.`, {}, headers);
 
   let coat: NewPiece | null;
@@ -174,9 +174,23 @@ export async function handleHandIn(ctx: AppContext, request: Request, where: Whe
     if (!shot.ok) return shot.response;
     coat = { title, color: shot.photo ? shot.color : (color ?? shot.color), lengths, photo: shot.photo, cut: shot.cut };
   }
+  if (old !== undefined) {
+    const piece = closet.store.wearable(old, coat);
+    return piece ? done(ctx, at, wearable(closet, piece), 201) : failure(404, "ALREADY_DONE", "That is not in the basket any more.", {}, headers);
+  }
   const result = closet.store.handIn({ ...coat, no, already });
   if (!result) return failure(409, "CLOSET_FULL", "The rail is full.", {}, headers);
-  return done(ctx, at, { kind: "handed-in", id: result.piece.id, title: result.piece.title, no: result.tag?.no ?? null, code: result.hanger?.code ?? null }, 201);
+  const { piece, tag, hanger } = result;
+  return done(ctx, at, { kind: "handed-in", id: piece.id, title: piece.title, no: tag?.no ?? null, code: hanger?.code ?? null, moves: closet.store.lineOf(piece.id) }, 201);
+}
+
+/** An old coat goes on: who it is for, and how many kids can move up because of it. */
+const wearable = ({ store }: Closet, { id, title }: Piece): CounterDone["said"] => ({ kind: "wearable", title, code: store.hangerFor(id)?.code ?? null, moves: store.lineOf(id) });
+
+/** How it went, and what they came in. That one may stay here now. */
+function collected({ store, where }: Closet, code: string, how: "fits" | "no" | "tries"): CounterDone["said"] {
+  const old = how === "fits" ? store.worn(store.hangerByCode(code)?.hook?.old ?? null) : null;
+  return { kind: "collected", how, old: old && smallCoat(where, old) };
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -278,11 +292,20 @@ export async function handleAct(ctx: AppContext, request: Request, where: Where)
     case "filled":
       return ok(store.filledElsewhere(act.id));
     case "small-home":
-      return ok(store.smallHome(act.id));
-    case "collected": {
-      const hanger = store.collected(act.code, act.fit);
-      if (!hanger) return missing("CODE_UNKNOWN", "Nothing is ready under that code.");
-      return done(ctx, at, { kind: "collected", fit: act.fit });
+      if (act.code === undefined) return ok(store.smallHome(act.id));
+      if (!store.smallHome(act.id, act.code)) return missing("ALREADY_DONE", "That is not here any more.");
+      return done(ctx, at, collected(closet, act.code, "fits"));
+    case "collected":
+      if (!store.hangerByCode(act.code)?.pieceId) return missing("CODE_UNKNOWN", "Nothing is ready under that code.");
+      if (!store.collected(act.code, act.id, act.how)) return missing("ALREADY_DONE", "Another coat is kept for them by now.");
+      return done(ctx, at, collected(closet, act.code, act.how));
+    case "old-back":
+      return ok(store.cameBack(act.code, act.id) !== null);
+    case "old-stays":
+      return ok(store.keepsOld(act.code));
+    case "wearable": {
+      const piece = store.wearable(act.id);
+      return piece ? done(ctx, at, wearable(closet, piece)) : missing("ALREADY_DONE", "That is not here any more.");
     }
     case "start-again":
       if (where !== "practice") return failure(403, "PRACTICE_ONLY", "Only a practice closet can start again.", {}, headers);

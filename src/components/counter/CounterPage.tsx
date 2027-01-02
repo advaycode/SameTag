@@ -18,6 +18,7 @@ import ui from "../ui/ui.module.css";
 import { useFresh } from "../ui/useFresh";
 import styles from "./counter.module.css";
 import { Collect, HandIn, HandOver, Missing } from "./door";
+import { CheckOld } from "./old";
 import { Figure, Title, WriteAgain, type Task } from "./parts";
 import { Check, Dress, Hang, Off, Sizes, Volunteer, runLine } from "./rail";
 import { useCounter, type Counter } from "./useCounter";
@@ -60,15 +61,17 @@ const NOW: readonly Verb[] = [
   { id: "missing", verb: "We didn’t have their size", task: Missing },
 ];
 
-/** Whenever there is time. */
+/** Whenever there is time. What is in the basket can help a kid, so then that comes first. */
 const LATER: readonly Verb[] = [
   { id: "hang", verb: "Hang a coat", task: Hang, line: ({ nextNo }) => `next is ${nextNo}` },
   { id: "dress", verb: "Make the pictures", task: Dress, line: runLine },
   { id: "check", verb: "Check the pictures", task: Check, line: checkLine },
   { id: "volunteer", verb: "The volunteer’s photo", task: Volunteer, line: ({ model }) => (model ? `until ${day(model.until, { year: true })}` : "nobody yet") },
   { id: "sizes", verb: "Sizes we are looking for", task: Sizes, line: sizesLine },
+  { id: "old", verb: "Check old coats", task: CheckOld, line: ({ basket }) => some(basket.length, "in the basket") },
   { id: "off", verb: "Take something off a rail", task: Off },
 ];
+const later = ({ basket }: CounterResponse) => (basket.length === 0 ? LATER : [...LATER].sort((a, b) => Number(b.id === "old") - Number(a.id === "old")));
 const TASKS = [...NOW, ...LATER];
 
 export function CounterPage({ where }: { where: Where }) {
@@ -156,11 +159,12 @@ function Menu({ state, paper }: { state: CounterResponse; paper: Pick<Counter, "
   return (
     <>
       <Title small>Pick what just happened.</Title>
-      <WriteAgain counter={paper} />
       <nav aria-label="Counter">
         <Verbs of={NOW} state={state} />
         <h2 className={styles.later}>When nobody is waiting</h2>
-        <Verbs of={LATER} state={state} />
+        {/* Paper does not know what the page knows, until somebody writes it. */}
+        <WriteAgain counter={paper} />
+        <Verbs of={later(state)} state={state} />
       </nav>
       <Score state={state} />
     </>

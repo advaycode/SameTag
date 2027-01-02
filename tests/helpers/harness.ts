@@ -128,6 +128,12 @@ export class Visitor {
     return (await response.json()) as T;
   }
 
+  /** A volunteer fetches what is kept under this code, and it is put on. */
+  async collected(code: string, how: "fits" | "no" | "tries" = "fits", where = "closet"): Promise<CounterDone> {
+    const coat = (await this.counter(where)).small.find(({ keptFor }) => keptFor === code);
+    return this.act({ act: "collected", code, id: coat!.id, how }, where);
+  }
+
   /** Anything a volunteer does that needs no picture. */
   async act(body: Record<string, unknown>, where = "closet"): Promise<CounterDone> {
     const response = await this.post(`/api/${where}/counter/act`, body);

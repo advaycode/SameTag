@@ -172,6 +172,40 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await expect(between).toBeVisible();
   });
 
+  test("everything on a hook that asks back", async ({ page }) => {
+    await page.goto("/practice/pool");
+    await page.getByRole("radio", { name: "star" }).check({ force: true });
+    await page.getByRole("textbox", { name: /^Sleeve/ }).fill("80");
+    await page.getByRole("textbox", { name: /^Width/ }).fill("60");
+    await page.getByRole("radio", { name: "None" }).check({ force: true });
+    await page.getByRole("checkbox", { name: /^Ask for this sleeve on a grown-up’s tag/ }).check();
+    await twice(page, page.getByRole("button", { name: "Put up the hook" }));
+    await expect(page.getByRole("heading", { name: "We are looking for the star’s coat." })).toBeVisible();
+    await page.waitForTimeout(700);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
+    for (const [name, yes, no] of [
+      ["Take this hook down", "Yes, take it down", "No, keep it"],
+      ["Make a new one", "Yes, the old one stops working", "No, keep this one"],
+    ] as const) {
+      const before = page.url();
+      await twice(page, page.getByRole("button", { name }));
+      await page.waitForTimeout(700);
+      await expect(page.getByRole("button", { name: yes })).toBeVisible();
+      expect(page.url()).toBe(before);
+      await page.getByRole("button", { name: no }).click();
+    }
+    await twice(page, page.getByRole("button", { name: "Keep the size off the tags" }));
+    await page.waitForTimeout(700);
+    await expect(page.getByText(/^It is on no tag\./)).toBeVisible();
+  });
+
+  test("Pass them down, and the coats have a moment to get there", async ({ page }) => {
+    await page.goto("/practice/pool");
+    await twice(page, page.getByRole("button", { name: "Pass them down" }));
+    await page.waitForTimeout(700);
+    await expect(page.getByRole("button", { name: "Let them grow" })).toBeVisible();
+  });
+
   test("what opens or changes where it stands", async ({ page }) => {
     await page.goto("/practice/small");
     await twice(page, page.getByRole("button", { name: "Use inches" }));
@@ -199,7 +233,7 @@ test("everything that can be pressed is as tall as a finger", { tag: "@server" }
         .map((it) => ({ says: (it.getAttribute("aria-label") ?? it.textContent ?? "").trim().slice(0, 40), height: Math.round(it.getBoundingClientRect().height) }))
         .filter(({ height }) => height > 0 && height < 44),
     );
-  for (const at of ["/", "/practice", "/practice/small", "/practice/counter", "/practice/counter#sizes", "/practice/counter#dress", "/practice/counter#small"]) {
+  for (const at of ["/", "/practice", "/practice/small", "/practice/pool", "/pool", "/practice/counter", "/practice/counter#sizes", "/practice/counter#dress", "/practice/counter#small", "/practice/counter#old"]) {
     await page.goto(at);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await page.waitForTimeout(300);

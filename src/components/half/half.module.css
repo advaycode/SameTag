@@ -117,6 +117,11 @@
     position: relative;
   }
 
+  /* Nothing is above these words but the menu. */
+  .page[data-empty] .words {
+    padding-top: calc(var(--bar) + 1.25rem);
+  }
+
   /* The coat is longer than its place. It fades out there, and is gone before the tag in front of it ends. */
   .words::before {
     position: absolute;

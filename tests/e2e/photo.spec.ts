@@ -51,9 +51,9 @@ test.describe("on the wall of the visitor", () => {
     await picks(page, await betweenTwoWalls());
     await agrees(page);
     await shoot("two-walls", { whole: true });
+    const menu = () => page.getByRole("navigation", { name: "SameTag" }).getByRole("link").all();
     for (const words of [
-      page.getByRole("link", { name: "Coats", exact: true }),
-      page.getByRole("link", { name: "Volunteers" }),
+      ...(await menu()),
       page.getByText(/^See it on you\./).first(),
       inFront(page),
       page.getByText(/^Free\. /),
@@ -63,6 +63,15 @@ test.describe("on the wall of the visitor", () => {
       page.getByRole("button", { name: "Remove my photo" }),
     ]) {
       expect(await readable(words), (await words.textContent())!).toBeGreaterThanOrEqual(CLEAR);
+    }
+
+    // They come closer, and the other wall is behind more of the words.
+    await page.getByRole("button", { name: "Take it", exact: true }).click();
+    const tag = page.locator("[data-for=tag]");
+    await expect(tag.getByRole("button", { name: "I’ll take it" })).toBeVisible();
+    await shoot("two-walls-tag", { whole: true });
+    for (const words of [...(await menu()), tag.getByRole("heading"), tag.getByText(/^It’s yours to keep/), tag.getByRole("button", { name: "How was this picture made?" }), tag.getByRole("button", { name: "Back to the rail" })]) {
+      expect(await readable(words), `closer: ${await words.textContent()}`).toBeGreaterThanOrEqual(CLEAR);
     }
   });
 

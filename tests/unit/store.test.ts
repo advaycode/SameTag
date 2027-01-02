@@ -65,7 +65,7 @@ describe("what a tag is matched with", () => {
     const child = t.child(59, 40);
     t.bring(62, 41, null, false);
     expect(t.store.counts()).toMatchObject({ smallIn: 1, extra: 1, smallOut: 0 });
-    t.store.collected(child.code, true);
+    t.store.collected(child.code, child.pieceId!, "fits");
     expect(t.store.counts()).toMatchObject({ smallIn: 1, extra: 1, smallOut: 1 });
   });
 
@@ -88,7 +88,7 @@ describe("what a tag is matched with", () => {
     const t = setup();
     const child = t.child(59, 40);
     t.bring(62, 41);
-    t.store.collected(child.code, true);
+    t.store.collected(child.code, child.pieceId!, "fits");
     t.clock.advance(29 * DAY);
     expect(t.store.hangerByKey(child.key)).not.toBeNull();
     t.clock.advance(2 * DAY);
@@ -132,7 +132,7 @@ describe("one tag, two halves", () => {
     expect(t.store.hangerFor(piece.id)?.code).toBe(child.code);
     expect(t.store.wentHome(tag)).toBe(false);
 
-    expect(t.store.collected(child.code, true)?.id).toBe(child.id);
+    expect(t.store.collected(child.code, child.pieceId!, "fits")?.id).toBe(child.id);
     expect(t.store.wentHome(tag)).toBe(true);
     expect(t.store.counts()).toMatchObject({ smallIn: 1, smallOut: 1, coatsOut: 1, waiting: 0, extra: 1 });
   });
@@ -148,7 +148,7 @@ describe("one tag, two halves", () => {
     // Somebody else brings that size. The rail asks for the next one, the torn half still says what it said.
     const next = t.child(70, 47);
     t.bring(62, 41, over.no, false);
-    t.store.collected(child.code, true);
+    t.store.collected(child.code, child.pieceId!, "fits");
     expect([tag.asked, over.asked]).toEqual([{ from: 59, to: 65 }, { from: 59, to: 65 }]);
     expect(t.store.askOfTag(tag)).toEqual({ from: 70, to: 76 });
 
@@ -381,11 +381,11 @@ describe("a child's place in line", () => {
     const first = t.child(60, 40);
     const second = t.child(60, 40);
     const { piece } = t.bring(63, 44);
-    expect(t.store.collected(first.code, false)?.id).toBe(first.id);
+    expect(t.store.collected(first.code, first.pieceId!, "no")?.id).toBe(first.id);
     expect(t.store.hanger(first.id)).toMatchObject({ status: "waiting", since: first.since, tried: [piece.id] });
     // It goes straight to the next child it reaches.
     expect(t.store.hanger(second.id)).toMatchObject({ status: "ready", pieceId: piece.id });
-    expect(t.store.collected(second.code, false)).not.toBeNull();
+    expect(t.store.collected(second.code, second.pieceId!, "no")).not.toBeNull();
     expect(t.store.piece(piece.id)?.status).toBe("rail");
     expect(t.store.counts().smallOut).toBe(0);
   });
@@ -485,7 +485,7 @@ describe("a child's place in line", () => {
     const [loose, close] = [t.bring(65, 50).piece, t.bring(61, 43).piece];
     const child = t.child(60, 40);
     expect(child.pieceId).toBe(close.id);
-    t.store.collected(child.code, false);
+    t.store.collected(child.code, child.pieceId!, "no");
     expect(t.store.hanger(child.id)).toMatchObject({ status: "ready", pieceId: loose.id, tried: [close.id] });
     t.store.remove(loose.id);
     expect(t.store.hanger(child.id)).toMatchObject({ status: "waiting", pieceId: null });

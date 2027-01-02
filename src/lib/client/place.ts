@@ -32,12 +32,15 @@ export function holdPlace(instead: () => HTMLElement | null): () => void {
   };
 }
 
+const TITLE = "main h1";
+
 /**
  * Remembers what has the keyboard now. Call the answer once the page has
  * changed: if the pressed button was switched off or is gone, and the
- * keyboard's place went with it, it goes back there, or to `instead`.
+ * keyboard's place went with it, it goes back there, or to `instead`, or to
+ * the title of the page if that is gone, too.
  */
-export function keepPlace(instead = "main h1"): () => void {
+export function keepPlace(instead = TITLE): () => void {
   const pressed = document.activeElement;
   // Safari gives a button that is clicked or tapped no focus. No place was lost then, and
   // moving it would take whoever listens to an iPhone away from the button they pressed.
@@ -45,7 +48,7 @@ export function keepPlace(instead = "main h1"): () => void {
   return () => {
     setTimeout(() => {
       if (document.activeElement !== document.body) return;
-      const other = document.querySelector<HTMLElement>(instead);
+      const other = document.querySelector<HTMLElement>(instead) ?? document.querySelector<HTMLElement>(TITLE);
       // A button that is still there may have become another one, and be switched off for a moment.
       if (pressed.isConnected && !pressed.matches(":disabled")) pressed.focus({ preventScroll: true });
       else if (other) {
@@ -54,6 +57,14 @@ export function keepPlace(instead = "main h1"): () => void {
       }
     }, 80);
   };
+}
+
+/** How a page scrolls by itself. For whoever wants nothing to move it is there at once. */
+export const gently = (): ScrollBehavior => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
+/** To the first thing in a form that is still missing. What is wrong with it gets its mark with the next picture on the screen, so it is looked for after that. */
+export function toGap(form: HTMLElement | null, what: string): void {
+  requestAnimationFrame(() => form?.querySelector<HTMLElement>(what)?.focus());
 }
 
 /** What a phone's keyboard comes up for. */

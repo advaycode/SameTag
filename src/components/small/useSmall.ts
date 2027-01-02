@@ -8,7 +8,7 @@ import { herePath } from "@/lib/client/address";
 import { createApi, explain, unanswered, type Where } from "@/lib/client/api";
 import { openHash, useHash } from "@/lib/client/hash";
 import { keepPlace } from "@/lib/client/place";
-import type { FamilyDTO, FamilyRequest, SmallCoatDTO, SmallResponse } from "@/lib/shared/contract";
+import type { Card, FamilyDTO, FamilyRequest, SmallCoatDTO, SmallResponse } from "@/lib/shared/contract";
 import type { UiError } from "@/lib/shared/errors";
 
 /** Everything the children's page knows and can do. It has no way to a try-on, on purpose. */
@@ -130,10 +130,11 @@ export function useSmall(where: Where, first: SmallResponse) {
       window.scrollTo(0, 0);
     });
 
-  const act = (what: Exclude<Wanted, "ask">) =>
+  /** `card`: the picture over the hook that they want. */
+  const act = (what: Exclude<Wanted, "ask">, card?: Card) =>
     attempt(what, async () => {
       if (key === null) return;
-      const family = await api.family({ key, act: what });
+      const family = await api.family({ key, act: what, card });
       setHeard({ key, family: "gone" in family ? null : family, said: "taken-down" });
     });
 
