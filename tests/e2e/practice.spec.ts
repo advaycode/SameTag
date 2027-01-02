@@ -152,7 +152,7 @@ test.describe("what happens", () => {
     await expect(page.getByText("One of these pictures is wrong on purpose.")).toBeVisible();
     for (let done = 1; done <= parts.length; done += 1) {
       await expect(page.getByText(`${done} of ${parts.length}`, { exact: true })).toBeVisible();
-      if ((await page.getByRole("heading", { level: 1 }).textContent())!.startsWith("29")) {
+      if ((await page.getByRole("heading", { level: 1 }).textContent())!.startsWith("No.\u00a029")) {
         await shoot("practice-wrong", { whole: true });
         await page.getByRole("button", { name: "It doesn’t" }).click();
         await page.getByRole("button", { name: "The color" }).click();

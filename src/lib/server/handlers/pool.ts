@@ -72,7 +72,7 @@ export async function handleHooks(ctx: AppContext, request: Request, where: Wher
   if (hooks.length === 0) return failure(404, "FAMILY_UNKNOWN", "There are no hooks under this link.", {}, headers);
   // Only a hook that is on this very link.
   const id = "id" in act ? hooks.find((hook) => hook.id === act.id)?.id : undefined;
-  if ("id" in act && id === undefined) return failure(404, "ALREADY_DONE", "That hook is not here any more.", {}, headers);
+  if ("id" in act && id === undefined) return failure(404, "ALREADY_DONE", "That hook is not here anymore.", {}, headers);
 
   let worked = true;
   switch (act.act) {

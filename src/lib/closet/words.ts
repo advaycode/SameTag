@@ -33,6 +33,9 @@ export const HOW_TO_TAPE: Record<Dimension, string> = {
   backLength: "neck seam to hem.",
 };
 
+/** For whoever looks at home for a coat in the size a tag asks for. Most people would start at the shoulder, and find that no coat of theirs is long enough. */
+export const TAPE_LINE = `Measure ${HOW_TO_TAPE.sleeveReach}`;
+
 /** "Sleeve 84 cm, width 56 cm". A length nobody has taped is said, not guessed. */
 export function sizeLine(lengths: Partial<Record<Dimension, number | null>>, unit: Unit, whose?: string): string {
   const parts = (["sleeveReach", "flatWidth"] as const).map((dimension) => {

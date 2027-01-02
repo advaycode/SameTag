@@ -124,7 +124,7 @@ async function fill(page: Page, { card, sleeve, width, has, tag = false }: { car
   await form.getByRole("textbox", { name: /^Sleeve/ }).fill(sleeve);
   await form.getByRole("textbox", { name: /^Width/ }).fill(width);
   await form.getByRole("radio", { name: has ? "One that is too small" : "None" }).check({ force: true });
-  const ask = form.getByRole("checkbox", { name: /^Ask for this sleeve on a grown-up’s tag/ });
+  const ask = form.getByRole("checkbox", { name: /^Ask for this sleeve length on a grown-up’s tag/ });
   await expect(ask).not.toBeChecked();
   if (tag) await ask.check();
 }
@@ -171,7 +171,7 @@ test.describe("a hook", () => {
     await fill(page, { card: "star", sleeve: "50", width: "35", has: true, tag: true });
     await press(page, "Put up the hook");
     await expect(page.getByRole("heading", { name: "We are looking for the star’s coat." })).toBeVisible();
-    await expect(page.getByText("The sleeve goes on the next free tag, with no name. Look here again to see if one has come.")).toBeVisible();
+    await expect(page.getByText("The sleeve length goes on the next free tag, with no name. Look here again to see if one has come.")).toBeVisible();
     await shoot("hook-waiting", { whole: true });
     await press(page, "Put up another hook");
     await expect(page.getByRole("heading", { name: "Put up another hook." })).toBeFocused();
@@ -364,7 +364,7 @@ test.describe("in the real closet", { tag: "@server" }, () => {
     await fill(page, { card: "apple", sleeve: String(sleeve), width: String(width), has: false, tag: true });
     await press(page, "Put up the hook");
     await expect(page.getByRole("heading", { name: "We will look for the apple’s coat." })).toBeVisible();
-    await expect(page.getByText("A volunteer reads it first. The sleeve goes on the next free tag, with no name. Look here again to see if one has come.")).toBeVisible();
+    await expect(page.getByText("A volunteer reads it first. The sleeve length goes on the next free tag, with no name. Look here again to see if one has come.")).toBeVisible();
     await shoot("hook-asked", { whole: true });
 
     await somebody(browser, async (staff) => {

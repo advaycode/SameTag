@@ -82,7 +82,7 @@ test("Back finds the private page again, with the words to say at the counter", 
   await keepsThePlace(page);
   const code = (await page.locator("strong").first().textContent())!;
   expect(code).toMatch(/^[A-Z]{3}-\d{3}$/);
-  await expect(page.getByText("Save this page. In practice its link opens only in this browser.")).toBeVisible();
+  await expect(page.getByText("Save this page. In this demo its link opens only in this browser.")).toBeVisible();
   await shoot("small-private", { whole: true });
   // Without https a browser lets no page copy anything. A button that does nothing would be worse than none.
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
@@ -99,7 +99,7 @@ test("Back finds the private page again, with the words to say at the counter", 
   }
 
   // Every answer takes the button it was given with away, and never the keyboard's place.
-  await page.getByRole("button", { name: "We don’t need it any more" }).press("Enter");
+  await page.getByRole("button", { name: "We don’t need it anymore" }).press("Enter");
   await keepsThePlace(page);
   await page.getByRole("button", { name: "Yes, put it back" }).press("Enter");
   await expect(page.getByRole("heading", { name: "Taken down. Nothing about it is left here." })).toBeVisible();

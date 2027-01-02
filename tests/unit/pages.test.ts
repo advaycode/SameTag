@@ -92,6 +92,14 @@ describe("what a grown-up's half of the tag says", () => {
     expect(read("practice", { status: "taken" })).not.toContain("address and hours");
   });
 
+  it("says where to lay the tape for as long as a small coat is asked for", () => {
+    const read = (over: Partial<TagDTO>) => renderToStaticMarkup(createElement(HalfPage, { where: "closet", wall: "#dfe3e5", tagKey: "k", data: tag(over) })).replace(/<[^>]+>/g, "");
+    const how = "Measure from the middle of the back of the neck, over the shoulder, to the end of the sleeve.";
+    expect(read({ status: "aside" })).toContain(how);
+    expect(read({})).toContain(how);
+    for (const over of [{ ask: null }, { status: "aside", ask: null }, { other: "small-coat" }, { other: "home" }] as const) expect(read(over)).not.toContain("Measure");
+  });
+
   it("has its link to copy for as long as there is something to come back for", () => {
     const read = (over: Partial<TagDTO>, where: "practice" | "closet" = "closet") => renderToStaticMarkup(createElement(HalfPage, { where, wall: "#dfe3e5", tagKey: "k", data: tag(over) })).replace(/<[^>]+>/g, "");
     for (const over of [{ status: "aside" }, { status: "aside", ask: null }, {}, { other: "small-coat" }, { other: "home", moved: 1 }] as const) {
@@ -99,7 +107,7 @@ describe("what a grown-up's half of the tag says", () => {
       // "Your tag" on the rail leads back here as well, but only until the visit ends or the coat has left.
       expect(read(over)).toContain("Save this page. Its link is the only sure way back.");
       // A practice closet lives in one browser. On another phone its link would open nothing.
-      expect(read(over, "practice")).toContain("In practice its link opens only in this browser.");
+      expect(read(over, "practice")).toContain("In this demo its link opens only in this browser.");
     }
     expect(read({ ask: null })).not.toContain("Copy this page’s link");
   });

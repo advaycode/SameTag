@@ -100,7 +100,7 @@ export function Join({ pool, used = [], another = false, onUp, onDone }: JoinPro
         <div className={styles.put} data-fresh={useFresh("")}>
           <label className={ui.check}>
             <input type="checkbox" checked={show} onChange={(event) => setShow(event.target.checked)} />
-            <span>Ask for this sleeve on a grown-up’s tag, too. Whoever takes that coat then knows which small one to bring. No name is on it.</span>
+            <span>Ask for this sleeve length on a grown-up’s tag, too. Whoever takes that coat then knows which small one to bring. No name is on it.</span>
           </label>
           <Trouble error={pool.errorBy("join")} />
           <div className={styles.up}>

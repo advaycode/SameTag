@@ -298,7 +298,7 @@ export class RailRun {
       }
       if (job.error.status === 404) {
         store.answered(piece.id);
-        this.#close(run, item, "failed", "Clothsy does not have this one any more. Making it again uses a new credit.");
+        this.#close(run, item, "failed", "Clothsy does not have this one anymore. Making it again uses a new credit.");
         return NEXT;
       }
       // Clothsy never said that it failed. The same key gets the same picture next time.

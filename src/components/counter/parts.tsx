@@ -114,7 +114,7 @@ export function Rack<T extends Hanging>({ label, coats, onPick, chosen, note }: 
             <button type="button" onClick={() => onPick(coat)} aria-pressed={chosen === undefined ? undefined : chosen === coat.id}>
               <CoatPicture hung={coat.hung} title="" color={coat.color} />
               <b>
-                {coat.no ? `${coat.no} ` : ""}
+                {coat.no ? `No.\u00a0${coat.no} ` : ""}
                 {coat.title}
               </b>
               {note?.(coat) ? <span>{note(coat)}</span> : null}
@@ -134,7 +134,7 @@ export function CoatLine({ coat, children }: { coat: { hung: HungDTO | null; tit
       <CoatPicture hung={coat.hung} title="" color={coat.color} className={styles.thumb} />
       <div>
         <p className={styles.name}>
-          {coat.no ? `${coat.no} ` : ""}
+          {coat.no ? `No.\u00a0${coat.no} ` : ""}
           {coat.title}
         </p>
         <p className={ui.text}>{sizeLine(coat.lengths, unit)}</p>
@@ -155,7 +155,7 @@ export interface Frame {
   picture: PictureDTO;
   alt: string;
   hung: HungDTO | null;
-  /** "12 s", "waiting", "no match": in the corner beside the number, so no longer than that. On a phone there are 114 pixels for both. */
+  /** "12 s", "waiting", "no match": in the corner under the number, so no longer than that. On a phone there are 114 pixels for it. */
   said: string | null;
 }
 
@@ -197,7 +197,7 @@ function OneFrame({ frame }: { frame: Frame }) {
       <img key={here.url} className={styles.body} src={here.url} width={here.width} height={here.height} decoding={here.url === first ? "async" : "sync"} alt={coming ? "" : frame.alt} />
       {frame.hung ? <img className={styles.held} src={frame.hung.url} width={frame.hung.width} height={frame.hung.height} decoding="async" alt="" /> : null}
       <p>
-        <b>{frame.no}</b>
+        <b>{frame.no ? `No.\u00a0${frame.no}` : null}</b>
         <span className="sr"> {frame.title}: </span>
         <span>{coming ? "landing" : frame.said}</span>
       </p>

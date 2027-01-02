@@ -115,9 +115,13 @@ test("a coat with one very long name pushes nothing off the page", async ({ page
   await page.getByRole("button", { name: "The color" }).click();
   await expect(page.getByText("No match: the color.")).toBeVisible();
   await whole("when its picture does not match");
-  // The number and what was said about it are on one line, above the picture and not on it.
-  const [number, said] = [page.getByRole("listitem").getByText("31", { exact: true }), page.getByRole("listitem").getByText("no match", { exact: true })];
-  expect(Math.abs((await number.boundingBox())!.y - (await said.boundingBox())!.y)).toBeLessThan(2);
+  // First its number and then what was said about it, both above the picture and not on it.
+  const frame = page.getByRole("listitem").filter({ hasText: "no match" });
+  const [number, said] = await Promise.all([frame.getByText(/^No\.\s31$/), frame.getByText("no match", { exact: true })].map(async (one) => (await one.boundingBox())!));
+  // Where it comes to rest. While it lands it is a little bigger.
+  const picture = await frame.evaluate((one) => one.getBoundingClientRect().top + parseFloat(getComputedStyle(one).paddingTop));
+  expect(number!.y + number!.height).toBeLessThanOrEqual(said!.y + 1);
+  expect(said!.y + said!.height).toBeLessThanOrEqual(picture);
 });
 
 test("why coats have no picture is said once, in full, and not in a frame as wide as a thumb", { tag: "@server" }, async ({ page, shoot }) => {
@@ -360,7 +364,7 @@ test("paper that says the wrong thing now is named until it is written, and the 
   await expect(page.getByText(/^Write the paper tags? of [\d, and]+ again: (Sleeve \d+ to \d+\scm\.|This one is free\. Just take it\.)$/).first()).toBeVisible();
 
   await page.goto("/practice/counter#sizes");
-  await page.getByRole("button", { name: "Not needed any more" }).first().press("Enter");
+  await page.getByRole("button", { name: "Not needed anymore" }).first().press("Enter");
   // The answer that takes it off waits a moment, so that a second tap by mistake is not it.
   const yes = page.getByRole("button", { name: "Yes, take it off" });
   await expect(yes).toBeDisabled();
@@ -522,7 +526,7 @@ test("a coat that does not go to the child it was kept for is put where it belon
   // The first one has tried it, and nobody else is this size.
   await expect(page.getByText("Hang Navy duffle coat on the rail for kids.")).toBeFocused();
   await shoot("goes-on-the-rail");
-  await size(second).getByRole("button", { name: "Not needed any more" }).click();
+  await size(second).getByRole("button", { name: "Not needed anymore" }).click();
   await page.getByRole("button", { name: "Yes, take it off" }).click();
   await expect(page.getByText(`Yellow raincoat fits ${first} too, so it stays behind the counter.`)).toBeFocused();
   await expect(page.getByText("Hang Navy duffle coat on the rail for kids.")).toHaveCount(0);
@@ -566,12 +570,13 @@ test("a picture stays in front until it is judged, and a new one never comes und
   checked = { [one]: true, [three]: null };
   await page.goto("/practice/counter#check");
   const name = page.getByRole("heading", { level: 1 });
-  await expect(name).toHaveText(new RegExp(`^${three} `));
+  const number = (no: string) => new RegExp(`^No\\.\\s${no} `);
+  await expect(name).toHaveText(number(three));
 
   checked = { [one]: true, [two]: null, [three]: null };
   await look();
   await expect(page.getByText("2 of 3", { exact: true })).toBeVisible();
-  await expect(name).toHaveText(new RegExp(`^${three} `));
+  await expect(name).toHaveText(number(three));
 
   // Judged on another phone, just when this one is about to say what is wrong with it.
   await page.getByRole("button", { name: "It doesn’t" }).click();
@@ -581,14 +586,14 @@ test("a picture stays in front until it is judged, and a new one never comes und
   const answers = await page.evaluateHandle((next) => {
     const seen = { then: [] as string[] };
     new MutationObserver((_, watch) => {
-      if (!document.querySelector("main h1")?.textContent?.startsWith(`${next} `)) return;
+      if (!document.querySelector("main h1")?.textContent?.startsWith(`No.\u00a0${next} `)) return;
       watch.disconnect();
       seen.then = [...document.querySelectorAll<HTMLButtonElement>("main button")].filter((button) => /^It (matches|doesn’t)$/.test(button.textContent ?? "")).map((button) => (button.disabled ? "waits" : "can be pressed"));
     }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
     return seen;
   }, two);
   await look();
-  await expect(name).toHaveText(new RegExp(`^${two} `));
+  await expect(name).toHaveText(number(two));
   await expect(page.getByText("What is wrong?")).toHaveCount(0);
   expect(await answers.evaluate((seen) => seen.then)).toEqual(["waits", "waits"]);
   await expect(page.getByRole("button", { name: "It matches" })).toBeEnabled();

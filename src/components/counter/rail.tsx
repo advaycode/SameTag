@@ -437,7 +437,7 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
           ))}
           {trick?.said ? (
             <p className={ui.text}>
-              One of them is wrong on purpose. Look at the {trick.part} of {trick.no} again.
+              One of them is wrong on purpose. Look at the {trick.part} of No.&nbsp;{trick.no} again.
             </p>
           ) : null}
           {dressed.length > 0 ? (
@@ -469,7 +469,7 @@ export const Check: Task = ({ counter: { state, send, busy, error } }) => {
   return (
     <>
       <Title>
-        {coat.no} {coat.title}
+        <span className={styles.nr}>No.&nbsp;{coat.no}</span> {coat.title}
       </Title>
       <figure className={styles.proof}>
         <Figure key={worn.picture.url} picture={worn.picture} alt={altOf(coat, worn.ai)} />
@@ -724,7 +724,7 @@ export const Sizes: Task = ({ counter }) => {
                 Filled another way
               </button>
               <button type="button" className={ui.inline} disabled={busy} onClick={() => ask({ act: "take-down", id: size.id })}>
-                Not needed any more
+                Not needed anymore
               </button>
             </>
           )}

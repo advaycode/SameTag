@@ -172,7 +172,7 @@ function Choices({ busy, onChoose }: { busy: boolean; onChoose: (show: boolean) 
       <button type="button" className={ui.go} disabled={busy} aria-describedby={`${id}-tag`} onClick={() => onChoose(true)}>
         Yes, put the size on a tag
       </button>
-      <p id={`${id}-tag`}>The next free tag of a grown-up’s coat asks for this sleeve. No name, no age, no photo.</p>
+      <p id={`${id}-tag`}>The next free tag of a grown-up’s coat asks for this sleeve length. No name, no age, no photo.</p>
       <button type="button" className={ui.go} disabled={busy} aria-describedby={`${id}-off`} onClick={() => onChoose(false)}>
         Yes, but not on a tag
       </button>
@@ -290,7 +290,7 @@ function Family({ small, family, link }: { small: Small; family: FamilyDTO; link
         {status === "ready" && <Pickup practice={small.small.practice} place={family.pickup} />}
         {(status === "asked" || status === "waiting") && (
           <p className={ui.text}>
-            {size} {show ? (status === "asked" ? "A volunteer puts the sleeve on a tag, with no name." : "The sleeve goes on the next free tag, with no name.") : "It is on no tag. Only the volunteers see it."}
+            {size} {show ? (status === "asked" ? "A volunteer puts the sleeve length on a tag, with no name." : "The sleeve length goes on the next free tag, with no name.") : "It is on no tag. Only the volunteers see it."}
           </p>
         )}
         <Trouble error={small.error} />
@@ -313,7 +313,7 @@ function Family({ small, family, link }: { small: Small; family: FamilyDTO; link
             </Pair>
           ) : (
             <button type="button" className={ui.plain} onClick={() => setSure(true)}>
-              {status === "ready" ? "We don’t need it any more" : "Stop looking"}
+              {status === "ready" ? "We don’t need it anymore" : "Stop looking"}
             </button>
           ))}
         <button type="button" className={ui.plain} onClick={leaveHash}>
@@ -367,14 +367,17 @@ function Kept({ coat, reachCm }: { coat: SmallCoatDTO | null; reachCm: number })
     );
   }
   const ends = coat.hung ? cuffs(coat.hung) : null;
+  // With room to grow a mitten is still partly in the sleeve, as it is on the rail.
+  const sleeve = coat.lengths.sleeveReach;
+  const out = sleeve === null ? AT_REST : reachCm - sleeve / UM_PER_CM;
   return (
     <div className={styles.kept} style={{ "--tall": extent(coat).down } as CSSProperties}>
       <div className={styles.at}>
         <HungCoat hung={coat.hung} lengths={coat.lengths} title={coat.title} color={coat.color} small eager>
           {ends && (
             <>
-              <Mitten side="left" cuff={ends.left} out={AT_REST} />
-              <Mitten side="right" cuff={ends.right} out={AT_REST} />
+              <Mitten side="left" cuff={ends.left} out={out} />
+              <Mitten side="right" cuff={ends.right} out={out} />
             </>
           )}
         </HungCoat>

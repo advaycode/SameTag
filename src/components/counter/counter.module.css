@@ -70,6 +70,17 @@
   max-width: none;
 }
 
+/* As on the tag. In front of its name a bare number is read as how many there are. */
+.title .nr {
+  display: block;
+  margin-bottom: 0.3em;
+  font-size: max(1.125rem, 0.3em);
+  font-weight: 740;
+  font-stretch: 108%;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
 /* Above ten more lines to read. */
 .title[data-small] {
   max-width: none;
@@ -306,7 +317,7 @@
 
 /* One photo, as often as there are coats. No gaps: it is the same wall. The words get a strip of it for themselves: over a head with dark hair nobody could read them. */
 .sheet {
-  --label: 2.75rem;
+  --label: 4.25rem;
   display: grid;
   grid-template-columns: repeat(var(--columns, 6), minmax(0, 1fr));
   margin-inline: calc(-1 * var(--gutter));
@@ -331,7 +342,7 @@
 .sheet li {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 3 / 4.25;
   padding-top: var(--label);
   background: var(--wall);
 }
@@ -381,14 +392,18 @@
 .sheet li > p {
   position: absolute;
   inset: 0.5rem 0.875rem auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.5rem;
   font-size: var(--t-2);
   line-height: 1.2;
   font-weight: 760;
   font-stretch: 108%;
   font-variant-numeric: tabular-nums;
+}
+
+/* On a line of its own: "30 matches" would be thirty of them. */
+.sheet li > p > b {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 740;
 }
 
 /* -------------------------------- a check ------------------------------ */
@@ -467,18 +482,21 @@
   .sheet,
   .sheet[data-columns] {
     --columns: 3;
-    --label: 1.75rem;
+    --label: 2.75rem;
   }
 
   .sheet[data-columns="2"] {
     --columns: 2;
   }
 
-  /* A number and "no match" fit on one line, on the smallest phone too. */
+  /* "no match" fits on one line, on the smallest phone too. */
   .sheet li > p {
     inset: 0.25rem 0.5rem auto;
-    gap: 0 0.25rem;
-    font-size: min(var(--t-3), 4.2vw);
+    font-size: var(--t-3);
+  }
+
+  .sheet li > p > b {
+    font-size: 0.875rem;
   }
 
   .rack {

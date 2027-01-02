@@ -104,7 +104,7 @@ test.describe("at the counter", () => {
 
     const theirs = sizes.filter({ hasText: code });
     const takeOff = async () => {
-      await theirs.getByRole("button", { name: "Not needed any more" }).click();
+      await theirs.getByRole("button", { name: "Not needed anymore" }).click();
       await theirs.getByRole("button", { name: "Yes, take it off" }).click();
     };
     lose();
@@ -203,7 +203,7 @@ test.describe("at the counter", () => {
 
     await check.first().click();
     const title = page.getByRole("heading", { level: 1 });
-    await expect(title).toHaveText(/^\d\d /);
+    await expect(title).toHaveText(/^No\.\s\d\d /);
     const first = (await title.textContent())!;
     await pressesTwice(page, lose, "It matches", async () => expect(title).toHaveText(first));
     await expect(title).not.toHaveText(first);

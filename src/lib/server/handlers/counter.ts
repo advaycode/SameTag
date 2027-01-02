@@ -176,7 +176,7 @@ export async function handleHandIn(ctx: AppContext, request: Request, where: Whe
   }
   if (old !== undefined) {
     const piece = closet.store.wearable(old, coat);
-    return piece ? done(ctx, at, wearable(closet, piece), 201) : failure(404, "ALREADY_DONE", "That is not in the basket any more.", {}, headers);
+    return piece ? done(ctx, at, wearable(closet, piece), 201) : failure(404, "ALREADY_DONE", "That is not in the basket anymore.", {}, headers);
   }
   const result = closet.store.handIn({ ...coat, no, already });
   if (!result) return failure(409, "CLOSET_FULL", "The rail is full.", {}, headers);
@@ -239,7 +239,7 @@ export async function handleAct(ctx: AppContext, request: Request, where: Where)
   const act = parsed.data;
   const { store, run } = closet;
   const missing = (code: string, message: string) => failure(404, code, message, {}, headers);
-  const ok = (worked: boolean) => (worked ? done(ctx, at, { kind: "ok" }) : missing("ALREADY_DONE", "That is not here any more."));
+  const ok = (worked: boolean) => (worked ? done(ctx, at, { kind: "ok" }) : missing("ALREADY_DONE", "That is not here anymore."));
 
   switch (act.act) {
     case "true":
@@ -293,7 +293,7 @@ export async function handleAct(ctx: AppContext, request: Request, where: Where)
       return ok(store.filledElsewhere(act.id));
     case "small-home":
       if (act.code === undefined) return ok(store.smallHome(act.id));
-      if (!store.smallHome(act.id, act.code)) return missing("ALREADY_DONE", "That is not here any more.");
+      if (!store.smallHome(act.id, act.code)) return missing("ALREADY_DONE", "That is not here anymore.");
       return done(ctx, at, collected(closet, act.code, "fits"));
     case "collected":
       if (!store.hangerByCode(act.code)?.pieceId) return missing("CODE_UNKNOWN", "Nothing is ready under that code.");
@@ -305,7 +305,7 @@ export async function handleAct(ctx: AppContext, request: Request, where: Where)
       return ok(store.keepsOld(act.code));
     case "wearable": {
       const piece = store.wearable(act.id);
-      return piece ? done(ctx, at, wearable(closet, piece)) : missing("ALREADY_DONE", "That is not here any more.");
+      return piece ? done(ctx, at, wearable(closet, piece)) : missing("ALREADY_DONE", "That is not here anymore.");
     }
     case "start-again":
       if (where !== "practice") return failure(403, "PRACTICE_ONLY", "Only a practice closet can start again.", {}, headers);

@@ -178,7 +178,7 @@ test.describe("a double press does once what it says, and nothing else:", () => 
     await page.getByRole("textbox", { name: /^Sleeve/ }).fill("80");
     await page.getByRole("textbox", { name: /^Width/ }).fill("60");
     await page.getByRole("radio", { name: "None" }).check({ force: true });
-    await page.getByRole("checkbox", { name: /^Ask for this sleeve on a grown-up’s tag/ }).check();
+    await page.getByRole("checkbox", { name: /^Ask for this sleeve length on a grown-up’s tag/ }).check();
     await twice(page, page.getByRole("button", { name: "Put up the hook" }));
     await expect(page.getByRole("heading", { name: "We are looking for the star’s coat." })).toBeVisible();
     await page.waitForTimeout(700);

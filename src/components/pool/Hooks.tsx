@@ -235,7 +235,7 @@ function Hook({ pool, hook, practice, newest }: { pool: Pool; hook: HookDTO; pra
             </p>
             <p className={ui.text}>
               {status === "asked" ? "A volunteer reads it first. " : ""}
-              {show ? "The sleeve goes on the next free tag, with no name." : "It is on no tag."} Look here again to see if one has come.
+              {show ? "The sleeve length goes on the next free tag, with no name." : "It is on no tag."} Look here again to see if one has come.
             </p>
           </>
         )}

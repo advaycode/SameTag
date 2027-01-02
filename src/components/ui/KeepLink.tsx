@@ -46,7 +46,7 @@ export function KeepLink({ practice, renewed = false, wide = false, children }: 
   return (
     <div className={ui.keep} data-wide={wide || undefined}>
       <p>
-        <strong>{renewed ? "This page has a new link now. Copy it again." : "Save this page."}</strong> {practice ? "In practice its link opens only in this browser." : "Its link is the only sure way back."}
+        <strong>{renewed ? "This page has a new link now. Copy it again." : "Save this page."}</strong> {practice ? "In this demo its link opens only in this browser." : "Its link is the only sure way back."}
         {children && <> {children}</>}
       </p>
       <button ref={button} type="button" className={ui.go} onClick={() => void copy()}>

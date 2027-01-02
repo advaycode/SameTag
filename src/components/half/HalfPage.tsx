@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
-import { bringLine, day } from "@/lib/closet/words";
+import { TAPE_LINE, bringLine, day } from "@/lib/closet/words";
 import { createApi, explain, unanswered, type Where } from "@/lib/client/api";
 import { useUnit } from "@/lib/client/unit";
 import { keepPlace } from "@/lib/client/place";
@@ -162,6 +162,7 @@ function Half({ where, wall, tagKey, data }: HalfPageProps) {
         {tag?.other === "closet" && tag.ask && <Step no={4}>Bring a small one, if you have one.</Step>}
         <h1>{head}</h1>
         {tag && <Next tag={here ? tag : { ...tag, until: null }} bring={bringLine(tag, unit)} />}
+        {tag?.other === "closet" && tag.ask && <p className={ui.how}>{TAPE_LINE}</p>}
         {tag?.status === "aside" && <Pickup practice={where === "practice"} place={tag.pickup} />}
         {tag && hasNews(tag) && <KeepLink practice={where === "practice"} />}
         <Trouble error={tag ? error : null} />

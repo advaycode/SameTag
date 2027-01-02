@@ -784,7 +784,7 @@ test.describe("on a first visit", () => {
 
   test("a closet where no child is waiting does not begin inside a tag without a hole", async ({ page }) => {
     await page.goto("/practice/counter#sizes");
-    const sizes = page.getByRole("button", { name: "Not needed any more" });
+    const sizes = page.getByRole("button", { name: "Not needed anymore" });
     await expect(sizes).toHaveCount(3);
     for (const left of [2, 1, 0]) {
       await sizes.first().click();
