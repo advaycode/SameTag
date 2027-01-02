@@ -1,0 +1,7 @@
+:HL["/SameTag/_next/static/chunks/3uk4y6o5gyi5h.css","style"]
+:HC["/",""]
+:HL["/SameTag/_next/static/chunks/23mhln5s1mcz4.css","style"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"pool","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"practice","h":96,"c":"$Q2"}]]
+0:{"b":"kc95qEAlapiMOOp9aRVwQ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
