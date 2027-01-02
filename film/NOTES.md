@@ -71,6 +71,9 @@ in simulation mode, on port 3225:
 - "the girl", "a smaller boy", "a smaller girl" and "the kid with the star" over the hooks are the film's words, and the red
   arrows from picture to picture are the film's too. In the app there is only the picture. Nowhere does it say that the star is for
   somebody in a home: nobody but the one who put it up knows whose it is.
+- "Fits, 2 cm to grow" under the star's coat in the hallway is the film's, too. In the app those words come up under its hook
+  when the coat lands there. In the film that is the cut, so they come after it, made by the same code (`reachLine`) from the
+  same two lengths.
 - The phones are drawn around the real pages, and so are the finger, the paper with what is asked of Clothsy, and the red lines
   under words that are being said. The camera's moves are the film's. In `tear` the tag tears at half speed, and the
   first beat of the take is left out (`CLIP` in `cut.py`).

@@ -28,7 +28,7 @@ BETWEEN = {"kids": ("hall", 10.1, "hers", "form")}
 # scene -> [(words, from, to)], seconds of the scene, the name of a cue, or (cue, seconds after it). None: its end.
 SMALL = {
     # Gone before her own coat comes out of the dark: "it" is the yellow one.
-    "hall": [("girl", ("hall3", 0.1), ("own", 0.15)), ("arms", ("own", 0.45), None)],
+    "hall": [("girl", ("hall3", 0.1), ("own", 0.15)), ("arms", ("own", 0.15), None)],
     # What there is, while it goes by, and what there is not, when the bare hangers come.
     "sizes": [("sizes", "sizes2", None), ("plenty", ("sizes2", 2.3), ("sizes2", 3.9)), ("missing", ("sizes2", 4.3), None)],
     # There when it is said, and gone before the first coat comes to where they are. Then what these pictures are, in the corner

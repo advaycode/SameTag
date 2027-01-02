@@ -4,6 +4,9 @@
  * is there.
  */
 import { SHAPES } from "@/lib/closet/cards";
+import { reach } from "@/lib/closet/match";
+import { reachLine } from "@/lib/closet/words";
+import { begin, coatOf } from "@/lib/practice/pool";
 
 import { RAD, chance, clamp, ease, lerp, picture, program, texture, type GL, type Program } from "./gl";
 import { soft } from "./half";
@@ -256,6 +259,22 @@ function pictureCard(paper: ImageBitmap, shape: keyof typeof SHAPES): HTMLCanvas
   return canvas;
 }
 
+/** What the website says under a coat, in its own words and letters. Measured in centimetres, like everything here. */
+const WORDS = { size: 4.3, line: 4.9, wide: 32 };
+function words(text: string): HTMLCanvasElement {
+  const K = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = WORDS.wide * K;
+  canvas.height = Math.round(WORDS.line * 2.3 * K);
+  const g = canvas.getContext("2d")!;
+  g.font = `760 ${WORDS.size * K}px "Archivo 108"`;
+  g.textAlign = "center";
+  g.fillStyle = "#0b0c10";
+  // In two lines, as it is there.
+  text.split(/ (?=to )/).forEach((one, i) => g.fillText(one, canvas.width / 2, (WORDS.size + i * WORDS.line) * K));
+  return canvas;
+}
+
 /** The cloth of each coat, of 255, and the same coats in other colours: no two in this row are alike, and one only is yellow. */
 const CLOTH: Record<string, readonly [number, number, number]> = { "navy-duffle": [37, 45, 69], "teal-fleece": [20, 78, 83], "yellow-raincoat": [243, 198, 47] };
 const grey = ([r, g, b]: readonly number[]) => 0.299 * r! + 0.587 * g! + 0.114 * b!;
@@ -305,7 +324,7 @@ const MORNING: Light = {
 
 /**
  * `lands`: that is a cut. From then on the smallest coat of the pool hangs on the star's peg, and we are nearer to it: first at `x2`,
- * `y2` and `k2`, and then, slowly, at `x3`, `y3` and `k3`. There is no tag on it: nobody in this hallway has to know that it was given. `out` 1: the next morning, and everybody's coat is out. `hit`: when a
+ * `y2` and `k2`, and then, slowly, at `x3`, `y3` and `k3`. There is no tag on it: nobody in this hallway has to know that it was given. From `says` on there is under it what the website says under the other three. `out` 1: the next morning, and everybody's coat is out. `hit`: when a
  * snowball hits the window, and `hx`, `hy` where. `grow`: another winter. From then on the mittens under the star's coat go down, as far as
  * that kid's arms reach by now. At `bigger` the next coat of the pool is on that peg, and at `smaller` the star's old one on the next, for somebody smaller.
  * That peg comes into the picture only then: `go` and `stop` are when the camera sets off, and when it is there.
@@ -334,6 +353,8 @@ export async function hooks(film: Film, o: Record<string, number>): Promise<Scen
   const wall: Program = program(gl, WALL_VERTEX, WALL_FRAGMENT);
   const wooden: Program = program(gl, TURNED_VERTEX, TURNED_FRAGMENT);
   const [shaft, knob] = [turned(gl, SHAFT), turned(gl, KNOB)];
+  // The same kid and the same coat as in the example on the website.
+  const fits = o.says === undefined ? null : texture(gl, words(reachLine(reach(coatOf("mint").lengths, begin().kids.find(({ card }) => card === "star")!.need), "cm")));
   const sway = hanging(seconds, (t) => Math.sin(t * 0.9) * 0.07, { stiff: 24, drag: 0.9, most: 0.3 });
   // Somebody has just let go of it.
   const lets = hanging(seconds, (t) => 3.4 * Math.exp(-(((t + 0.05) / 0.12) ** 2)), { stiff: 24, drag: 0.9, most: 0.3 });
@@ -397,6 +418,10 @@ export async function hooks(film: Film, o: Record<string, number>): Promise<Scen
           rail.wire("wood-small", p, false);
         }
         turn(knob, one);
+      }
+      if (fits) {
+        const [w, top, h, z] = [WORDS.wide / 2, 45.5, WORDS.line * 2.3, -5.2];
+        rail.flat({ uKind: 6, uTex: fits, uStrength: ease((t - o.says!) / 0.35) }, [-w, top, z, 0, 0, -w, top + h, z, 0, 1, w, top, z, 1, 0, w, top + h, z, 1, 1]);
       }
       rail.dust(20, gone ? 0.16 : 0.34, t);
     },

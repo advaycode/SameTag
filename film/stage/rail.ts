@@ -136,6 +136,8 @@ void main() {
     color = vec4(0., 0., 0., texture(uTex, (vUv + vec2(.2, .16)) / vec2(1.4, 1.32)).a * uStrength);
   } else if (uKind == 4) { // what a paper throws on what is right behind it
     color = vec4(0., 0., 0., texture(uTex, vUv).a * uStrength);
+  } else if (uKind == 6) { // words of ours: they are not in the room, so its light is not on them
+    color = texture(uTex, vUv) * uStrength;
   } else if (uKind == 5) { // a line drawn with a red pen, with round ends
     vec2 px = vec2(length(dFdx(vWorld)), 0.);
     float high = .19, long_ = max(high, uRough);

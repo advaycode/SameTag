@@ -28,7 +28,7 @@ jobs = {
     "hole-first": of("hole"),
     "evening": {**hallway, **of("evening"), "x0": -50, "stop": plan["evening"]["cues"]["bare"]},
     # It begins as large, and in the same place, as the coat under the star in the last picture of `pool` in film/shots.mjs.
-    "lands": {**hallway, **of("lands"), "lands": 0, **GREEN},
+    "lands": {**hallway, **of("lands"), "lands": 0, "says": 0.9, **GREEN},
     "morning": {**hallway, **of("morning", "hit"), "out": 1, "x0": -34, "stop": 2.2},
     "snow": {**of("snow", "land"), "stop": 3.3},
     "next": {**hallway, **of("next", "grow", "bigger", "smaller"), "x0": -17.5, "x1": 29, "y0": 17.5, "y1": 23, "k0": 14.2, "k1": 12.4, "go": plan["next"]["cues"]["bigger"] + 0.05, "stop": plan["next"]["cues"]["smaller"] + 0.5},
