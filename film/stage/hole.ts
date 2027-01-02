@@ -6,7 +6,7 @@
 import { COAT_CUFF, TAG, coatEdge, tagLines } from "@/lib/tag/shape";
 
 import type { Film, Scene } from "./main";
-import { RAD, WHOLE, clamp, ease, field, lerp, out, picture, program, smooth, texture, type Program } from "./gl";
+import { RAD, WHOLE, clamp, ease, field, lerp, picture, program, smooth, texture, type Program } from "./gl";
 
 const FOCUS = 900;
 const COAT_HOOK = [368.8, 8.3] as const;
@@ -291,6 +291,7 @@ const MITTENS = [
   { side: 1, w: 295, h: 429, x: 206.5, y: 9.2 },
 ] as const;
 const MITTEN_TALL = 23;
+/** How far below the sleeves they hang. Everywhere in the film that is how far somebody's arms reach. So with the coat that fits in the hole they are at the end of its sleeves. */
 const DROP = 8;
 
 /** The coat's shape as it shows through paper. */
@@ -317,6 +318,8 @@ export interface HoleMove {
   eye(t: number): { x: number; y: number; k: number };
   /** The small coat comes along the rail behind the tag. How far its hanger still has to go, in millimetres. null: it is nowhere near. */
   coat?: (t: number) => number | null;
+  /** How far below the sleeves the mittens hang, in millimetres, if not as far as on the tag without a coat. */
+  drop?: (t: number) => number;
   warm?: (t: number) => number;
   key?: (t: number) => number;
   shade?: (t: number) => number;
@@ -438,19 +441,20 @@ export async function hole(film: Film, move: HoleMove): Promise<Scene> {
         sheet.draw(free);
       }
 
+      const drop = move.drop?.(t) ?? DROP;
       MITTENS.forEach(({ side, w, h, x: ox, y: oy }, n) => {
         const cuff = { x: TAG.coat.x + side * COAT_CUFF.x, y: TAG.coat.y + COAT_CUFF.y };
         const a = swung(n, t);
         const mm = MITTEN_TALL / h;
         const place = (px: number, py: number, z: number) => [cuff.x + px * Math.cos(a) - py * Math.sin(a), cuff.y + px * Math.sin(a) + py * Math.cos(a), z];
-        const [l, r, tp, b] = [-ox * mm, (w - ox) * mm, DROP - oy * mm, DROP + (h - oy) * mm];
+        const [l, r, tp, b] = [-ox * mm, (w - ox) * mm, drop - oy * mm, drop + (h - oy) * mm];
         const quad = (dx: number, dy: number, z: number) => [[l, tp, 0, 0], [l, b, 0, 1], [r, tp, 1, 0], [r, b, 1, 1]].flatMap(([px, py, u, v]) => {
           const [X, Y, Z] = place(px!, py!, z);
           return [X! + dx, Y! + dy, Z!, u!, v!];
         });
         thing.set({ ...all, uFree: 0, uKind: 1, uTex: tex.mittens[n]!, uShadow: lerp(0.34, 0.42, warm), uAlpha: 1, uLight: [0, 0, 0], uBias: 0 });
         sheet.draw(quad(1.5, 2.4, 0.9));
-        const string = [[-0.95, -1, 0.1, 0], [-0.95, DROP + 1, 0.14, 0], [0.95, -1, 0.1, 1], [0.95, DROP + 1, 0.14, 1]].flatMap(([px, py, u, v]) => [...place(px!, py!, 1.4), u!, v!]);
+        const string = [[-0.95, -1, 0.1, 0], [-0.95, drop + 1, 0.14, 0], [0.95, -1, 0.1, 1], [0.95, drop + 1, 0.14, 1]].flatMap(([px, py, u, v]) => [...place(px!, py!, 1.4), u!, v!]);
         thing.set({ uKind: 0, uTex: tex.yarn, uLight: cloth });
         sheet.draw(string);
         thing.set({ uKind: 0, uTex: tex.mittens[n]!, uLight: cloth });
@@ -497,6 +501,7 @@ export const holeMoves = {
         return { x: lerp(90, 224, u), y: lerp(77, 131, u), k: lerp(5.3 + 0.22 * clamp(t / meet), 3.62 + 0.07 * on, u) };
       },
       coat: () => 0,
+      drop: () => 0,
       other: (t) => (t < meet - LONG ? null : { x: 34 * come(t), y: 0.55 + 190 * come(t) + 0.9 * knock(t), lean: 13 * come(t) + 0.35 * knock(t), turn: 30 * come(t) + 1.5 * Math.sin(t * 0.62 + 0.4) + 1.6 * knock(t) }),
       warm: () => 1,
       key: () => 0.98,
@@ -516,6 +521,8 @@ export const holeMoves = {
         return { x: 90, y: lerp(74, 76, u), k: lerp(5.95, 6.75, u) };
       },
       coat: (t) => (t < from ? null : 252 * (1 - clamp((t - from) / long)) ** 2.1),
+      // The coat is there, and it pulls them up to its sleeves: a very little too far, and back.
+      drop: (t) => { const u = t - there + 0.06; return u < 0 ? DROP : DROP * Math.exp(-9 * u) * Math.cos(8 * u); },
       warm: (t) => smooth(there - long * 0.35, there + 1.5, t),
       key: (t) => lerp(0.95, 0.98, smooth(from, there, t)),
       shade: () => 1,

@@ -8,7 +8,7 @@
  * as large as the film, and then the two photos it was made from.
  */
 import { LENS, LIGHT, Rail, hanging, type Light } from "./rail";
-import { clamp, ease, lerp, picture, program, smooth, texture } from "./gl";
+import { clamp, ease, lerp, picture, program, texture } from "./gl";
 import type { Film, Look, Scene } from "./main";
 
 /** One tag, in centimetres, from the middle of the rail downwards. */
@@ -115,6 +115,7 @@ function sheet(photo: (g: CanvasRenderingContext2D, x: number, y: number, w: num
     const big = words.length === 1 ? 4.3 : i ? 2.85 : 3.3;
     g.font = `${i || words.length > 1 ? (i ? 600 : 780) : 780} ${big * PX}px Archivo`;
     g.letterSpacing = `${-0.012 * big * PX}px`;
+    if (g.measureText(line).width > w * PX) throw new Error(`Wider than its photo: ${line}`);
     g.fillText(line, x * PX, (words.length === 1 ? 81.6 : 79.9 + i * 3.7) * PX);
   });
   return canvas;
@@ -206,7 +207,7 @@ export async function photos(film: Film, o: Record<string, number>): Promise<Sce
   const tex = {
     person: texture(gl, sheet(whole(person!), ["One photo of a volunteer", "AI-made for this demo"])),
     coats: pairs.map(([coat]) => texture(gl, sheet(taken(coat), ["Photo of a coat", "Our own 3D coat"]))),
-    worn: pairs.map(([, worn]) => texture(gl, sheet(whole(worn), ["The volunteer in it", "AI-made person, our own 3D coat"]))),
+    worn: pairs.map(([, worn]) => texture(gl, sheet(whole(worn), ["The volunteer in it", "Simulated: AI person, our 3D coat"]))),
   };
   /** From one end to the other, and to a stop: at `there` after `long`. */
   const run = (t: number, there: number, long: number) => 1 - (1 - clamp((t - there + long) / long)) ** 2.1;
@@ -300,7 +301,7 @@ export async function worn(film: Film, o: Record<string, number>): Promise<Scene
   const sheets = [
     sheet(whole(you!), ["A photo of you", "AI-made for this demo"]),
     sheet(taken(coat!), ["A photo of the coat", "Our own 3D coat"]),
-    sheet(whole(picture_!), ["You in it", "AI-made person, our own 3D coat"]),
+    sheet(whole(picture_!), ["You in it", "Simulated: AI person, our 3D coat"]),
   ].map((one) => texture(gl, one));
   const signs = [texture(gl, sign("+")), texture(gl, sign("="))];
   const flat = program(gl, VERTEX, YARN);

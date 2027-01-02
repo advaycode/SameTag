@@ -5,8 +5,10 @@
  */
 import { Sheet, WHOLE, board, onto, program, type Board, type GL } from "./gl";
 import { hole, holeMoves } from "./hole";
+import { hooks } from "./hooks";
 import { photos, worn } from "./photos";
 import { railScenes } from "./rail";
+import { snow } from "./snow";
 
 export interface Film {
   gl: GL;
@@ -40,7 +42,9 @@ const SCENES: Record<string, Making> = {
   "hole-first": (film, o) => hole(film, holeMoves.first(o.seconds ?? 4, { x: o.x ?? 90, y: o.y ?? 136, k: o.k ?? 3.5 })),
   "hole-both": (film, o) => hole(film, holeMoves.both(o.seconds ?? 13, o.meet ?? 5.4)),
   "hole-last": (film, o) => hole(film, holeMoves.last(o.seconds ?? 7, o.from ?? 1.9, o.long ?? 1.15)),
+  hooks,
   photos,
+  snow,
   worn,
   ...railScenes,
 };

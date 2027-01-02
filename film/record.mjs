@@ -93,11 +93,11 @@ const film = {
     });
     await page.goto(`${site}/film-stage`);
   },
-  /** (x, y): the point of the page in the middle of the picture. */
-  async camera({ x: toX = view.width / 2, y: toY = view.height / 2, zoom = 1, turn = 0 } = {}) {
+  /** (x, y): the point of the page in the middle of the picture. below: how far it may look past the lower edge of the window, where the page goes on. */
+  async camera({ x: toX = view.width / 2, y: toY = view.height / 2, zoom = 1, turn = 0, below = 0 } = {}) {
     // Never past the edge of the page.
-    const inside = (v, whole) => Math.min(whole - whole / 2 / zoom, Math.max(whole / 2 / zoom, v));
-    const [x, y] = [inside(toX, view.width), inside(toY, view.height)];
+    const inside = (v, whole, more = 0) => Math.min(whole + more - whole / 2 / zoom, Math.max(whole / 2 / zoom, v));
+    const [x, y] = [inside(toX, view.width), inside(toY, view.height, below)];
     await page.evaluate(([x, y, zoom, turn, w, h]) => {
       const root = document.documentElement;
       root.style.transformOrigin = "0 0";

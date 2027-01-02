@@ -4,7 +4,7 @@
 
 Everything is synthesised here: plucked strings, a felt piano, paper, cloth, steel. No samples, no loops.
 The theme is four notes, D G A B. The film stops before the fourth one again and again. It comes when the
-hole is filled.
+hole is filled. Later every coat that moves on is one of them, and the fourth one is for the kid who had none.
 """
 import json
 import math
@@ -30,10 +30,9 @@ LONG = PLAN["seconds"]
 N = int(round(LONG * SR))
 BEAT = 60 / PLAN["bpm"]
 BAR = 4 * BEAT
-MUSIC, AGAIN = PLAN["music"], PLAN["again"]
+# It begins three times: at the coat drive, with the small coats, and for the last time in another winter.
+MUSIC, AGAIN, ONCE = PLAN["music"]
 CUES = json.loads((HERE / "cues.json").read_text("utf8")) if (HERE / "cues.json").exists() else {}
-# The clip of the small coats begins before its scene does. See film/shots.mjs.
-CUES["kids"] = {k: [t - 1.4 for t in v] if isinstance(v, list) else v - 1.4 for k, v in CUES.get("kids", {}).items()}
 rng = np.random.default_rng(27)
 
 
@@ -43,6 +42,10 @@ def at(scene, cue=0.0):
     if isinstance(cue, str):
         cue = CUES.get(scene, {}).get(cue, s["cues"].get(cue))
     return s["start"] + cue
+
+
+def bars(scene):
+    return SCENES[scene]["seconds"] / BAR
 
 
 # ------------------------------------------------------------------ small tools
@@ -365,6 +368,50 @@ def hush(d, tone=420):
     return y
 
 
+def crunch(soft=1.0):
+    """One boot in the snow: it gives way in small steps."""
+    d = 0.19
+    t = axis(d)
+    n = len(t)
+    grain = np.repeat(rng.uniform(0, 1, n // 130 + 1) ** 2.2, 130)[:n]
+    return fade((band(noise(d), 320, 4200, 1) * grain * np.exp(-(((t - 0.045) / 0.05) ** 2)) + band(noise(d), 90, 300, 1) * 0.7 * np.exp(-t * 40)) * soft, 0.002, 0.03) * 0.55
+
+
+def running(d, rate, seed, left, right):
+    """Somebody runs by, from `left` to `right` (-1 to 1), with so many steps in a second."""
+    r = np.random.default_rng(seed)
+    out = np.zeros((int(SR * d), 2))
+    t = 0.02
+    while t < d - 0.2:
+        u = t / d
+        y = crunch(0.7 + 0.3 * r.random()) * math.sin(math.pi * (0.12 + 0.76 * u))
+        i, a = int(t * SR), (left + (right - left) * u + 1) * math.pi / 4
+        out[i : i + len(y)] += y[:, None] * np.array([math.cos(a), math.sin(a)])
+        t += r.uniform(0.9, 1.1) / rate
+    return out
+
+
+def puff(size=1.0):
+    """A snowball that bursts."""
+    d = 0.4
+    t = axis(d)
+    y = band(noise(d), 240, 2600, 1) * np.exp(-t * 26) + band(noise(d), 60, 240) * 2.4 * np.exp(-t * 34)
+    bits = band(noise(d), 2200, 6500, 1) * np.repeat(rng.uniform(0, 1, len(t) // 260 + 1) ** 5, 260)[: len(t)] * np.exp(-(((t - 0.13) / 0.09) ** 2))
+    return fade(y + bits * 0.5, 0.001, 0.1) * 0.6 * size
+
+
+def pane():
+    """A snowball against a window, heard from inside. It rattles in its frame."""
+    y = modes(0.6, [(92, 1.0, 0.09), (148, 0.8, 0.08), (231, 0.55, 0.06), (1340, 0.10, 0.07), (2170, 0.07, 0.05)])
+    k = puff(1.2)
+    y[: len(k)] += band(k, hi=1400) * 1.3 + k * 0.25
+    for t, v in ((0.055, 0.30), (0.10, 0.18), (0.14, 0.10)):
+        m = modes(0.12, [(1750, 0.5, 0.02), (640, 0.7, 0.03)])
+        i = int(t * SR)
+        y[i : i + len(m)] += m[: len(y) - i] * v
+    return fade(y, 0.001, 0.15) * 0.8
+
+
 # ------------------------------------------------------------------ the score
 G, FS, E, C, D, AM = "G", "D/F#", "Em7", "Cadd9", "Dsus", "Am7"
 CHORDS = {
@@ -400,10 +447,12 @@ def play(bus, start, bars, pattern, vel=0.6, up=0, chords=ROUND, first=0, mute=F
 
 # The coats of the grown-ups have gone by.
 STOP = SCENES["sizes"]["cues"]["stop"]
-# Three coats one way, and then back past them to the first one. See film/shots.mjs.
+# Two coats one way, and then back to the first one. See film/shots.mjs.
 SWINGS = SCENES["rail"]["cues"]["swings"]
+# When each of the four coats is on its new hook. The last one is in the next picture.
+LANDS = [SCENES["pool"]["start"] + t for t in SCENES["pool"]["cues"]["lands"]]
 # The paper tags with a place or the number of a step: when each comes down, and when it goes up again. See film/cut.py and film/steps.mjs.
-SIGNS = {"hall": (0.5, 3.4), "sizes": (0.35, 3.4), "drive": (1.6, 2.4), "rail": (0.1, 3.6), "photos": (0.1, 3.6), "you": (0.75, 3.6), "tear": (0.1, 3.6), "waits": (0.1, 2.4), "door": (0.1, 3.6), "kids": (0.35, 2.7)}
+SIGNS = {"hall": (0.5, 3.4), "sizes": (0.35, 3.4), "drive": (1.6, 2.4), "rail": (0.1, 3.6), "photos": (0.1, 3.6), "you": (0.75, 3.6), "tear": (0.1, 3.6), "door": (0.1, 3.6), "kids": (2.6, 2.7), "evening": (0.25, 3.0), "pool": (SCENES["pool"]["cues"]["goes"] - 0.25, 2.5), "next": (0.0, 2.6)}
 
 
 def compose():
@@ -419,9 +468,9 @@ def compose():
             beat.put(foot(feet), t, -9)
             beat.put(foot(feet * 0.6), t + 2 * BEAT, -11)
 
-    # --- before the music: three notes of the theme, never the fourth. A door shuts on a coat,
+    # --- before the music: three notes of the theme, never the fourth. A coat is too small now,
     # and later there is a question
-    for t, m, v in [(at("hall", "hall3.end") + 0.12, 62, 0.28), (at("hall", "hall3.end") + 0.6, 67, 0.28), (at("hall", "hall3.end") + 1.1, 69, 0.3)]:
+    for t, m, v in [(at("hall", "hall3.end") + 0.06, 62, 0.28), (at("hall", "hall3.end") + 0.46, 67, 0.28), (at("hall", "hall3.end") + 0.88, 69, 0.3)]:
         keys.put(felt(m, v, 5), t, -8)
     keys.put(felt(50, 0.3, 5), at("sizes", STOP + 0.1), -8)
     strings.put(bows([38, 45], 7.4, 3.0, 2.6, 0.3, 600), at("sizes", "sizes2") + 1.4, -9)
@@ -432,7 +481,7 @@ def compose():
 
     # --- a big coat at the coat drive, and what its tag says
     d0 = at("drive")
-    play(guitar, d0, SCENES["drive"]["seconds"] / BAR, CALM, 0.6, chords=[G, FS, E, C, D], bright=0.44)
+    play(guitar, d0, bars("drive"), CALM, 0.6, chords=[G, FS, E, C, D], bright=0.44)
     for n, k in enumerate([FS, E, C], 1):
         low.put(bass(CHORDS[k][0], 0.4, 1.9), d0 + n * BAR, -9)
     keys.put(glass(74, 0.4, 3), at("drive", "big"), -13, 0.1)
@@ -440,42 +489,40 @@ def compose():
     # --- how it works: the same tag on a website, its name, four steps
     h0 = at("how")
     cue = SCENES["how"]["cues"]
-    play(guitar, h0, 2, [("b", 0.85), None, (2, 0.55), (3, 0.5), (1, 0.55), None, (3, 0.6), (2, 0.45)], 0.62, chords=[E, C], bright=0.5)
+    play(guitar, h0, 1, [("b", 0.85), None, (2, 0.55), (3, 0.5), (1, 0.55), None, (3, 0.6), (2, 0.45)], 0.62, chords=[E], bright=0.5)
     pulse(h0, 1, E, 0.46, 0.3)
-    pulse(h0 + BAR, 1, C, 0.46, 0.36)
     keys.put(glass(79, 0.46, 3), at("how", "name"), -12, -0.25)
-    play(guitar, h0 + 2 * BAR, 2, ROLL, 0.6, chords=[G, D], bright=0.54)
-    pulse(h0 + 2 * BAR, 1, G, 0.5, 0.46)
-    pulse(h0 + 3 * BAR, 1, D, 0.54, 0.56)
+    play(guitar, h0 + BAR, 1.75, ROLL, 0.6, chords=[C, D], bright=0.54)
+    pulse(h0 + BAR, 1, C, 0.5, 0.42)
+    pulse(h0 + 2 * BAR, 0.75, D, 0.54, 0.54)
     for t, m in zip(cue["steps"], [74, 76, 79, 81]):
         keys.put(glass(m, 0.5, 2.2), h0 + t, -12, -0.35)
 
-    # --- one coat after the other. They climb a scale, and come down it to the first one
+    # --- one coat after the other, two up and two down, to the first one
     r0 = at("rail")
-    play(guitar, r0, 3.5, ROLL, 0.74, chords=[G, FS, E, D], bright=0.62)
-    for n, k in enumerate([G, FS, E, D]):
-        pulse(r0 + n * BAR, min(1, 3.5 - n), k, 0.62, 0.72, 0.55 if n < 3 else 0)
-        if n < 3:
+    play(guitar, r0, bars("rail"), ROLL, 0.74, chords=[G, FS, E], bright=0.62)
+    for n, k in enumerate([G, FS, E]):
+        pulse(r0 + n * BAR, min(1, bars("rail") - n), k, 0.62, 0.72, 0.55 if n < 2 else 0)
+        if n < 2:
             low.put(bass(CHORDS[k][1], 0.42, 0.5), r0 + n * BAR + 2.5 * BEAT, -9)
-    for t, m in zip(SWINGS[:3], [74, 76, 79]):
+    for t, m in zip(SWINGS[:2], [74, 78]):
         keys.put(glass(m, 0.5), r0 + t, -13, 0.2)
-    for i, (t, m) in enumerate(zip(SWINGS[3:], [76, 74, 71])):
-        keys.put(glass(m, 0.46, 2.0), r0 + t, -13.5, 0.15 - i * 0.12)
+    for i, (t, m) in enumerate(zip(SWINGS[2:], [74, 71])):
+        keys.put(glass(m, 0.46, 2.0), r0 + t, -13.5, 0.15 - i * 0.2)
 
     # --- one photo, three coats, three pictures
     p0 = at("photos")
     c = SCENES["photos"]["cues"]
     play(guitar, p0, 2, [("b", 0.78), None, (2, 0.5), (3, 0.46), ("5", 0.5), None, (3, 0.52), (1, 0.42)], 0.58, chords=[C, G], bright=0.46)
-    play(guitar, p0 + 2 * BAR, 1, ROLL, 0.6, chords=[E], bright=0.5)
-    play(guitar, p0 + 3 * BAR, 2, ROLL, 0.72, chords=[D, C], bright=0.6)
-    for n, (k, eggs) in enumerate([(C, 0.3), (G, 0.36), (E, 0.46), (D, 0.56), (C, 0.62)]):
-        pulse(p0 + n * BAR, 1, k, 0.5, eggs, 0.4 if n > 2 else 0)
+    play(guitar, p0 + 2 * BAR, bars("photos") - 2, ROLL, 0.7, chords=[D, C], bright=0.58)
+    for n, (k, eggs) in enumerate([(C, 0.3), (G, 0.36), (D, 0.54), (C, 0.62)]):
+        pulse(p0 + n * BAR, min(1, bars("photos") - n), k, 0.5, eggs, 0.4 if n == 2 else 0)
     keys.put(glass(74, 0.44, 2.6), p0 + c["one"], -13, 0.0)
     for t, m, p in zip(c["coats"], [62, 66, 69], [-0.1, 0.1, 0.3]):
         keys.put(felt(m, 0.4, 3), p0 + t, -10, p)
     for t, m, p in zip(c["turns"], [74, 79, 81], [-0.2, 0.05, 0.3]):
         keys.put(glass(m, 0.56, 3), p0 + t + 0.06, -13, p)
-    strings.put(bows([55, 60, 64, 67], 3.6, 0.7, 1.6, 0.32, 1300), p0 + c["turns"][0] - 0.3, -12)
+    strings.put(bows([57, 62, 67, 69], 2.9, 0.7, 1.5, 0.32, 1300), p0 + c["turns"][0] - 0.3, -12)
 
     # --- the check: slower steps. A picture is wrong, and nobody plays until it is gone
     steps = [("b", 0.8), None, (2, 0.5), (3, 0.5), ("5", 0.6), None, (3, 0.5), None]
@@ -497,9 +544,10 @@ def compose():
     play(guitar, y0, 1.5, CALM, 0.42, chords=[G, E], bright=0.35)
     # They say yes, and it is asked for: a pulse that waits
     grid = MUSIC + math.ceil((agree + 0.1 - MUSIC) / (BEAT / 2)) * BEAT / 2
-    play(guitar, grid, (worn - grid - 0.1) / BAR, [("b", 0.72), (1, 0.46), (2, 0.5), (1, 0.42), ("5", 0.62), (1, 0.44), (3, 0.5), (1, 0.42)], 0.6, mute=True, bright=0.6, chords=[E, AM], until=worn - 0.2)
-    for n in range(2):
-        low.put(bass(CHORDS[[E, AM][n]][0], 0.46, 1.7), grid + n * BAR, -9)
+    play(guitar, grid, (worn - grid - 0.1) / BAR, [("b", 0.72), (1, 0.46), (2, 0.5), (1, 0.42), ("5", 0.62), (1, 0.44), (3, 0.5), (1, 0.42)], 0.6, mute=True, bright=0.6, chords=[E, AM, D], until=worn - 0.2)
+    for n, k in enumerate([E, AM, D]):
+        if grid + n * BAR < worn - 0.4:
+            low.put(bass(CHORDS[k][0], 0.46, min(1.7, worn - grid - n * BAR)), grid + n * BAR, -9)
     lines = CUES.get("you", {}).get("lines") or {}
     for what, m in (("photo", 74), ("piece", 76), ("start", 79), ("check", 81)):
         if what in lines:
@@ -511,7 +559,7 @@ def compose():
         keys.put(felt(m, 0.52, 6), worn + i * 0.03, -6, -0.2 + i * 0.1)
     left = (at("tear") - worn) / BAR
     grid = MUSIC + math.ceil((worn + 0.3 - MUSIC) / BEAT) * BEAT
-    play(guitar, grid, (at("tear") - grid) / BAR, ROLL, 0.55, chords=[C, G, E], bright=0.5)
+    play(guitar, grid, (at("tear") - grid) / BAR, ROLL, 0.55, chords=[C, G], bright=0.5)
     # It fills the film, and then the two photos it was made from are next to it
     keys.put(glass(79, 0.46, 3), at("worn") + 0.02, -13, 0.1)
     back = at("worn", "back")
@@ -525,7 +573,7 @@ def compose():
     t0, tears = at("tear"), at("tear", "rip")
     play(guitar, t0, (tears - t0) / BAR + 0.05, CALM, 0.55, chords=[C, D], until=tears - 0.05)
     low.put(bass(48, 0.5, 2.0), t0, -9)
-    for t, m in [(tears + 1.25, 62), (tears + 2.5, 67), (tears + 3.75, 69)]:
+    for t, m in [(tears + 1.25, 62), (tears + 2.2, 67), (tears + 3.1, 69)]:
         keys.put(felt(m, 0.34, 6), t, -8, 0.05)
         keys.put(felt(m - 12, 0.22, 6), t, -10, -0.15)
     strings.put(bows([48, 55, 62], 6.6, 2.6, 2.4, 0.3, 850), tears + 0.6, -12)
@@ -544,35 +592,99 @@ def compose():
     low.put(bass(31, 0.9, 2.6), there, -5)
     strings.put(bows([43, 55, 59, 62, 67, 71, 74], BAR + 2.2, 0.25, 3.0, 0.62, 1900), there - 0.05, -6.5)
 
-    # --- the small coats, and the news: the same music, higher and lighter
-    round2 = [G, C, G, D, G, C, D]
-    long2 = (at("end") - AGAIN) / BAR
-    play(guitar, AGAIN, long2, ROLL, 0.62, up=12, chords=round2, bright=0.55)
-    for n, k in enumerate(round2):
-        if AGAIN + n * BAR < at("end") - 0.2:
-            pulse(AGAIN + n * BAR, min(1, long2 - n), k, 0.52, 0.5)
+    # --- the small coats: the same music, higher and lighter. Her mom asks, and there is a hanger without a coat: three
+    # notes. With the coat comes the fourth, a small one. The large one has been, and the next is for somebody else
+    e0 = at("evening")
+    song = [G, C, E, D, G, D]
+    long2 = (e0 - AGAIN) / BAR
+    play(guitar, AGAIN, long2, ROLL, 0.62, up=12, chords=song, bright=0.55)
+    for n, k in enumerate(song):
+        pulse(AGAIN + n * BAR, min(1, long2 - n), k, 0.52, 0.5)
+    for i, m in enumerate([74, 79, 81]):
+        keys.put(glass(m, 0.5, 2.6), at("kids", "ask") + 0.4 + i * 0.5, -11, -0.25 + 0.1 * i)
+    for y, g in ((glass(83, 0.55, 3.2), -10.5), (felt(71, 0.4, 4), -8)):
+        keys.put(y, at("here") + 0.05, g, -0.1)
 
-    # --- the end: D, G, A, and the two halves are one tag again: B. Then the whole theme once more, alone
-    meet = at("end", "meet")
-    guitar.put(string(43, 0.55, 4, 0.45), at("end"), -7, -0.1)
-    low.put(bass(43, 0.4, 2.0), at("end"), -10)
-    for i, m in enumerate([62, 67, 69]):
-        keys.put(felt(m, 0.4, 5), meet - (3 - i) * 0.5, -7)
-    for i, m in enumerate([43, 50, 55, 59, 62]):
-        guitar.put(string(m, 0.5, 4.0, 0.42), meet + i * 0.03, -10, -0.2 + 0.07 * i)
-    for i, m in enumerate([43, 55, 62, 71]):
-        keys.put(felt(m, 0.42, 5), meet + i * 0.014, -9)
-    low.put(bass(31, 0.5, 2.6), meet, -11)
-    strings.put(bows([55, 59, 62, 67], 7.4, 1.4, 3.4, 0.36, 1200), meet, -13)
-    z = at("end", "end2.end") + 0.35
-    for i, (m, v) in enumerate([(62, 0.44), (67, 0.48), (69, 0.52), (71, 0.6)]):
-        keys.put(felt(m, v, 6), z + i * 0.5, -5.5)
-    for i, m in enumerate([31, 43, 50, 55, 59]):
-        keys.put(felt(m, 0.46, 6), z + 1.5 + i * 0.012, -7.5, -0.2 + 0.08 * i)
+    # --- a children's home, and a peg without a coat: slower, and from a darker chord
+    home = [E, C, AM, D]
+    play(guitar, e0, (at("pool") - e0) / BAR, CALM, 0.52, chords=home, bright=0.38)
+    for n, k in enumerate(home):
+        low.put(bass(CHORDS[k][0], 0.34, 2.0 if n < 3 else 1.1), e0 + n * BAR, -10)
+    strings.put(bows([52, 59, 64], 5.6, 1.6, 2.4, 0.3, 850), e0, -11)
+    strings.put(bows([57, 60, 64], 4.4, 1.6, 1.8, 0.26, 950), e0 + 1.7 * BAR, -12)
+
+    # --- the coat pool: from the first chord again. The yellow coat lands with the cut: D. Then the gray one goes along the
+    # rail while it is still calm
+    p1, w = at("pool"), at("pool", "walk")
+    play(guitar, p1, 2, [("b", 0.8), None, (2, 0.5), (3, 0.44), ("5", 0.5), None, (3, 0.5), (1, 0.42)], 0.54, chords=[G, E], bright=0.46)
+    play(guitar, p1 + 2 * BAR, (w - p1) / BAR - 2, CALM, 0.54, chords=[C, D], bright=0.44)
+    for n, (k, long) in enumerate([(G, 2.0), (E, 2.0), (C, 2.0), (D, 2.2)]):
+        low.put(bass(CHORDS[k][0], 0.4, long), p1 + n * BAR, -9.5)
+    strings.put(bows([55, 60, 64, 67], 4.0, 1.2, 1.4, 0.3, 1300), at("pool", "big") - 0.4, -12)
+    strings.put(bows([57, 62, 67], 2.9, 2.3, 0.4, 0.28, 1200), w - 2.8, -12)
+
+    # --- who gets which: now they walk. G, then A. It gets fuller, and then for a breath there is nothing
+    walk = [G, C, AM, D]
+    last = LANDS[3]
+    play(guitar, w, 4, ROLL, 0.6, chords=walk, bright=0.52, until=last - 0.34)
+    for n, (k, eggs) in enumerate(zip(walk, [0.3, 0.36, 0.48, 0.58])):
+        pulse(w + n * BAR, 1 if n < 3 else 0.85, k, 0.46 + 0.05 * n, eggs, 0.4 if n == 2 else 0)
+    # Somebody speaks when they sound. So they are a little louder than they would be alone.
+    for t, m, v in zip(LANDS, [62, 67, 69], [0.52, 0.56, 0.6]):
+        keys.put(felt(m, v, 5), t, -1.5)
+        keys.put(glass(m + 12, 0.44, 3.0), t, -9, 0.1)
+    strings.put(bows([57, 62, 67], 2.4, 2.0, 0.25, 0.3, 1300), last - 2.6, -11)
+    # The fourth coat, in the hallway, and the fourth note
+    for i, m in enumerate([31, 43, 50, 55, 59, 62, 67, 71]):
+        keys.put(felt(m, 0.95 if m == 71 else 0.66, 6), last + i * 0.012, -3, -0.25 + 0.07 * i)
     for i, m in enumerate([43, 50, 55, 59, 62, 67]):
-        guitar.put(string(m, 0.62, 4.4, 0.48), z + 1.5 + i * 0.03, -6, -0.2 + 0.07 * i)
-    low.put(bass(31, 0.7, 2.6), z + 1.5, -7)
-    strings.put(bows([43, 55, 59, 62, 67], 4.4, 1.0, 2.6, 0.42, 1300), z + 1.0, -9)
+        guitar.put(string(m, 0.72, 4.2, 0.55), last + i * 0.024, -6, -0.2 + 0.08 * i)
+    keys.put(glass(83, 0.5, 4), last + 0.02, -9, 0.12)
+    low.put(bass(31, 0.9, 2.6), last, -5)
+    strings.put(bows([43, 55, 59, 62, 67, 71], 3.9, 0.3, 2.3, 0.62, 1900), last - 0.05, -6)
+
+    # --- and then nobody plays: it is morning, and they are outside
+    # --- another winter: the same music once more, and now it goes on until the end
+    o0 = ONCE
+    c = SCENES["next"]["cues"]
+    play(guitar, o0, 1, ROLL, 0.7, chords=[G], bright=0.58)
+    play(guitar, o0 + BAR, bars("next") - 1, ROLL, 0.7, chords=[C, C], bright=0.58)
+    pulse(o0, 1, G, 0.56, 0.58, 0.45)
+    pulse(o0 + BAR, bars("next") - 1, C, 0.56, 0.58, 0.45)
+    for i, m in enumerate([74, 76, 79]):  # they grow
+        keys.put(glass(m, 0.4, 2.0), o0 + c["grow"] + 0.1 + i * 0.28, -13, -0.1)
+    for what, m, p in (("bigger", 62, 0.0), ("smaller", 67, 0.3)):
+        keys.put(felt(m, 0.5, 5), o0 + c[what], -4, p)
+        keys.put(glass(m + 12, 0.46, 3.0), o0 + c[what], -10.5, p)
+    strings.put(bows([55, 60, 64, 67], 4.4, 1.4, 1.6, 0.36, 1400), o0 + BAR - 0.5, -11)
+
+    # --- the end: D, G, A, and the two halves are one tag again: B. It stays, and there is one chord after the last word
+    meet = at("end", "meet")
+    play(guitar, at("end"), (meet - at("end")) / BAR, CALM, 0.55, chords=[D], bright=0.45)
+    low.put(bass(38, 0.42, 1.8), at("end"), -9)
+    for i, m in enumerate([62, 67, 69]):
+        keys.put(felt(m, 0.44, 5), meet - (3 - i) * 0.5, -6)
+    for i, m in enumerate([43, 50, 55, 59, 62]):
+        guitar.put(string(m, 0.56, 4.0, 0.45), meet + i * 0.03, -8, -0.2 + 0.07 * i)
+    for i, m in enumerate([43, 55, 62, 71]):
+        keys.put(felt(m, 0.56 if m == 71 else 0.46, 5), meet + i * 0.014, -7)
+    low.put(bass(31, 0.6, 2.4), meet, -9)
+    strings.put(bows([55, 59, 62, 67], 2 * BAR + 0.8, 1.4, 1.6, 0.36, 1200), meet, -12)
+    # the same four once more, quickly and small: one for each coat
+    for m, t, p in zip((62, 67, 69, 71), SCENES["end"]["cues"]["kids"], (-0.05, 0.1, 0.25, 0.4)):
+        keys.put(glass(m + 12, 0.5, 2.4), at("end", t), -11, p)
+    play(guitar, meet + BEAT, 0.75, CALM[2:], 0.46, chords=[G], bright=0.4)
+    play(guitar, meet + BAR, 1, CALM, 0.46, chords=[C], bright=0.4)
+    play(guitar, meet + 2 * BAR, 0.75, CALM, 0.46, chords=[D], bright=0.4)
+    for n, k in ((1, C), (2, D)):
+        low.put(bass(CHORDS[k][0], 0.4, 2.0), meet + n * BAR, -10)
+    z = meet + 2.75 * BAR
+    for i, m in enumerate([31, 43, 50, 55, 59, 62, 67, 71]):
+        keys.put(felt(m, 0.66 if m == 71 else 0.5, 6), z + i * 0.03, -5.5, -0.25 + 0.07 * i)
+    for i, m in enumerate([43, 50, 55, 59, 62, 67]):
+        guitar.put(string(m, 0.62, 4.4, 0.48), z + i * 0.035, -6, -0.2 + 0.07 * i)
+    low.put(bass(31, 0.7, 2.6), z, -7)
+    strings.put(bows([43, 55, 59, 62, 67], 3.4, 0.5, 2.0, 0.42, 1300), z - 0.2, -9)
 
     out = {}
     out["guitar"] = room(guitar.y, 1.5, 0.16, 4200)
@@ -608,11 +720,14 @@ def effects():
     wide = SCENES["hall"]["cues"]["wide"]
     near.put(creak(1.15, 200, 310), at("hall", wide + 0.05), -14, 0.25)
     near.put(cloth(0.8, 200, 1300), at("hall", wide + 0.45), -21, 0.05)
-    for i in range(11):  # a clock in the hall
+    for i in range(7):  # a clock in the hall
         near.put(tock(i % 2 == 0), at("hall", 1.75 + i * 0.86), -25, -0.45)
     near.put(creak(1.05, 230, 300), at("hall", shut), -15, 0.2)
     near.put(latch(False), at("hall", shut + 1.08), -8, 0.12)
     near.put(foot(0.5), at("hall", shut + 1.08), -16, 0.1)
+    # across town: her own coat comes out of the dark
+    near.put(clack(0.5), at("hall", "own") + 0.25, -23, 0.0)
+    near.put(cloth(0.7, 200, 1500), at("hall", "own") + 0.1, -23, 0.0)
     # grown-ups' coats go by, and stop. Behind them there are only hangers
     bed.put(hush(SCENES["sizes"]["seconds"] + 0.4), at("sizes"), -17)
     for i, u in enumerate(np.linspace(0.02, 0.985, 19)):
@@ -639,7 +754,7 @@ def effects():
     for t, p in [(c["big"] - 0.2, 0.4), (c["big"] + 0.5, -0.4)]:
         near.put(clack(0.5), at("drive", t), -27, p)
     near.put(air(1.3, False, 150, 1200), at("drive", c["free"] - 1.0), -18)
-    for t, d in [(c["free"] + 0.1, 0.55), (c["bring"], 0.75), (c["if"], 0.7), (c["size"], 0.9)]:
+    for t, d in [(c["free"] + 0.1, 0.55), (c["if"], 0.7), (c["size"], 0.9), (c["bring"], 0.75)]:
         near.put(stroke(d), at("drive", t), -14, 0.0)
     # the page: its name, and what it does in four steps
     c = SCENES["how"]["cues"]
@@ -659,14 +774,14 @@ def effects():
         near.put(card(0.2), at(name, t + 0.2), -14 + loud, 0.55)
         near.put(slide(0.26), at(name, t + long - 0.4), -27 + loud, 0.55)
     # the rail: a finger on the arrow, a hook, a coat, a bar
-    for t, p, g in [(one, 0.35 if i < 3 else -0.35, 0 if i < 3 else -1.5) for i, one in enumerate(SWINGS)]:
+    for t, p, g in [(one, 0.35 if i < 2 else -0.35, 0 if i < 2 else -1.5) for i, one in enumerate(SWINGS)]:
         near.put(tap(0.8), at("rail", t - 0.12), -17, p)
         near.put(slide(0.34 if g == 0 else 0.2, p > 0), at("rail", t - 0.10), -17 + g, p)
         near.put(cloth(0.55 if g == 0 else 0.3), at("rail", t - 0.06), -16 + g, 0)
         near.put(clack(1), at("rail", t + (0.25 if g == 0 else 0.12)), -17 + g, -p * 0.4)
     # photos on the same bar: hers, three coats, and she goes by in front of them
     c = SCENES["photos"]["cues"]
-    near.put(slide(1.2, True), at("photos", c["one"] - 1.22), -15, -0.3)
+    near.put(slide(c["one"] + 0.25, True), at("photos", -0.27), -15, -0.3)
     near.put(clack(0.45), at("photos", c["one"] - 0.05), -19, 0)
     near.put(card(0.16), at("photos", c["one"] + 0.02), -17, 0)
     near.put(slide(0.7, False), at("photos", c["aside"]), -18, -0.35)
@@ -695,7 +810,7 @@ def effects():
     bed.put(hush(SCENES["you"]["seconds"], 260), at("you"), -21)
     for t in ("see", "pick", "use"):
         near.put(tap(), at("you", t), -13, 0.1)
-    for t, d in [(c["days"], 0.5), (c["trains"], 0.95), (c["you4"] + 0.26, 0.5)]:
+    for t, d in [(c["days"], 0.5), (c["trains"], 0.95), (c["you4"] + 0.26, 0.5), (c["yes"], 0.45)]:
         near.put(stroke(d), at("you", t), -16, 0.0)
     near.put(tap(1.3), at("you", "agree"), -9, 0.0)
     near.put(slide(0.34), at("you", "agree") + 0.34, -14, -0.1)
@@ -723,15 +838,9 @@ def effects():
     near.put(rip(0.9), at("tear", "rip") + 0.15, -7.5, 0.0)
     near.put(card(0.2), at("tear", "rip") + 1.05, -17, 0.1)
     # their phone comes with the word
-    near.put(slide(0.4), at("tear", "tear2") + 1.8, -18, 0.45)
-    near.put(card(0.12), at("tear", "tear2") + 2.2, -20, 0.45)
-    # the other half: at the coat drive, on the coat
-    bed.put(hush(SCENES["waits"]["seconds"] + 0.3), at("waits", -0.1), -17)
-    near.put(card(0.2), at("waits", 0.03), -14, 0.0)
-    near.put(clack(0.5), at("waits", 0.05), -23, 0.05)
-    near.put(cloth(0.8, 200, 1400), at("waits", 0.05), -21, 0.0)
-    near.put(creak(0.42, 380, 520), at("waits", 1.5), -30, 0.2)
-    # and a coat is taken off its hanger
+    near.put(slide(0.4), at("tear", "phone"), -18, 0.45)
+    near.put(card(0.12), at("tear", "phone") + 0.45, -20, 0.45)
+    # a coat is taken off its hanger
     bed.put(hush(SCENES["door"]["seconds"] + 0.1, 300), at("door"), -15)
     near.put(latch(), at("door", 0.02), -11, 0.15)
     near.put(creak(1.3, 230, 360), at("door", 0.08), -11, 0.25)
@@ -749,33 +858,110 @@ def effects():
     near.put(clack(0.8), there - 0.1, -17, 0)
     near.put(foot(0.7), there - 0.06, -13)  # down in a cardboard frame, softly
     near.put(card(0.2), there - 0.03, -16)
-    # at the coat drive: it is let go, and swings
-    bed.put(hush(SCENES["hung"]["seconds"] + 0.3), at("hung", -0.1), -17)
-    near.put(clack(0.6), at("hung", 0.02), -17, 0.05)
-    near.put(cloth(0.8, 200, 1500), at("hung", 0.0), -17, 0.05)
-    near.put(card(0.18), at("hung", 0.16), -19, 0)
-    near.put(creak(0.42, 380, 520), at("hung", 1.3), -30, 0.3)
-    # the small coats
-    seen = CUES.get("kids", {})
-    near.put(air(0.75, True, 160, 1700), at("kids", -0.12), -16)
-    for t in seen.get("keys", []):
-        near.put(key(), at("kids", t), -11, 0.25)
-    line = at("kids", "line") if "line" in seen else at("kids", "kids3") + 0.5
-    near.put(stroke(0.8), line, -15, -0.3)
-    fits = line + 0.04
-    near.put(glass(79, 0.5, 2.2), fits, -19, -0.2)
-    near.put(glass(83, 0.5, 2.6), fits + 0.11, -19, -0.15)
-    near.put(tap(), at("kids", "keep"), -11, -0.3)
-    # a phone, some days later
-    near.put(glass(79, 0.5, 2.4), at("fit", "news") + 0.02, -19)
-    near.put(glass(83, 0.5, 2.8), at("fit", "news") + 0.13, -18)
-    near.put(stroke(0.38), at("fit", "news") + 0.12, -20)
+    # the size on the tag, then her old coat, and the page where her mom types it in
+    c = SCENES["kids"]["cues"]
+    near.put(stroke(0.6), at("kids", c["size"]), -14, 0.0)
+    near.put(cloth(0.7, 200, 1500), at("kids", c["hers"]) - 0.02, -15)
+    near.put(creak(0.5, 300, 420), at("kids", c["hers"] + 0.35), -27, 0.1)
+    for t in c["keys"]:
+        near.put(key(), at("kids", t), -11, 0.1)
+    near.put(air(0.9, True, 160, 1300), at("kids", c["see"] - 0.1), -21)
+    near.put(stroke(1.0), at("kids", c["kids3"] + 0.1), -15, -0.1)
+    near.put(tap(), at("kids", "ask"), -11, -0.2)
+    near.put(clack(0.45), at("kids", "ask") + 0.3, -18, -0.2)
+    # it has come: a coat on that hanger, and how far its sleeves reach
+    near.put(cloth(0.55), at("here", -0.05), -14, -0.2)
+    near.put(clack(0.9), at("here", 0.03), -14, -0.2)
+    near.put(air(1.0, True, 160, 1300), at("here", "fits") - 0.5, -22)
+    near.put(glass(79, 0.5, 2.2), at("here", "fits") + 0.3, -19, -0.2)
+    near.put(glass(83, 0.5, 2.6), at("here", "fits") + 0.41, -19, -0.15)
+    # the gray coat makes room for the yellow one. Along the rail to the last hook, and back. Then a length of yarn for everybody
+    # who gets one
+    c = SCENES["pool"]["cues"]
+    near.put(slide(0.5, False), at("pool", 0.02), -17, -0.1)
+    near.put(cloth(0.6), at("pool", 0.12), -15, -0.1)
+    near.put(air(1.6, False, 150, 1200), at("pool", c["goes"] - 0.25), -20)
+    near.put(cloth(0.6), at("pool", c["goes"] + 0.15), -16, -0.15)
+    near.put(slide(c["big"] - c["goes"] - 0.3, False), at("pool", c["goes"] + 0.15), -16, 0.05)
+    near.put(clack(0.9), at("pool", c["big"] - 0.14), -14, 0.3)
+    near.put(cloth(0.45), at("pool", c["big"] - 0.1), -16, 0.3)
+    near.put(slide(1.3, True), at("pool", c["works"] + 0.1), -15, 0.05)
+    near.put(cloth(0.7), at("pool", c["works"] + 0.3), -15, 0.15)
+    near.put(clack(0.8), at("pool", c["works"] + 1.5), -16, -0.2)
+    for t, p in zip(c["plan"], (-0.05, 0.15, 0.35)):
+        near.put(stroke(0.5), at("pool", t), -14, p)
+    # the other hallway, in the evening: a clock, and the wind is behind the window
+    long = SCENES["evening"]["seconds"]
+    bed.put(hush(long + 0.3, 300), at("evening", -0.1), -15)
+    bed.put(wind(long, 120, 420), at("evening"), -26)
+    for i in range(4):
+        near.put(tock(i % 2 == 0), at("evening", 0.3 + i * 0.86), -25, -0.4)
+    near.put(creak(0.42, 380, 520), at("evening", "bare") - 0.2, -30, 0.1)
+    # two lengths, and a picture
+    c = SCENES["form"]["cues"]
+    for t in c["keys"]:
+        near.put(key(), at("form", t), -11, 0.1)
+    near.put(air(1.0, True, 170, 1300), at("form", c["look"]), -22)
+    near.put(tap(), at("form", "star"), -11, 0.0)
+    near.put(card(0.16), at("form", "star") + 0.1, -17, -0.3)
+    # a coat goes along the rail to the next hook. The fourth one arrives in the next picture
+    for t, p in zip(LANDS, (-0.3, -0.1, 0.1, 0.25)):
+        near.put(slide(0.5, False), t - 0.53, -15, p)
+        near.put(cloth(0.5), t - 0.5, -14, p)
+    for t, p in zip(LANDS[:3], (-0.3, -0.1, 0.1)):
+        near.put(clack(1), t, -13, p)
+        near.put(foot(0.4), t, -17, p)
+    long = SCENES["lands"]["seconds"]
+    bed.put(hush(long + 0.2, 300), at("lands", -0.1), -15)
+    bed.put(wind(long, 120, 420), at("lands"), -26)
+    near.put(clack(1.0), at("lands", 0.01), -9, 0.1)
+    near.put(cloth(0.8, 200, 1500), at("lands", 0.0), -12, 0.1)
+    near.put(foot(0.6), at("lands", 0.02), -13, 0.1)
+    for t, g in ((0.85, -27), (1.7, -30)):
+        near.put(creak(0.42, 380, 520), at("lands", t), g, 0.1)
+    # the next morning: bare hangers that still move, and boots behind the window. Then a snowball
+    bed.put(hush(SCENES["morning"]["seconds"] + 0.1, 420), at("morning", -0.05), -15)
+    for t, g, p in ((-0.02, -14, -0.3), (0.16, -17, -0.6), (0.38, -20, 0.2), (0.72, -23, 0.5), (1.3, -26, -0.1)):
+        near.put(clack(0.5), at("morning", t), g, p)
+    near.put(band(running(3.3, 5.4, 5, -0.7, 0.2).T, hi=620).T, at("morning", 0.1), -2)
+    near.put(pane(), at("morning", "hit"), -3, 0.05)
+    # outside
+    long, land = SCENES["snow"]["seconds"], at("snow", "land")
+    w = wind(long + 0.2, 200, 1500)
+    k = int(SR * 0.2)
+    w[:k] *= np.linspace(0, 1, k)[:, None]
+    w[-k:] *= np.linspace(1, 0, k)[:, None]
+    bed.put(w, at("snow", -0.05), -19)
+    near.put(running(1.9, 5.6, 11, 0.9, -0.4), at("snow", 0.05), -7)
+    near.put(running(2.2, 5.1, 17, -0.9, 0.7), at("snow", 1.35), -6)
+    near.put(air(0.8, True, 500, 3000), at("snow", 0.05), -22, -0.2)
+    near.put(air(0.8, False, 500, 3000), land - 0.8, -18, 0.3)
+    near.put(puff(1.1), land - 0.01, -3)
+    near.put(running(1.1, 5.8, 23, -0.8, 0.9), at("snow", long - 1.1), -8)
+    near.put(air(0.7, True, 500, 3000), at("snow", long - 0.75), -23, -0.2)
+    # another winter in the same hallway: yarn that gets longer, and two coats, each on its next hook
+    c, long = SCENES["next"]["cues"], SCENES["next"]["seconds"]
+    bed.put(hush(long + 0.2, 300), at("next", -0.1), -15)
+    bed.put(wind(long, 120, 420), at("next"), -26)
+    near.put(creak(0.9, 380, 520), at("next", c["grow"]), -24, 0.0)
+    near.put(air(1.5, True, 160, 1300), at("next", c["bigger"] + 0.1), -22, 0.2)
+    for what, p in (("bigger", 0.0), ("smaller", 0.35)):
+        t = at("next", what)
+        less = 3 if what == "smaller" else 0  # somebody is saying "kid" just then
+        near.put(slide(0.5, False), t - 0.53, -16 - less, p)
+        near.put(cloth(0.5), t - 0.5, -15 - less, p)
+        near.put(clack(1), t, -14 - less, p)
+        near.put(foot(0.4), t, -18 - less, p)
     # two halves are one tag
     meet = at("end", "meet")
     near.put(creak(0.5, 300, 420), at("end", 0.3), -26, -0.2)
     near.put(slide(1.1, True), meet - 1.1, -20, -0.35)
     near.put(card(0.24), meet - 0.02, -10, -0.35)
     near.put(foot(0.6), meet, -15, -0.3)
+    # four coats, each at the end of its yarn
+    for t, p in zip(SCENES["end"]["cues"]["kids"], (0.05, 0.2, 0.35, 0.5)):
+        near.put(slide(0.3, False), at("end", t) - 0.28, -24, p)
+        near.put(clack(0.7), at("end", t), -19, p)
     del far
     return room(near.y, 0.5, 0.12, 5200, 0.006, 9)[:N], bed.y[:N]
 
@@ -812,17 +998,23 @@ def main():
     spoken = np.abs(speech) > 0.01
     speech *= db(-19.5) / np.sqrt(np.mean(speech[spoken] ** 2))
     down = under(speech, 11.5)
-    # It comes back slowly after a word. Not where the hole fills: there it is all there at once.
-    there = at("filled", "there")
-    now = np.arange(N) / SR
-    down = np.where(now < there + 3, np.maximum(down, np.interp(now, [there - 0.3, there - 0.02], [0, 1])), down)
+    # It comes back slowly after a word. Not where the hole fills: there it is all there at once, makes room for the two words
+    # that come then, and is half way up again. And not where the fourth coat is on its hook.
+    there, last = at("filled", "there"), LANDS[3]
+    now, two = np.arange(N) / SR, at("filled", "door2.end")
+    down = np.maximum(down, np.interp(now, [there - 0.3, there - 0.02, there + 0.42, there + 0.58, two, two + 0.25, there + 2.1, there + 2.3], [0, 1, 1, 0.32, 0.32, 0.5, 0.5, 0]))
+    down = np.maximum(down, np.interp(now, [last - 0.06, last - 0.01, last + 1, last + 2], [0, 1, 1, 0]))
+    # And when everything has been said about another winter: the coats still move.
+    said, more = at("next", "next1.end"), at("end", "four1")
+    down = np.maximum(down, np.interp(now, [said - 0.2, said + 0.1, more - 0.3, more - 0.05], [0, 1, 1, 0]))
     # Louder where nobody speaks and the picture carries it, almost gone where they are told about their photo.
     level = ride(
         [
-            (0, 5), (MUSIC - 0.1, 5), (MUSIC, 5), (at("drive", "hole2.end"), 5), (at("drive", "hole3.end") + 0.2, 5.5), (at("how", "how1"), 5), (at("how", "how2.end"), 5), (at("how", "how2.end") + 0.5, 6), (at("rail"), 4.5), (at("rail", "rail1.end"), 5),
-            (at("photos"), 4.5), (at("photos", "photos2.end"), 4.5), (at("photos", "photos2.end") + 0.3, 6), (at("check"), 5), (at("you"), 4),
-            (at("you", "you3") - 0.2, 1.5), (at("you", "you4.end"), 0.5), (at("you", "agree"), 2), (at("you", "you5.end"), 3), (at("you", "worn"), 4), (at("worn", "you6.end"), 4), (at("worn", "you6.end") + 0.4, 5.5), (at("tear") - 0.2, 5.5), (at("tear") + 0.2, 4), (at("door"), 4), (at("filled", "door2.end"), 5), (at("filled", "there") - 0.2, 5),
-            (at("filled", "there"), 4), (AGAIN - 0.05, 4), (AGAIN + 0.1, 3.5), (at("end"), 4), (at("end", "end2.end"), 4), (at("end", "end2.end") + 0.4, 3), (LONG, 3),
+            (0, 5), (MUSIC - 0.1, 5), (MUSIC, 5), (at("drive", "hole2.end"), 5), (at("drive", "hole3.end") + 0.2, 5.5), (at("how", "how1"), 5), (at("how", "how1.end"), 5), (at("how", "how1.end") + 0.5, 6), (at("rail"), 4.5), (at("rail", "rail1.end"), 5),
+            (at("photos"), 4.5), (at("photos", "photos1.end"), 4.5), (at("photos", "photos1.end") + 0.3, 6), (at("check"), 5), (at("you"), 4),
+            (at("you", "you3") - 0.2, 1.5), (at("you", "you4.end"), 0.5), (at("you", "agree"), 2), (at("you", "you5.end"), 3), (at("you", "worn"), 4), (at("worn", "you6.end"), 4), (at("worn", "you6.end") + 0.4, 5.5), (at("tear") - 0.2, 5.5), (at("tear") + 0.2, 4), (at("door"), 4), (at("filled", "there") - 0.2, 5),
+            (at("filled", "there"), 4), (AGAIN - 0.05, 4), (AGAIN + 0.1, 3.5), (at("evening") - 0.1, 3.5), (at("evening") + 0.1, 4.5), (at("pool", "walk"), 4.5), (last - 0.4, 6), (last, 5.5), (at("morning") - 0.5, 4), (at("morning") + 0.15, -12), (at("morning") + 0.9, -70),
+            (ONCE - 0.05, -70), (ONCE, 4.5), (at("next", "next1.end"), 5), (at("end"), 4.5), (at("end", "end1.end"), 4.5), (LONG, 4.5),
         ]
     )
     music = music * (level * down)[:, None] * db(-9.0)
@@ -852,22 +1044,29 @@ def main():
 
     # --- is it what it should be?
     t, v = curve[:, 0], curve[:, 1]
-    there = at("filled", "there")
-    quiet = float(np.mean(v[(t > there - 3.5) & (t < there - 0.6)]))
-    loud = float(np.max(v[(t > there) & (t < there + 1.4)]))
+    quiet = lambda a, b: round(float(np.mean(v[(t > a) & (t < b)])), 1)  # noqa: E731
+    loud = lambda a, b: round(float(np.max(v[(t > a) & (t < b)])), 1)  # noqa: E731
+    apart = (t < there - 0.5) | ((t > there + 2.5) & (t < last - 0.5)) | (t > last + 2.5)
     mus = np.stack([music[:, c] for c in range(2)], 1) + near + bed
     worst = (99, "")
     for s in PLAN["scenes"]:
         for line in s["lines"]:
             a = int((s["start"] + line["at"]) * SR)
             b = a + int(line["seconds"] * SR)
-            d = 10 * np.log10(np.mean(speech[a:b] ** 2) / (np.mean(mus[a:b] ** 2) + 1e-12))
+            # Word by word, in steps of a fifth of a second: a pause in which the music plays is no word.
+            n = SR // 5
+            said = np.array([np.mean(speech[i : i + n] ** 2) for i in range(a, b - n, n)])
+            other = np.array([np.mean(mus[i : i + n] ** 2) for i in range(a, b - n, n)])
+            there_is = said > said.max() * db(-20) ** 2
+            d = 10 * np.log10(said[there_is].mean() / (other[there_is].mean() + 1e-12))
             worst = min(worst, (round(float(d), 1), line["id"]))
     left, right = whole[:, 0], whole[:, 1]
     report["checks"] = {
-        "the hole filling is a rise of (dB)": round(loud - quiet, 1),
-        "loudest without it (LUFS)": round(float(np.max(v[(t < there - 0.5) | (t > there + 2.5)])), 1),
-        "there (LUFS)": round(loud, 1),
+        "the hole is filled: before, and then (LUFS)": (quiet(there - 3.5, there - 0.6), loud(there, there + 1.4)),
+        "the fourth coat: before, and then (LUFS)": (quiet(last - 3.5, last - 0.4), loud(last, last + 1.4)),
+        "the next morning, until the snowball, and the snowball (LUFS)": (quiet(at("morning") + 0.6, at("morning", "hit") - 0.45), loud(at("morning", "hit") - 0.2, at("snow") - 0.3)),
+        "outside (LUFS)": (quiet(at("snow") + 0.4, ONCE - 0.2), loud(at("snow") + 0.4, ONCE - 0.2)),
+        "loudest without the two chords (LUFS)": round(float(np.max(v[apart])), 1),
         "voice over everything else, worst line (dB)": worst,
         "outside the key, worst bar (share, second)": in_key(music),
         "left and right alike": round(float(np.corrcoef(left, right)[0, 1]), 2),
@@ -881,7 +1080,7 @@ def in_key(music):
     """The share of every bar that lies outside G major: C#, D#, F, G#, A#. A wrong note shows here."""
     mono = music.mean(1)
     found = []
-    for start, end in ((MUSIC, at("door")), (at("filled", "there"), LONG - 1)):
+    for start, end in ((MUSIC, at("door")), (at("filled", "there"), at("morning")), (ONCE, LONG - 1)):
         t = start
         while t < end - 0.5:
             x = mono[int(t * SR) : int(min(end, t + BAR) * SR)]

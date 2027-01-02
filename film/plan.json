@@ -2,153 +2,150 @@
  "fps": 30,
  "bpm": 96,
  "bar": 2.5,
- "seconds": 163.3002,
- "music": 29.1,
- "again": 132.0335,
+ "seconds": 179.0,
+ "music": [
+  27.0667,
+  108.8334,
+  162.7334
+ ],
  "scenes": [
   {
    "name": "hall",
    "start": 0.0,
-   "seconds": 12.766666666666667,
+   "seconds": 11.8,
    "lines": [
     {
      "id": "hall1",
-     "at": 0.95,
+     "at": 0.7,
      "seconds": 1.643
     },
     {
      "id": "hall2",
-     "at": 2.993,
-     "seconds": 4.096
+     "at": 2.743,
+     "seconds": 3.84
     },
     {
      "id": "hall3",
-     "at": 7.589,
-     "seconds": 4.565
+     "at": 7.083,
+     "seconds": 4.075
     }
    ],
    "cues": {
-    "hall1": 0.95,
-    "hall1.end": 2.593,
-    "hall2": 2.993,
-    "hall2.end": 7.089,
-    "hall3": 7.589,
-    "hall3.end": 12.154,
-    "wide": 3.543,
-    "shut": 11.009
+    "hall1": 0.7,
+    "hall1.end": 2.343,
+    "hall2": 2.743,
+    "hall2.end": 6.583,
+    "hall3": 7.083,
+    "hall3.end": 11.157,
+    "wide": 3.293,
+    "shut": 6.633,
+    "own": 9.383
    }
   },
   {
    "name": "sizes",
-   "start": 12.7667,
-   "seconds": 12.733333333333333,
+   "start": 11.8,
+   "seconds": 12.166666666666666,
    "lines": [
     {
      "id": "sizes1",
-     "at": 0.6,
+     "at": 0.5,
      "seconds": 2.581
     },
     {
      "id": "sizes2",
-     "at": 3.581,
-     "seconds": 5.76
+     "at": 3.431,
+     "seconds": 5.611
     },
     {
      "id": "sizes3",
-     "at": 9.941,
+     "at": 9.492,
      "seconds": 2.283
     }
    ],
    "cues": {
-    "sizes1": 0.6,
-    "sizes1.end": 3.181,
-    "sizes2": 3.581,
-    "sizes2.end": 9.341,
-    "sizes3": 9.941,
-    "sizes3.end": 12.224,
-    "stop": 8.731
+    "sizes1": 0.5,
+    "sizes1.end": 3.081,
+    "sizes2": 3.431,
+    "sizes2.end": 9.042,
+    "sizes3": 9.492,
+    "sizes3.end": 11.775,
+    "stop": 9.181
    }
   },
   {
    "name": "hole",
-   "start": 25.5,
-   "seconds": 3.6,
+   "start": 23.9667,
+   "seconds": 3.1,
    "lines": [
     {
      "id": "hole1",
-     "at": 1.05,
+     "at": 0.9,
      "seconds": 1.045
     }
    ],
    "cues": {
-    "hole1": 1.05,
-    "hole1.end": 2.095
+    "hole1": 0.9,
+    "hole1.end": 1.945
    }
   },
   {
    "name": "drive",
-   "start": 29.1,
-   "seconds": 11.266666666666667,
+   "start": 27.0667,
+   "seconds": 11.866666666666667,
    "lines": [
     {
      "id": "hole2",
      "at": 0.3,
-     "seconds": 5.12
+     "seconds": 5.611
     },
     {
      "id": "hole3",
-     "at": 5.77,
-     "seconds": 4.992
+     "at": 6.261,
+     "seconds": 5.077
     }
    ],
    "cues": {
     "hole2": 0.3,
-    "hole2.end": 5.42,
-    "hole3": 5.77,
-    "hole3.end": 10.762,
-    "big": 1.54,
-    "free": 4.8,
-    "bring": 6.87,
-    "if": 7.93,
-    "size": 9.27
+    "hole2.end": 5.911,
+    "hole3": 6.261,
+    "hole3.end": 11.338,
+    "big": 1.75,
+    "free": 5.35,
+    "bring": 6.311,
+    "if": 7.411,
+    "size": 8.261
    }
   },
   {
    "name": "how",
-   "start": 40.3667,
-   "seconds": 10.0,
+   "start": 38.9334,
+   "seconds": 6.866666666666666,
    "lines": [
     {
      "id": "how1",
      "at": 0.3,
-     "seconds": 3.264
-    },
-    {
-     "id": "how2",
-     "at": 3.964,
-     "seconds": 2.603
+     "seconds": 4.459
     }
    ],
    "cues": {
     "how1": 0.3,
-    "how1.end": 3.564,
-    "how2": 3.964,
-    "how2.end": 6.567,
+    "how1.end": 4.759,
     "back": 0.15,
-    "name": 4.324,
+    "name": 2.6,
     "steps": [
-     5.625,
-     5.938,
-     6.25,
-     6.562
+     4.062,
+     4.375,
+     4.688,
+     5.0
     ],
-    "go": 9.375
+    "go": 6.25
    }
   },
   {
    "name": "rail",
-   "start": 50.3667,
-   "seconds": 8.733333333333333,
+   "start": 45.8001,
+   "seconds": 5.633333333333334,
    "lines": [
     {
      "id": "rail1",
@@ -158,322 +155,458 @@
     {
      "id": "rail2",
      "at": 2.049,
-     "seconds": 5.269
+     "seconds": 2.581
     }
    ],
    "cues": {
     "rail1": 0.2,
     "rail1.end": 1.779,
     "rail2": 2.049,
-    "rail2.end": 7.318,
+    "rail2.end": 4.63,
     "swings": [
      1.25,
-     2.5,
-     3.75,
-     5.0,
-     6.25,
-     7.5
+     2.188,
+     3.125,
+     4.062
     ]
    }
   },
   {
    "name": "photos",
-   "start": 59.1,
-   "seconds": 12.5,
+   "start": 51.4334,
+   "seconds": 7.5,
    "lines": [
     {
      "id": "photos1",
      "at": 0.35,
-     "seconds": 3.947
-    },
-    {
-     "id": "photos2",
-     "at": 4.597,
-     "seconds": 6.272
+     "seconds": 5.333
     }
    ],
    "cues": {
     "photos1": 0.35,
-    "photos1.end": 4.297,
-    "photos2": 4.597,
-    "photos2.end": 10.869,
-    "one": 1.875,
-    "aside": 4.897,
+    "photos1.end": 5.683,
+    "one": 0.469,
+    "aside": 1.25,
     "coats": [
-     8.281,
-     8.594,
-     8.906
+     4.219,
+     4.531,
+     4.844
     ],
     "turns": [
-     9.688,
-     10.0,
-     10.312
+     5.625,
+     5.938,
+     6.25
     ]
    }
   },
   {
    "name": "check",
-   "start": 71.6,
-   "seconds": 9.366666666666667,
+   "start": 58.9334,
+   "seconds": 8.133333333333333,
    "lines": [
     {
      "id": "check1",
      "at": 0.05,
-     "seconds": 5.035
+     "seconds": 3.627
     },
     {
      "id": "check2",
-     "at": 5.385,
+     "at": 4.154,
      "seconds": 3.627
     }
    ],
    "cues": {
     "check1": 0.05,
-    "check1.end": 5.085,
-    "check2": 5.385,
-    "check2.end": 9.011,
-    "true": 1.875,
-    "olive": 5.625,
-    "wrong": 7.5,
-    "colour": 8.75
+    "check1.end": 3.677,
+    "check2": 4.154,
+    "check2.end": 7.78,
+    "true": 2.5,
+    "olive": 4.394,
+    "wrong": 6.25,
+    "colour": 7.5
    }
   },
   {
    "name": "you",
-   "start": 80.9667,
-   "seconds": 19.4,
+   "start": 67.0667,
+   "seconds": 19.366666666666667,
    "lines": [
     {
      "id": "you1",
-     "at": 0.4,
-     "seconds": 2.368
+     "at": 0.35,
+     "seconds": 1.664
     },
     {
      "id": "you2",
-     "at": 3.318,
+     "at": 2.354,
      "seconds": 1.6
     },
     {
      "id": "you3",
-     "at": 5.808,
-     "seconds": 5.44
+     "at": 4.554,
+     "seconds": 5.675
     },
     {
      "id": "you4",
-     "at": 11.798,
-     "seconds": 2.219
+     "at": 10.579,
+     "seconds": 2.048
     },
     {
      "id": "you5",
-     "at": 14.167,
-     "seconds": 3.541
+     "at": 12.877,
+     "seconds": 4.544
     }
    ],
    "cues": {
-    "you1": 0.4,
-    "you1.end": 2.768,
-    "you2": 3.318,
-    "you2.end": 4.918,
-    "you3": 5.808,
-    "you3.end": 11.248,
-    "you4": 11.798,
-    "you4.end": 14.017,
-    "you5": 14.167,
-    "you5.end": 17.708,
-    "see": 2.5,
-    "pick": 3.75,
-    "use": 5.625,
-    "keeps": 7.708,
-    "days": 8.708,
-    "trains": 9.858,
-    "agree": 14.375,
-    "worn": 18.75
+    "you1": 0.35,
+    "you1.end": 2.014,
+    "you2": 2.354,
+    "you2.end": 3.954,
+    "you3": 4.554,
+    "you3.end": 10.229,
+    "you4": 10.579,
+    "you4.end": 12.627,
+    "you5": 12.877,
+    "you5.end": 17.421,
+    "see": 2.188,
+    "pick": 3.438,
+    "use": 4.688,
+    "keeps": 6.804,
+    "days": 7.604,
+    "trains": 8.654,
+    "yes": 12.977,
+    "agree": 14.062,
+    "photo": 16.077,
+    "piece": 16.677,
+    "start": 17.027,
+    "check": 17.428,
+    "worn": 18.438
    }
   },
   {
    "name": "worn",
-   "start": 100.3667,
-   "seconds": 5.0,
+   "start": 86.4334,
+   "seconds": 4.366666666666666,
    "lines": [
     {
      "id": "you6",
-     "at": 0.25,
-     "seconds": 2.112
+     "at": 0.2,
+     "seconds": 3.093
     }
    ],
    "cues": {
-    "you6": 0.25,
-    "you6.end": 2.362,
+    "you6": 0.2,
+    "you6.end": 3.293,
     "back": 2.188
    }
   },
   {
    "name": "tear",
-   "start": 105.3667,
-   "seconds": 7.466666666666667,
+   "start": 90.8001,
+   "seconds": 6.9,
    "lines": [
     {
      "id": "tear1",
-     "at": 0.35,
-     "seconds": 2.923
+     "at": 0.1,
+     "seconds": 3.392
     },
     {
      "id": "tear2",
-     "at": 3.773,
-     "seconds": 3.157
+     "at": 3.552,
+     "seconds": 2.901
     }
    ],
    "cues": {
-    "tear1": 0.35,
-    "tear1.end": 3.273,
-    "tear2": 3.773,
-    "tear2.end": 6.93,
-    "rip": 4.062
-   }
-  },
-  {
-   "name": "waits",
-   "start": 112.8334,
-   "seconds": 3.7666666666666666,
-   "lines": [
-    {
-     "id": "tear3",
-     "at": 0.3,
-     "seconds": 3.029
-    }
-   ],
-   "cues": {
-    "tear3": 0.3,
-    "tear3.end": 3.329
+    "tear1": 0.1,
+    "tear1.end": 3.492,
+    "tear2": 3.552,
+    "tear2.end": 6.453,
+    "first": 0.625,
+    "rip": 3.438,
+    "phone": 5.399
    }
   },
   {
    "name": "door",
-   "start": 116.6001,
-   "seconds": 6.066666666666666,
+   "start": 97.7001,
+   "seconds": 6.2,
    "lines": [
     {
      "id": "door1",
-     "at": 0.4,
-     "seconds": 4.565
+     "at": 0.3,
+     "seconds": 5.312
     }
    ],
    "cues": {
-    "door1": 0.4,
-    "door1.end": 4.965,
-    "leave": 4.915
+    "door1": 0.3,
+    "door1.end": 5.612,
+    "leave": 4.65
    }
   },
   {
    "name": "filled",
-   "start": 122.6668,
-   "seconds": 5.2,
+   "start": 103.9001,
+   "seconds": 4.933333333333334,
    "lines": [
     {
      "id": "door2",
-     "at": 0.55,
-     "seconds": 2.944
+     "at": 0.15,
+     "seconds": 3.827
     }
    ],
    "cues": {
-    "door2": 0.55,
-    "door2.end": 3.494,
-    "from": 1.8,
-    "there": 3.5
-   }
-  },
-  {
-   "name": "hung",
-   "start": 127.8668,
-   "seconds": 4.166666666666667,
-   "lines": [
-    {
-     "id": "filled1",
-     "at": 0.35,
-     "seconds": 2.859
-    }
-   ],
-   "cues": {
-    "filled1": 0.35,
-    "filled1.end": 3.209
+    "door2": 0.15,
+    "door2.end": 3.977,
+    "from": 1.0,
+    "there": 2.5
    }
   },
   {
    "name": "kids",
-   "start": 132.0335,
-   "seconds": 11.266666666666667,
+   "start": 108.8334,
+   "seconds": 10.0,
    "lines": [
     {
      "id": "kids1",
-     "at": 0.55,
-     "seconds": 2.24
+     "at": 0.2,
+     "seconds": 1.643
     },
     {
      "id": "kids2",
-     "at": 3.14,
-     "seconds": 4.565
+     "at": 2.193,
+     "seconds": 4.053
     },
     {
      "id": "kids3",
-     "at": 8.105,
-     "seconds": 2.325
+     "at": 6.596,
+     "seconds": 1.728
     }
    ],
    "cues": {
-    "kids1": 0.55,
-    "kids1.end": 2.79,
-    "kids2": 3.14,
-    "kids2.end": 7.705,
-    "kids3": 8.105,
-    "kids3.end": 10.431,
-    "keep": 10.938
+    "kids1": 0.2,
+    "kids1.end": 1.843,
+    "kids2": 2.193,
+    "kids2.end": 6.246,
+    "kids3": 6.596,
+    "kids3.end": 8.324,
+    "ask": 8.524,
+    "size": 0.55,
+    "hers": 1.875,
+    "form": 3.125,
+    "keys": [
+     3.193,
+     3.343,
+     3.593,
+     3.743
+    ],
+    "see": 4.193
    }
   },
   {
-   "name": "fit",
-   "start": 143.3002,
-   "seconds": 5.0,
+   "name": "here",
+   "start": 118.8334,
+   "seconds": 4.366666666666666,
    "lines": [
     {
-     "id": "fit1",
-     "at": 0.35,
-     "seconds": 3.648
+     "id": "here1",
+     "at": 0.25,
+     "seconds": 3.52
     }
    ],
    "cues": {
-    "fit1": 0.35,
-    "fit1.end": 3.998
+    "here1": 0.25,
+    "here1.end": 3.77,
+    "fits": 2.05
+   }
+  },
+  {
+   "name": "evening",
+   "start": 123.2001,
+   "seconds": 3.7666666666666666,
+   "lines": [
+    {
+     "id": "home1",
+     "at": 0.45,
+     "seconds": 2.965
+    }
+   ],
+   "cues": {
+    "home1": 0.45,
+    "home1.end": 3.415,
+    "bare": 2.2
+   }
+  },
+  {
+   "name": "form",
+   "start": 126.9668,
+   "seconds": 5.0,
+   "lines": [
+    {
+     "id": "home2",
+     "at": 0.15,
+     "seconds": 4.544
+    }
+   ],
+   "cues": {
+    "home2": 0.15,
+    "home2.end": 4.694,
+    "keys": [
+     1.0,
+     1.18,
+     1.55,
+     1.73
+    ],
+    "look": 1.95,
+    "star": 3.3
+   }
+  },
+  {
+   "name": "pool",
+   "start": 131.9668,
+   "seconds": 20.0,
+   "lines": [
+    {
+     "id": "pool1",
+     "at": 0.2,
+     "seconds": 5.227
+    },
+    {
+     "id": "pass1",
+     "at": 5.627,
+     "seconds": 5.369
+    },
+    {
+     "id": "pass2",
+     "at": 11.246,
+     "seconds": 2.069
+    },
+    {
+     "id": "pass3",
+     "at": 13.615,
+     "seconds": 2.709
+    },
+    {
+     "id": "pass4",
+     "at": 16.625,
+     "seconds": 3.008
+    }
+   ],
+   "cues": {
+    "pool1": 0.2,
+    "pool1.end": 5.427,
+    "pass1": 5.627,
+    "pass1.end": 10.996,
+    "pass2": 11.246,
+    "pass2.end": 13.315,
+    "pass3": 13.615,
+    "pass3.end": 16.325,
+    "pass4": 16.625,
+    "pass4.end": 19.633,
+    "goes": 2.1,
+    "big": 5.677,
+    "works": 7.727,
+    "walk": 10.0,
+    "plan": [
+     10.0,
+     10.312,
+     10.625
+    ],
+    "lands": [
+     0.0,
+     13.125,
+     16.25,
+     20.0
+    ]
+   }
+  },
+  {
+   "name": "lands",
+   "start": 151.9668,
+   "seconds": 3.1333333333333333,
+   "lines": [],
+   "cues": {}
+  },
+  {
+   "name": "morning",
+   "start": 155.1001,
+   "seconds": 3.433333333333333,
+   "lines": [
+    {
+     "id": "morning1",
+     "at": 0.35,
+     "seconds": 2.24
+    }
+   ],
+   "cues": {
+    "morning1": 0.35,
+    "morning1.end": 2.59,
+    "hit": 2.75
+   }
+  },
+  {
+   "name": "snow",
+   "start": 158.5334,
+   "seconds": 4.2,
+   "lines": [
+    {
+     "id": "morning2",
+     "at": 0.45,
+     "seconds": 1.152
+    }
+   ],
+   "cues": {
+    "morning2": 0.45,
+    "morning2.end": 1.602,
+    "land": 2.35
+   }
+  },
+  {
+   "name": "next",
+   "start": 162.7334,
+   "seconds": 5.633333333333334,
+   "lines": [
+    {
+     "id": "next1",
+     "at": 0.45,
+     "seconds": 3.669
+    }
+   ],
+   "cues": {
+    "next1": 0.45,
+    "next1.end": 4.119,
+    "grow": 0.8,
+    "bigger": 2.5,
+    "smaller": 3.75
    }
   },
   {
    "name": "end",
-   "start": 148.3002,
-   "seconds": 15.0,
+   "start": 168.3667,
+   "seconds": 10.633333333333333,
    "lines": [
     {
+     "id": "four1",
+     "at": 0.35,
+     "seconds": 3.243
+    },
+    {
      "id": "end1",
-     "at": 0.7,
-     "seconds": 2.027
-    },
-    {
-     "id": "end2",
-     "at": 3.227,
-     "seconds": 4.032
-    },
-    {
-     "id": "end3",
-     "at": 9.959,
+     "at": 4.243,
      "seconds": 4.352
     }
    ],
    "cues": {
-    "end1": 0.7,
-    "end1.end": 2.727,
-    "end2": 3.227,
-    "end2.end": 7.259,
-    "end3": 9.959,
-    "end3.end": 14.311,
-    "meet": 4.627
+    "four1": 0.35,
+    "four1.end": 3.593,
+    "end1": 4.243,
+    "end1.end": 8.595,
+    "meet": 2.188,
+    "kids": [
+     2.5,
+     2.656,
+     2.812,
+     2.969
+    ]
    }
   }
  ]

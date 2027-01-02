@@ -15,25 +15,35 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 PLAN = json.loads((HERE / "plan.json").read_text("utf8"))
 LONG = {s["name"]: s["seconds"] for s in PLAN["scenes"]}
+CUES = {s["name"]: s["cues"] for s in PLAN["scenes"]}
+END = CUES["end"]
 # scene -> clip, and where in it the scene begins
-CLIP = {"hole": ("hole-first", 0), "rail": ("how", LONG["how"]), "filled": ("hole-last", 0), "kids": ("kids", 1.4), "end": ("hole-both", 0)}
+CLIP = {"hole": ("hole-first", 0), "rail": ("how", LONG["how"]), "tear": ("tear", CUES["tear"]["first"]), "filled": ("hole-last", 0), "end": ("hole-both", 0)}
 # These were filmed from the app. A wall of one colour is flatter there than in our own 3D scenes, which have grain and dark corners already.
-APP = {"how", "rail", "check", "you", "tear", "kids", "fit"}
+APP = {"how", "rail", "check", "you", "tear", "kids", "here", "form", "pool"}
 # Their soft shadows also come in steps, because a page has only 256 of each colour: the first filter takes the steps out.
 FILMED = "deband=1thr=0.012:2thr=0.012:3thr=0.012:range=40:blur=1,curves=all='0/0 0.5/0.485 1/0.965',vignette=angle=0.27,noise=alls=4:allf=t"
+# scene -> (clip, from where in it, when it is there, when it is gone again). "That girl": her own coat, as it was seen at the beginning.
+BETWEEN = {"kids": ("hall", 10.1, "hers", "form")}
 # scene -> [(words, from, to)], seconds of the scene, the name of a cue, or (cue, seconds after it). None: its end.
 SMALL = {
-    "hall": [("girl", ("hall3", 0.25), None)],
+    # Gone before her own coat comes out of the dark: "it" is the yellow one.
+    "hall": [("girl", ("hall3", 0.1), ("own", 0.15)), ("arms", ("own", 0.45), None)],
     # What there is, while it goes by, and what there is not, when the bare hangers come.
-    "sizes": [("sizes", "sizes2", None), ("plenty", ("sizes2", 2.75), ("sizes2", 4.6)), ("missing", ("sizes2", 4.6), None)],
-    # Gone before the first coat comes to where they are.
-    "photos": [("clothsy", ("photos2", 0.95), ("photos2", 2.9)), ("clothsy-what", ("photos2", 1.5), ("photos2", 2.9))],
-    "end": [("card", ("end2", 2.85), None), ("card-small", ("end2.end", 0.1), None)],
+    "sizes": [("sizes", "sizes2", None), ("plenty", ("sizes2", 2.3), ("sizes2", 3.9)), ("missing", ("sizes2", 4.3), None)],
+    # There when it is said, and gone before the first coat comes to where they are. Then what these pictures are, in the corner
+    # where the app says it on the page that comes next: it is on every print as well, but those move, and get too near to read.
+    "photos": [("clothsy", ("photos1", 1.65), ("photos1", 3.2)), ("clothsy-what", ("photos1", 1.95), ("photos1", 3.2)), ("simulated", CUES["photos"]["turns"][0] - 0.15, None)],
+    "end": [("card", ("end1", 0.45), None), ("card-small", ("end1", 0.9), None)],
 }
 # scene -> its paper tag (film/steps.mjs), when it comes down, and how far it hangs to the right of where it was drawn (1920 wide)
 STEP = {
-    "hall": ("closet", 0.5, 0), "sizes": ("kansas", 0.35, 0), "drive": ("drive", 1.6, 0), "waits": ("drive", 0.1, 0), "kids": ("mom", 0.35, 0),
+    "hall": ("closet", 0.5, 0), "sizes": ("kansas", 0.35, 0), "drive": ("drive", 1.6, 0), "kids": ("mom", 2.6, 0), "evening": ("home", 0.25, 0), "next": ("winter", 0.0, 0),
+    # When it is said that the coat goes there.
+    "pool": ("pool", ("goes", -0.25), 0),
     "rail": ("1", 0.1, 0), "photos": ("volunteers", 0.1, 0), "you": ("2", 0.75, 40), "tear": ("3", 0.1, 0), "door": ("4", 0.1, 0),
+    # Not a tag: the four coats, above what is written there, until the end.
+    "end": ("four", END["kids"][0] - 0.3, -70),
 }
 
 
@@ -51,7 +61,15 @@ def part(s, a):
     chain = [f"[0:v]setpts=PTS-STARTPTS,fps={fps},scale={W}:{H}:flags=lanczos,setsar=1{look},tpad=stop_mode=clone:stop_duration=1,trim=end_frame={frames}[v]"]
     joined = "v"
     when = lambda v: s["seconds"] if v is None else s["cues"][v] if isinstance(v, str) else s["cues"][v[0]] + v[1] if isinstance(v, tuple) else v
-    for k, (what, a0, a1) in enumerate(SMALL.get(name, []), 1):
+    if name in BETWEEN:
+        other, at, a0, a1 = BETWEEN[name]
+        f0, f1 = round(when(a0) * fps), round(when(a1) * fps)
+        files.append(OUT / f"{other}.mp4")
+        inputs += ["-ss", f"{at - 0.5 / fps:.5f}", "-t", f"{(f1 - f0) / fps + 0.5:.3f}", "-i", str(files[-1])]
+        chain.append(f"[1:v]setpts=PTS-STARTPTS,fps={fps},scale={W}:{H}:flags=lanczos,setsar=1,trim=end_frame={f1 - f0},setpts=PTS+{f0}/({fps}*TB)[between]")
+        chain.append(f"[{joined}][between]overlay=0:0:eof_action=pass:format=auto[with]")
+        joined = "with"
+    for k, (what, a0, a1) in enumerate(SMALL.get(name, []), len(files)):
         t0, t1 = when(a0), when(a1)
         files.append(OUT / "titles" / f"{what}.png")
         inputs += ["-loop", "1", "-r", str(fps), "-t", f"{s['seconds']:.3f}", "-i", str(files[-1])]
@@ -61,6 +79,7 @@ def part(s, a):
         joined = f"x{k}"
     if name in STEP:
         no, t0, aside = STEP[name]
+        t0 = when(t0)
         k = len(files)
         files.append(OUT / "steps" / f"{no}.mov")
         inputs += ["-i", str(files[-1])]

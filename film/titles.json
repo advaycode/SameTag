@@ -1,10 +1,17 @@
 {
   "small": {
     "girl": {
-      "text": "Across town,\na girl it would fit\nhas no winter coat.",
-      "x": 1364,
-      "top": 486,
-      "size": 52,
+      "text": "Across town,\na girl it would fit.",
+      "x": 648,
+      "top": 448,
+      "size": 76,
+      "light": true
+    },
+    "arms": {
+      "text": "The mittens\nshow how far\nher arms reach.",
+      "x": 1236,
+      "top": 560,
+      "size": 62,
       "light": true
     },
     "plenty": {
@@ -22,7 +29,7 @@
       "light": true
     },
     "sizes": {
-      "text": "Reported from Hutchinson, Kansas, November 4, 2026.",
+      "text": "Reported by Ad Astra Radio, Hutchinson, Kansas, November 4, 2026.",
       "x": 98,
       "bottom": 84,
       "light": true
@@ -39,19 +46,22 @@
       "x": 754,
       "top": 610,
       "size": 62
+    },
+    "simulated": {
+      "text": "Simulated: AI person, our 3D coat",
+      "note": true
     }
   },
   "card": {
     "x": 872,
-    "y": 236,
+    "y": 430,
     "w": 1000,
     "name": "SameTag",
     "at": "Try the demo: advaycode.github.io/SameTag",
-    "do": "Found a small coat?\nA coat drive near you may need it.",
     "what": [
-      "Simulated try-ons: AI-made people, our own 3D coats.",
-      "Built for the Clothsy try-on API.",
-      "Computer-made voice."
+      "Simulated try-ons: AI-made people, our 3D coats.",
+      "The families and the children’s home are made up.",
+      "Built for the Clothsy try-on API. AI voice."
     ]
   }
 }

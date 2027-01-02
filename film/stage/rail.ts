@@ -5,13 +5,14 @@
  */
 import { COAT_BODY, HOOK_LINE, STRIDE, hookTube, inflate, type Body } from "@/components/home/rack/mesh";
 import GARMENTS from "@/lib/practice/garments.json";
+import POOL from "@/lib/practice/pool.json";
 import { TAG } from "@/lib/tag/shape";
 
 import { RAD, chance, clamp, ease, lerp, out, picture, program, smooth, texture, type GL, type Program } from "./gl";
 import { TAG_ROOM, soft, tagPicture, tagSize, wordLines } from "./half";
 import type { Film, Look, Scene } from "./main";
 
-const PROPS = "/closet/props/";
+export const PROPS = "/closet/props/";
 const WOOD = { src: `${PROPS}hanger.webp`, width: 900, height: 353, ppcm: 20.27, hook: [450.1, 11.8] as const };
 const WOOD_SMALL = { src: `${PROPS}hanger-small.webp`, width: 600, height: 285, ppcm: 20.27, hook: [300, 11.8] as const };
 const WOOD_BODY: Body = { depth: 0.75, round: 0.9, wrap: 0 };
@@ -51,7 +52,9 @@ vec3 room(vec3 p, vec3 n) {
   float low = 1. - .35 * smoothstep(20., 150., p.y);
   return uAmbient * (.78 + .22 * -n.y) + uKey * (.30 + .86 * max(0., dot(n, SUN))) * low + uSlit * gap(p) * (.16 + .92 * front) * low;
 }
-float baked(vec3 n) { return .60 + .56 * max(0., dot(normalize(n), SUN)); }`;
+float baked(vec3 n) { return .60 + .56 * max(0., dot(normalize(n), SUN)); }
+// How much of B gets to a place.
+float lamp(vec3 p) { return 1.; }`;
 
 const CLOTH_VERTEX = `${LENS}
 layout(location = 0) in vec3 aPos; layout(location = 1) in vec2 aUv; layout(location = 2) in vec3 aNormal;
@@ -68,15 +71,19 @@ void main() {
   gl_Position = seen(vWorld);
 }`;
 
-const CLOTH_FRAGMENT = `#version 300 es
+const clothFragment = (light: string) => `#version 300 es
 precision highp float;
-uniform sampler2D uTex; uniform float uDim, uDeep, uTop, uCrowd;
+uniform sampler2D uTex; uniform float uDim, uDeep, uTop, uCrowd; uniform vec3 uOwn; uniform vec4 uDye;
 in vec2 vUv; in vec3 vNormal, vFlat, vWorld; in float vDeep; out vec4 color;
-${LIGHT}
+${light}
 void main() {
   if (vUv.x < 0. || vUv.x > 1. || vUv.y < uTop || vUv.y > 1.) discard;
   vec4 c = texture(uTex, vUv);
   if (c.a < .004) discard;
+  if (uDye.a > 0.) { // the same coat in another colour: only the cloth, not its zip and its buttons
+    float l = dot(c.rgb, vec3(.299, .587, .114)); vec3 tone = c.rgb - l;
+    c.rgb = mix(c.rgb, l * uDye.rgb, uDye.a * smoothstep(.1, .6, dot(normalize(tone + 1e-5), uOwn)) * smoothstep(.02, .10, length(tone) / max(l, .02)));
+  }
   vec3 lit = room(vWorld, vNormal) / baked(vFlat);
   lit *= mix(1., mix(uCrowd, 1., smoothstep(-26., 5., vDeep)), uDeep) * uDim;
   color = vec4(c.rgb * lit, c.a);
@@ -91,27 +98,27 @@ void main() {
   gl_Position = seen(vWorld);
 }`;
 
-const STEEL_FRAGMENT = `#version 300 es
+const steelFragment = (light: string) => `#version 300 es
 precision highp float;
 uniform sampler2D uTex; uniform float uBehind, uDim;
 in vec3 vNormal, vWorld; in float vDeep; out vec4 color;
-${LIGHT}
+${light}
 void main() {
   if (vNormal.z < -.05 || (uBehind > .5) != (vDeep < 0.)) discard;
   float across = clamp(vNormal.x * .55 + vNormal.y * .8, -1., 1.);
   vec3 c = texture(uTex, vec2(.31, .5 + across * .41)).rgb;
-  color = vec4(c * (uAmbient * 1.1 + uKey * .95 + uSlit * gap(vWorld) * .95) * uDim, 1.);
+  color = vec4(c * (uAmbient * 1.1 + uKey * .95 * lamp(vWorld) + uSlit * gap(vWorld) * .95) * uDim, 1.);
 }`;
 
 const FLAT_VERTEX = `${LENS}
 layout(location = 0) in vec3 aPos; layout(location = 1) in vec2 aUv; out vec2 vUv; out vec3 vWorld;
 void main() { vUv = aUv; vWorld = aPos; gl_Position = seen(aPos); }`;
 
-const FLAT_FRAGMENT = `#version 300 es
+const flatFragment = (light: string) => `#version 300 es
 precision highp float;
 uniform sampler2D uTex; uniform int uKind; uniform float uStrength, uTime, uRough, uUnder; uniform vec3 uWall;
 in vec2 vUv; in vec3 vWorld; out vec4 color;
-${LIGHT}
+${light}
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -119,7 +126,7 @@ void main() {
   if (uKind == 0) { // steel, wool: something with a picture
     vec4 c = texture(uTex, vUv);
     float across = vUv.y;
-    color = vec4(c.rgb * (uAmbient * 1.1 + uKey * .95 + uSlit * gap(vWorld)), c.a);
+    color = vec4(c.rgb * (uAmbient * 1.1 + uKey * .95 * lamp(vWorld) + uSlit * gap(vWorld)), c.a);
   } else if (uKind == 1) { // the wall behind
     float g = noise(vWorld.xy * .6) * .5 + noise(vWorld.xy * 2.3) * .3 + noise(vWorld.xy * 7.) * .2;
     vec3 n = normalize(vec3((noise(vWorld.xy * 1.4 + 9.) - .5) * .16 * uRough, (noise(vWorld.xy * 1.4 + 31.) - .5) * .16 * uRough, 1.));
@@ -170,6 +177,12 @@ interface Thing {
   box: [number, number, number, number];
 }
 
+/** Another colour for a coat: which way its own cloth is off grey, and what the cloth becomes where it was as light as 1. */
+export interface Dye {
+  own: readonly number[];
+  to: readonly number[];
+}
+
 export interface Pose {
   x: number;
   y?: number;
@@ -183,6 +196,8 @@ export interface Pose {
   deep?: number;
   /** Off the rail: the hook goes with it. */
   off?: boolean;
+  /** How the hook itself is turned, where it doesn't go over the steel. */
+  hook?: number;
 }
 
 export interface Light {
@@ -196,6 +211,8 @@ export interface Light {
   /** How dark it is right under the rail. */
   under?: number;
   crowd?: number;
+  /** Whatever else the light of a room wants to know. */
+  more?: Record<string, number | number[]>;
 }
 
 export interface Eye {
@@ -217,8 +234,34 @@ function maskOf(image: CanvasImageSource, cols: number, rows: number): Float32Ar
   return Float32Array.from({ length: cols * rows }, (_, i) => data[i * 4 + 3]! / 255);
 }
 
+interface Hung {
+  file: string;
+  width: number;
+  height: number;
+  ppcm: number;
+  hook: readonly [number, number];
+  /** The hanger in the picture: where the top of its hook is, and how many pixels are a centimetre of it. */
+  drawn: { hook: readonly [number, number]; ppcm: number };
+}
+
+/** The smaller coats of the pool are pictures of other coats, at another size: art/pool/dye.py. */
+const SAME_AS: Record<string, string> = { gray: "navy-parka", blue: "teal-fleece", mint: "lilac-puffer" };
+/** `pool:mint` is a coat of the coat pool's page. */
+function hungOf(id: string): Hung {
+  const garment = (which: string) => (GARMENTS.garments as unknown as Array<{ id: string; hung: Omit<Hung, "drawn"> }>).find((one) => one.id === which)?.hung;
+  const own = garment(id);
+  if (own) return { ...own, drawn: own };
+  const pooled = (POOL as unknown as Array<{ id: string; hung: Omit<Hung, "drawn" | "file"> & { url: string } }>).find((one) => `pool:${one.id}` === id);
+  const first = pooled && garment(SAME_AS[pooled.id]!);
+  if (!pooled || !first) throw new Error(id);
+  const ppcm = (first.ppcm * pooled.hung.height) / first.height;
+  const [x, y] = pooled.hung.hook;
+  // With a smaller coat the hanger in its picture is smaller, too. Here it hangs on one like all the others: its collar begins where that wire ends.
+  return { ...pooled.hung, file: pooled.hung.url, hook: [x, y - HOOK_LINE.at(-1)![1] * (pooled.hung.ppcm - ppcm)], drawn: { hook: [x, y], ppcm } };
+}
+
 /** The picture of a coat has a hook of its own in it, flat as the picture is. Here the real one goes in its place. */
-function unhooked(image: ImageBitmap, { hook, ppcm }: { hook: readonly [number, number]; ppcm: number }): HTMLCanvasElement {
+function unhooked(image: ImageBitmap, { drawn: { hook, ppcm } }: Hung): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = image.width;
   canvas.height = image.height;
@@ -273,11 +316,12 @@ export class Rail {
     return this.#yarn;
   }
 
-  constructor(readonly film: Film) {
+  /** `wall`: how far behind the hooks it is. A room with a wall of its own draws that itself. */
+  constructor(readonly film: Film, light = LIGHT, readonly wall = WALL, readonly own = false) {
     const gl = (this.#gl = film.gl);
-    this.#cloth = program(gl, CLOTH_VERTEX, CLOTH_FRAGMENT);
-    this.#steel = program(gl, STEEL_VERTEX, STEEL_FRAGMENT);
-    this.#flat = program(gl, FLAT_VERTEX, FLAT_FRAGMENT);
+    this.#cloth = program(gl, CLOTH_VERTEX, clothFragment(light));
+    this.#steel = program(gl, STEEL_VERTEX, steelFragment(light));
+    this.#flat = program(gl, FLAT_VERTEX, flatFragment(light));
     const tube = hookTube();
     const vao = gl.createVertexArray()!;
     gl.bindVertexArray(vao);
@@ -300,16 +344,14 @@ export class Rail {
     this.things.set("wood", this.#thing(wood, WOOD, WOOD_BODY, 60, 24, 151 / 353, false));
     this.things.set("wood-small", this.#thing(small, WOOD_SMALL, WOOD_BODY, 48, 24, 151 / 285, false));
     await Promise.all([...new Set(coats)].map(async (id) => {
-      const g = (GARMENTS.garments as unknown as Array<{ id: string; for: string; hung: { file: string; width: number; height: number; ppcm: number; hook: [number, number] } }>).find((one) => one.id === id);
-      if (!g) throw new Error(id);
-      const size = g.hung;
-      const image = await createImageBitmap(unhooked(await picture(g.hung.file), size));
+      const size = hungOf(id);
+      const image = await createImageBitmap(unhooked(await picture(size.file), size));
       const mask = maskOf(image, 60, 120);
       let top = 0;
       for (let y = 0; y < 120 && !top; y += 1) {
         let covered = 0;
         for (let x = 0; x < 60; x += 1) covered += mask[y * 60 + x]!;
-        if ((covered * size.width) / size.ppcm / 60 > 6.5) top = y / 120;
+        if ((covered * size.width) / size.drawn.ppcm / 60 > 6.5) top = y / 120;
       }
       this.things.set(id, this.#thing(image, size, COAT_BODY, 34, 46, top, true));
     }));
@@ -319,10 +361,11 @@ export class Rail {
     const { film } = this;
     this.eye = eye;
     this.light = light;
-    this.#all = { uRes: [film.W, film.H], uJitter: [...jitter], uEye: [eye.x, eye.y, eye.z], uK: (eye.k * film.H) / 1080, uAmbient: light.ambient, uKey: light.key, uSlit: light.slit ?? [0, 0, 0], uGap: light.gap ?? [0, 0, 1, 0], uTime: t, uWall: light.wall, uRough: light.rough ?? 1, uUnder: light.under ?? 0.38 };
+    this.#all = { uRes: [film.W, film.H], uJitter: [...jitter], uEye: [eye.x, eye.y, eye.z], uK: (eye.k * film.H) / 1080, uAmbient: light.ambient, uKey: light.key, uSlit: light.slit ?? [0, 0, 0], uGap: light.gap ?? [0, 0, 1, 0], uTime: t, uWall: light.wall, uRough: light.rough ?? 1, uUnder: light.under ?? 0.38, ...light.more };
     const gl = this.#gl;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (this.own) return;
     this.#flat.set({ ...this.#all, uKind: 1, uTex: this.#rail });
     const far = 420;
     film.sheet.draw([-far + eye.x, -160, WALL, 0, 0, -far + eye.x, 420, WALL, 0, 1, far + eye.x, -160, WALL, 1, 0, far + eye.x, 420, WALL, 1, 1]);
@@ -334,7 +377,7 @@ export class Rail {
     const c = Math.max(0.3, Math.abs(Math.cos(p.turn)));
     const [cx, m] = [p.x + dx, 1.12];
     const [px, py] = [(x1 - x0) * 0.2, (y1 - y0) * 0.16];
-    const q = (x: number, y: number, u: number, v: number) => [cx + x * c * m, y * 1.03 + dy + (p.y ?? 0), WALL + 0.2, u, v];
+    const q = (x: number, y: number, u: number, v: number) => [cx + x * c * m, y * 1.03 + dy + (p.y ?? 0), this.wall + 0.2, u, v];
     this.#flat.set({ ...this.#all, uKind: 2, uTex: thing.soft, uStrength: strength });
     this.film.sheet.draw([...q(x0 - px, y0 - py, -0.2, -0.16), ...q(x0 - px, y1 + py, -0.2, 1.16), ...q(x1 + px, y0 - py, 1.2, -0.16), ...q(x1 + px, y1 + py, 1.2, 1.16)]);
   }
@@ -360,15 +403,15 @@ export class Rail {
     // It ends in the wood, and that is on the front of the coat's body.
     const { neck } = this.things.get(id)!;
     const [x, z] = [p.x + neck * Math.sin(p.turn), (p.z ?? 0) + neck * Math.cos(p.turn)];
-    this.#steel.set({ ...this.#all, uTex: this.#rail, uAt: [x, p.y ?? 0, z], uTurn: p.off ? p.turn + OVER + 24 * RAD : OVER, uSwing: p.swing ?? 0, uBehind: Number(behind), uDim: p.dim ?? 1 });
+    this.#steel.set({ ...this.#all, uTex: this.#rail, uAt: [x, p.y ?? 0, z], uTurn: p.hook ?? (p.off ? p.turn + OVER + 24 * RAD : OVER), uSwing: p.swing ?? 0, uBehind: Number(behind), uDim: p.dim ?? 1 });
     gl.bindVertexArray(this.#hook.vao);
     gl.drawElements(gl.TRIANGLES, this.#hook.count, gl.UNSIGNED_SHORT, 0);
   }
 
-  cloth(id: string, p: Pose, t: number): void {
+  cloth(id: string, p: Pose, t: number, dye?: Dye): void {
     const gl = this.#gl;
     const thing = this.things.get(id)!;
-    this.#cloth.set({ ...this.#all, uTex: thing.tex, uAt: [p.x, p.y ?? 0, p.z ?? 0], uTurn: p.turn, uSwing: p.swing ?? 0, uLag: p.lag ?? 0, uFlutter: p.flutter ?? 0, uTime: t, uDim: p.dim ?? 1, uDeep: p.deep ?? 1, uTop: thing.top, uCrowd: this.light.crowd ?? 0.62 });
+    this.#cloth.set({ ...this.#all, uTex: thing.tex, uAt: [p.x, p.y ?? 0, p.z ?? 0], uTurn: p.turn, uSwing: p.swing ?? 0, uLag: p.lag ?? 0, uFlutter: p.flutter ?? 0, uTime: t, uDim: p.dim ?? 1, uDeep: p.deep ?? 1, uTop: thing.top, uCrowd: this.light.crowd ?? 0.62, uOwn: dye?.own ?? [0, 0, 1], uDye: dye ? [...dye.to, 1] : [0, 0, 0, 0] });
     gl.bindVertexArray(thing.vao);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, Math.sin(p.turn) < 0 ? thing.rightwards : thing.leftwards);
     gl.drawElements(gl.TRIANGLES, thing.count, gl.UNSIGNED_SHORT, 0);
@@ -546,10 +589,14 @@ const HALL = [
   { id: "wood", x: 79, turn: 63 },
 ] as const;
 
+/** The coat of the girl across town, and how far below its cuffs her mittens hang by now: "6 cm too short" is what the website says about it. */
+const HERS = { id: "pool:gray", below: 6 };
+
 /**
  * Somebody's hall closet, behind a door. They look for a winter coat: the door opens on bare hangers, `wide` on the
- * only coat there is, and that is a kid's. It is shut again, and nothing has happened. `all`: it is open all the way,
- * and the small coat goes.
+ * only coat there is, and that is a kid's. It is shut again, and nothing has happened. Then, across town, in the same
+ * place and in another light: `own`, the coat that is too small by now. `all`: the closet is open all the way, and the
+ * small coat goes.
  */
 async function hall(film: Film, o: Record<string, number>, all: boolean): Promise<Scene> {
   const seconds = o.seconds ?? (all ? 5 : 8);
@@ -557,8 +604,27 @@ async function hall(film: Film, o: Record<string, number>, all: boolean): Promis
   const wide = o.wide ?? 3.9;
   const leave = o.leave ?? 2.3;
   const shut = o.shut ?? 1e3;
+  const own = o.own ?? 1e3;
   const rail = new Rail(film);
-  await rail.load(["sunny-puffer"]);
+  await rail.load(["sunny-puffer", ...(all ? [] : [HERS.id])]);
+  const cuffs = all ? [] : cuffsOf(HERS.id);
+  // It was moved a moment ago. What hangs out of its sleeves follows.
+  const moved = hanging(seconds, (t) => 1.7 * Math.exp(-(((t - own - 0.1) / 0.3) ** 2)) + Math.sin(t * 1.1) * 0.1, { stiff: 24, drag: 0.7, most: 0.25 });
+  const swings = [0, 1].map((m) => hanging(seconds, (t) => 4.2 * Math.exp(-(((t - own - 0.15 - m * 0.05) / 0.25) ** 2)) + Math.sin(t * 1.2 + m) * 0.3, { stiff: 30 + m * 5, drag: 0.7, most: 0.6 }));
+  const across = (t: number, jitter: [number, number], eye: Eye) => {
+    const u = ease((t - own) / 0.8);
+    // A window somewhere on the left. The rest of the room stays dark, and the words are there.
+    const light: Light = { ambient: [0.062 * u, 0.062 * u, 0.066 * u], key: [0.006, 0.007, 0.012], slit: [0.84 * u, 0.82 * u, 0.79 * u], gap: [-37, 39, 13, -0.12], wall: [0.3, 0.36, 0.43], crowd: 0.55 };
+    rail.begin(eye, light, jitter, t);
+    const p: Pose = { x: 0, turn: 13 * RAD, swing: moved(t) * 0.6, deep: 0.2 };
+    rail.shadow(HERS.id, p, 0.6 * u, 5, 5);
+    rail.wire(HERS.id, p, true);
+    rail.steel();
+    cuffs.forEach((cuff, side) => rail.mitten(side, p, swings[side]!(t) * 0.5, cuff, HERS.below, 12));
+    rail.cloth(HERS.id, p, t);
+    rail.wire(HERS.id, p, false);
+    rail.dust(24, 0.45 * u, t);
+  };
   const open = (t: number) => (all ? out((t - 0.1) / 1.6, 3) : (0.37 * out((t - from) / 1.7, 2.6) + 0.63 * ease((t - wide) / 1.25)) * (1 - clamp((t - shut) / 1.15) ** 1.7));
   const gone = (t: number) => (all ? clamp((t - leave) / 1.05) : 0);
   // Its neighbours feel that it left.
@@ -570,6 +636,7 @@ async function hall(film: Film, o: Record<string, number>, all: boolean): Promis
       const u = open(t);
       const move = ease(t / (seconds + 1));
       const eye = all ? { x: lerp(1.5, 0, move), y: lerp(44, 45, move), z: 260, k: lerp(10.4, 9.8, move) } : { x: lerp(-1, 1.5, move), y: lerp(46, 44, move), z: 260, k: lerp(9.2, 10.4, move) };
+      if (t >= own) return across(t, jitter, { ...eye, y: eye.y + 1.5 });
       // The hinge is on the right. What comes in the light first is bare, and behind that hangs the small coat.
       const strip = all ? { left: lerp(-72, -120, u), right: lerp(-71.7, 130, u) } : { left: -72, right: lerp(-71.7, 45, u) };
       const warm = lerp(1.25, all ? 1.02 : 1.25, u) * smooth(0, all ? 0.05 : 0.12, u);
@@ -610,13 +677,19 @@ async function hall(film: Film, o: Record<string, number>, all: boolean): Promis
 }
 
 /** Where the yellow coat's sleeves end, in centimetres from its hook. */
-const CUFFS = [[-23.8, 58.7 - RAIL_TOP], [25.4, 58.2 - RAIL_TOP]] as const;
+export const CUFFS = [[-23.8, 58.7 - RAIL_TOP], [25.4, 58.2 - RAIL_TOP]] as const;
+/** And those of a coat of the pool. */
+export function cuffsOf(id: string): Array<readonly [number, number]> {
+  const { hook, ppcm } = hungOf(id);
+  const { cuffL, cuffR } = (POOL as unknown as Array<{ id: string; hung: { cuffL: [number, number]; cuffR: [number, number] } }>).find((one) => `pool:${one.id}` === id)!.hung;
+  return [cuffL, cuffR].map(([x, y]) => [(x - hook[0]) / ppcm, (y - hook[1]) / ppcm - RAIL_TOP] as const);
+}
 
 /** The coat drive of the story: a warm room, and the same one both times. */
 const DRIVE_LIGHT: Light = { ambient: [0.345, 0.337, 0.325], key: [0.69, 0.665, 0.625], wall: [0.84, 0.825, 0.795], rough: 0.4, crowd: 0.7 };
 
 /** A tag of paper on red yarn round the hook of a coat. All of it, or the half that stays. */
-class PaperTag {
+export class PaperTag {
   readonly #size: { width: number; height: number };
   readonly #tex: WebGLTexture;
   readonly #soft: WebGLTexture;
@@ -637,7 +710,7 @@ class PaperTag {
   /** `under`: how much of the red line under each of its lines is drawn, and `there`: how much of them is still there. */
   draw(p: Pose, turn: number, { scale = 0.1, under = [], there = 1 }: { scale?: number; under?: readonly number[]; there?: number } = {}): void {
     const { rail, long } = this;
-    const hook = { x: p.x + 0.4, y: 5.6 };
+    const hook = { x: p.x + 0.4, y: 5.6 + (p.y ?? 0) };
     const a = (p.swing ?? 0) * 0.4 + turn;
     const [c, s] = [Math.cos(a), Math.sin(a)];
     const at = (px: number, py: number, z: number, u: number, v: number) => [hook.x + px * c - py * s, hook.y + px * s + py * c, z, u, v];
@@ -722,94 +795,9 @@ async function drive(film: Film, o: Record<string, number>): Promise<Scene> {
   };
 }
 
-/**
- * The same big coat at the same coat drive. Its tag is torn now: the half with the hole is still there, and it waits
- * until somebody brings a small one.
- */
-async function waits(film: Film, o: Record<string, number>): Promise<Scene> {
-  const seconds = o.seconds ?? 3.75;
-  const rail = new Rail(film);
-  await film.fonts;
-  await rail.load(["camel-overcoat", ...BESIDE.map(({ id }) => id)]);
-  const [paper, ...mittens] = await Promise.all(["card", "mitten-l", "mitten-r"].map((name) => picture(`${PROPS}${name}.webp`)));
-  const tag = new PaperTag(rail, await tagPicture(paper!, mittens, true), true, 9.4);
-  // The other half has just been torn off.
-  const push = (t: number) => Math.exp(-((t / 0.14) ** 2));
-  const sway = hanging(seconds, (t) => 1.6 * push(t) + Math.sin(t * 0.9) * 0.08, { stiff: 24, drag: 0.8, most: 0.3 });
-  const paperSwing = hanging(seconds, (t) => 7 * push(t) + Math.sin(t * 1.05 + 1) * 0.2, { stiff: 30, drag: 0.95, most: 0.4 });
-  return {
-    seconds,
-    draw(t, jitter) {
-      const u = ease((t - 0.1) / (seconds + 0.5));
-      rail.begin({ x: 0, y: lerp(32, 24.5, u), z: 330, k: lerp(15, 23, u) }, DRIVE_LIGHT, jitter, t);
-      const coat = { id: "camel-overcoat", x: 0, turn: 5 * RAD, swing: sway(t) };
-      const beside = BESIDE.map((one) => ({ ...one, turn: one.turn * RAD, swing: sway(t) * 0.4 })).sort((a, b) => Math.abs(b.x) - Math.abs(a.x));
-      const all = [...beside, coat];
-      for (const p of all) rail.shadow(p.id, p, 0.3, 9, 8);
-      for (const p of all) rail.wire(p.id, p, true);
-      rail.steel();
-      for (const p of all) {
-        if (p !== coat) rail.wire(p.id, p, false);
-        rail.cloth(p.id, { ...p, deep: p === coat ? 0 : 1 }, t);
-        if (p === coat) rail.wire(p.id, p, false);
-      }
-      tag.draw(coat, paperSwing(t));
-    },
-    look: (): Look => ({ vignette: 0.36, bloom: 0.1, grain: 0.016 }),
-  };
-}
-
-/**
- * The coat drive again, and the same three small hangers. There is a coat on one of them now, and on the coat
- * hangs the other half of the tag. First close, then all three: two are still bare.
- */
-async function hung(film: Film, o: Record<string, number>): Promise<Scene> {
-  const seconds = o.seconds ?? 4;
-  const rail = new Rail(film);
-  await film.fonts;
-  await rail.load(["sunny-puffer"]);
-  const [paper, ...mittens] = await Promise.all(["card", "mitten-l", "mitten-r"].map((name) => picture(`${PROPS}${name}.webp`)));
-  const tag = new PaperTag(rail, await tagPicture(paper!, mittens, true), true);
-  const push = (t: number, late: number) => Math.exp(-(((t + 0.1 - late) / 0.12) ** 2));
-  // Somebody has just let go of it.
-  const sway = hanging(seconds, (t) => 4.2 * push(t, 0) + Math.sin(t * 0.9) * 0.1, { stiff: 24, drag: 0.8, most: 0.3 });
-  const swings = [0, 1, 2].map((n) => [0, 1].map((m) => hanging(seconds, (t) => (n === 1 ? 7 : 2) * push(t, n * 0.06) + Math.sin(t * 1.2 + n * 2 + m) * 0.3, { stiff: 34 + n * 3 + m * 5, drag: 0.7, most: 0.6 })));
-  const paperSwing = hanging(seconds, (t) => 9 * push(t, 0.05) + Math.sin(t * 1.05 + 1) * 0.2, { stiff: 30, drag: 0.95, most: 0.4 });
-  return {
-    seconds,
-    draw(t, jitter) {
-      const u = ease((t - 0.25) / (seconds - 0.7));
-      const eye = { x: lerp(1.5, 0, u), y: lerp(28, 33, u), z: 330, k: lerp(19.5, 11.6, u) };
-      rail.begin(eye, DRIVE_LIGHT, jitter, t);
-      const poses = [0, 1, 2].map((n) => ({ n, x: (n - 1) * 53, turn: (n === 1 ? 7 : n ? 6 : -8) * RAD, swing: sway(Math.max(0, t - Math.abs(n - 1) * 0.07)) * (n === 1 ? 0.5 : 0.3) }));
-      const on = (n: number) => (n === 1 ? "sunny-puffer" : "wood-small");
-      for (const p of poses) rail.shadow(on(p.n), p, 0.3, 7, 6);
-      for (const p of poses) rail.wire(on(p.n), p, true);
-      rail.steel();
-      for (const p of poses) {
-        if (p.n !== 1) {
-          rail.cloth(on(p.n), { ...p, deep: 0 }, t);
-          rail.wire(on(p.n), p, false);
-          rail.mitten(0, p, swings[p.n]![0]!(t));
-          rail.mitten(1, p, swings[p.n]![1]!(t));
-          continue;
-        }
-        // Its own mittens, on a string through the sleeves.
-        CUFFS.forEach((cuff, side) => rail.mitten(side, p, swings[1]![side]!(t) * 0.6, cuff, 5.4, 12));
-        rail.cloth(on(p.n), { ...p, deep: 0 }, t);
-        rail.wire(on(p.n), p, false);
-        tag.draw(p, paperSwing(t), { scale: 0.112 });
-      }
-    },
-    look: (): Look => ({ vignette: 0.42, bloom: 0.12, grain: 0.016 }),
-  };
-}
-
 export const railScenes: Record<string, (film: Film, options: Record<string, number>) => Promise<Scene>> = {
   sizes,
   hall: (film, o) => hall(film, o, false),
   door: (film, o) => hall(film, o, true),
   drive,
-  waits,
-  hung,
 };

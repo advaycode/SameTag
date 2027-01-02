@@ -7,11 +7,11 @@
     },
     {
       "id": "hall2",
-      "text": "But all your closet has is this yellow one, and your kid has outgrown it."
+      "text": "All that's in your closet is this yellow one, from when your kid was small."
     },
     {
       "id": "hall3",
-      "text": "Across town, there's a girl this coat would fit. She doesn't have a winter coat, either."
+      "text": "Across town, there's a girl it would fit. Her own coat is too small now."
     },
     {
       "id": "sizes1",
@@ -19,7 +19,7 @@
     },
     {
       "id": "sizes2",
-      "text": "Early in November, a coat drive in Kansas had plenty for grown-ups, but not enough for kids."
+      "text": "In November, a drive in Kansas had plenty of coats for grown-ups, but not enough for kids."
     },
     {
       "id": "sizes3",
@@ -31,19 +31,15 @@
     },
     {
       "id": "hole2",
-      "text": "It hangs on a big coat at your local coat drive. That's the coat you need, and it's free."
+      "text": "First, the tag hangs on a big coat at your local coat drive. You need that coat, and it's free."
     },
     {
       "id": "hole3",
-      "text": "But its tag asks you to bring a small one, if you have one, in a kids' size that's missing."
+      "text": "Bring a kids' coat along, if you have one in this size. Some family needs that size."
     },
     {
       "id": "how1",
-      "text": "The tag is part of a website we built for coat drives."
-    },
-    {
-      "id": "how2",
-      "text": "It's called {SameTag|Same Tag}, and it has four steps."
+      "text": "Choose your coat online, like in a store, on {SameTag|Same Tag}, the website we built."
     },
     {
       "id": "rail1",
@@ -51,19 +47,15 @@
     },
     {
       "id": "rail2",
-      "text": "The tag only works if people want the coat. So you see each one on a person, not a hanger."
+      "text": "You see each one on a person, not on a hanger."
     },
     {
       "id": "photos1",
-      "text": "The volunteers do this part. One of them has one photo taken."
-    },
-    {
-      "id": "photos2",
-      "text": "The website sends it to {Clothsy|Clothesy}, an AI try-on service, and asks for a picture of her in each coat."
+      "text": "From one photo of a volunteer, {Clothsy|Clothesy}'s AI makes a picture of her in every coat."
     },
     {
       "id": "check1",
-      "text": "AI makes mistakes. So a volunteer checks every picture against the real coat."
+      "text": "AI makes mistakes. So a human checks each one first."
     },
     {
       "id": "check2",
@@ -71,79 +63,107 @@
     },
     {
       "id": "you1",
-      "text": "Back to you. Step two: see it on you."
+      "text": "Step two: see it on you."
     },
     {
       "id": "you2",
-      "text": "You add a photo of yourself."
+      "text": "You pick a photo of yourself."
     },
     {
       "id": "you3",
-      "text": "The website tells you first: {Clothsy|Clothesy} keeps it for 90 days, and trains its AI on it."
+      "text": "Before it goes anywhere, you're told: {Clothsy|Clothesy} keeps it for 90 days, and trains its AI on it."
     },
     {
       "id": "you4",
-      "text": "You can say no, and still get the coat."
+      "text": "Say no, and you still get the coat."
     },
     {
       "id": "you5",
-      "text": "Say yes, and it asks {Clothsy|Clothesy} for a picture of you in this coat."
+      "text": "Say yes, and {Clothsy|Clothesy}'s API gets two photos: you, and this coat."
     },
     {
       "id": "you6",
-      "text": "And there you are, in the coat you picked."
+      "text": "There you are. It shows you how it looks, not if it fits."
     },
     {
       "id": "tear1",
-      "text": "Step three: take it. The coat is yours to keep."
+      "text": "Step three: take it. It's yours, even if you bring nothing."
     },
     {
       "id": "tear2",
-      "text": "The tag tears in half, and you keep one half on your phone."
-    },
-    {
-      "id": "tear3",
-      "text": "The paper half waits at the coat drive, with your coat."
+      "text": "Half of the tag is your pickup ticket, on your phone."
     },
     {
       "id": "door1",
-      "text": "Step four: when you pick it up, bring a small one. And you have one: the yellow coat."
+      "text": "Step four: when you pick it up, bring a small one. And you have one in that size: the yellow coat."
     },
     {
       "id": "door2",
-      "text": "A volunteer ties the other half of the tag to it."
-    },
-    {
-      "id": "filled1",
-      "text": "Now your coat drive has one in that girl's size."
+      "text": "Volunteers tie the other half to the yellow coat. Same tag."
     },
     {
       "id": "kids1",
-      "text": "Her mom finds it on the same website."
+      "text": "Remember the size on the tag?"
     },
     {
       "id": "kids2",
-      "text": "She types in two numbers from a tape measure, and no name or photo of her kid."
+      "text": "That girl's mom had asked for it, because there was no coat in that size."
     },
     {
       "id": "kids3",
-      "text": "The yellow coat fits, with room to grow."
+      "text": "The AI never sees her kid."
     },
     {
-      "id": "fit1",
-      "text": "When the girl takes it home, the half on your phone tells you: it fit."
+      "id": "here1",
+      "text": "Now the yellow coat is here. It should fit her, with room to grow."
+    },
+    {
+      "id": "home1",
+      "text": "And at a children's home, one kid needs a coat, too."
+    },
+    {
+      "id": "home2",
+      "text": "A caregiver types in the measurements. The kid picks a star, instead of a name."
+    },
+    {
+      "id": "pool1",
+      "text": "And the girl's old gray coat? It goes into the coat pool: hand-me-downs for the whole town."
+    },
+    {
+      "id": "pass1",
+      "text": "It's too big for the kid with the star. So {SameTag|Same Tag} does the math: which coat fits which kid?"
+    },
+    {
+      "id": "pass2",
+      "text": "The gray coat goes to a smaller boy."
+    },
+    {
+      "id": "pass3",
+      "text": "He brings his old blue one, for a smaller girl."
+    },
+    {
+      "id": "pass4",
+      "text": "She brings her old green one, for the kid with the star."
+    },
+    {
+      "id": "morning1",
+      "text": "The next morning, every hook is empty."
+    },
+    {
+      "id": "morning2",
+      "text": "They're all outside."
+    },
+    {
+      "id": "next1",
+      "text": "And when the kids grow, every coat can move on to a smaller kid."
+    },
+    {
+      "id": "four1",
+      "text": "You brought one small coat. Four kids got one that fits."
     },
     {
       "id": "end1",
-      "text": "You have a warm coat, and so does she."
-    },
-    {
-      "id": "end2",
-      "text": "Each of you has half of the same tag. That's why it's called {SameTag|Same Tag}."
-    },
-    {
-      "id": "end3",
-      "text": "You can try the demo today. What it needs next is its first coat drive."
+      "text": "You can try the demo today. Now {SameTag|Same Tag} needs its first coat drive."
     }
   ]
 }
